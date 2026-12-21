@@ -1,0 +1,8 @@
+{
+  "not": "Yalnızca başlık, kaynak adı, yayın zamanı ve orijinal habere bağlantı gösterilir; haber metni kopyalanmaz. Ücretli ürüne geçmeden önce her kaynağın kullanım koşulları kontrol edilmeli.",
+  "sources": [
+    { "id": "cointelegraph", "name": "Cointelegraph", "url": "https://cointelegraph.com/rss" },
+    { "id": "coindesk", "name": "CoinDesk", "url": "https://www.coindesk.com/arc/outboundfeeds/rss/" },
+    { "id": "fxstreet", "name": "FXStreet", "url": "https://www.fxstreet.com/rss/news", "filter": "\\b(gold|silver|xau|xag|precious)" }
+  ]
+}

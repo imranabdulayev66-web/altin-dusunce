@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Öğrenme merkezi · Altın Düşünce</title>
+<meta name="claude:search" content="Öğrenme merkezi: hacim, volatilite, spread, likidite, drawdown, win rate, risk/ödül, long/short gibi trading terimlerinin sade Türkçe açıklamalı sözlüğü. Arama kutusu ve kategori filtreleri vardır; her göstergenin neyi ölçtüğü ve neyi ölçmediği anlatılır. Trading sözlüğü, finans terimleri.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trading terimleri sözlüğü: hacim, volatilite, spread, likidite, drawdown, win rate, risk/ödül ve daha fazlası, sade Türkçe ve örneklerle.">
+<meta name="theme-color" content="#070708">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Altın Düşünce">
+<meta property="og:title" content="Öğrenme merkezi · Altın Düşünce">
+<meta property="og:description" content="Trading terimleri sözlüğü: hacim, volatilite, spread, likidite, drawdown, win rate, risk/ödül ve daha fazlası, sade Türkçe ve örneklerle.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=1">
+</head>
+<body data-page="ogren">
+<a class="sr" href="#ana">İçeriğe geç</a>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html" aria-label="Altın Düşünce ana sayfa"><img src="assets/img/logo.svg" alt="" width="38" height="38"><b>ALTIN DÜŞÜNCE</b></a>
+    <nav class="nav" aria-label="Ana menü"><a href="piyasa.html">Piyasa</a><a href="lab.html">Challenge Lab</a><a href="ogren.html" aria-current="page">Öğren</a><a href="hakkinda.html">Hakkında</a></nav>
+    <button class="menu-btn" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="ana" class="wrap section-tight">
+  <style>
+    .og-h1{font-size:clamp(30px,5vw,42px);margin:0 0 6px}
+    .og-tools{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:14px 0 18px}
+    .cat-row{display:flex;flex-wrap:wrap;gap:6px}
+    .cat-row button{min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font:600 14px/1 var(--font);cursor:pointer}
+    .cat-row button[aria-pressed=true]{color:#17130a;background:var(--gold-grad);border-color:transparent}
+    .terms{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+    .term{scroll-margin-top:90px}
+    .term.hl{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,179,91,.18)}
+    .term h3{margin-bottom:6px}
+    .term .ex{font-size:14px;color:var(--ink2);background:var(--card2);border-radius:10px;padding:8px 10px;margin:8px 0}
+    .term dl{margin:8px 0 0;font-size:14px}
+    .term dt{font-weight:700;color:var(--gold-hi);margin-top:6px}
+    .term dd{margin:2px 0 0;color:var(--ink2)}
+  </style>
+  <h1 class="og-h1">Öğrenme merkezi</h1>
+  <p class="muted" style="max-width:44em">Trading terimleri, piyasayı hiç bilmeyen birine anlatır gibi. Göstergelerde neyi ölçtüğü kadar neyi ölçmediği de yazıyor.</p>
+  <div class="og-tools">
+    <div><label for="g-search">Terim ara</label><input id="g-search" type="search" placeholder="Örnek: spread, drawdown, kaldıraç" autocomplete="off"></div>
+    <div class="cat-row" id="g-cats" aria-label="Kategoriler"></div>
+  </div>
+  <p class="small dim" id="g-count" role="status"></p>
+  <div class="terms" id="g-list"></div>
+  <section class="section-tight">
+    <div class="card card-gold"><h3>Öğrendiğini dene</h3><p class="muted">Risk/ödül, stop-loss ve pozisyon büyüklüğünü Challenge Lab'de geçmiş bir günde, sanal hesapla uygula.</p><a class="btn" href="lab.html">Challenge Lab'e git</a></div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Altın Düşünce</h4><p>Kripto, altın ve gümüş piyasalarını sade dille anlatan eğitim platformu.</p><div class="social" id="foot-social"></div></div>
+      <div><h4>Sayfalar</h4><ul><li><a href="piyasa.html">Piyasa</a></li><li><a href="lab.html">Challenge Lab</a></li><li><a href="ogren.html">Öğrenme merkezi</a></li><li><a href="hakkinda.html">Hakkında ve yöntem</a></li></ul></div>
+      <div><h4>Önemli</h4><p>Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir. Veriler gecikmeli ya da hatalı olabilir. Geçmiş sonuçlar geleceği garanti etmez.</p><p><a href="hakkinda.html#risk">Risk uyarısının tamamı</a> · <a href="hakkinda.html#gizlilik">Gizlilik</a></p></div>
+    </div>
+    <p class="small" style="margin-top:22px">© <span id="foot-year">2026</span> Altın Düşünce · Piyasa verisi: Binance açık API · Korku ve Açgözlülük Endeksi: Alternative.me</p>
+  </div>
+</footer>
+<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/core.js?v=1"></script>
+<script src="assets/js/glossary.js?v=1"></script>
+<script src="assets/js/learn.js?v=1"></script>
+</body>
+</html>

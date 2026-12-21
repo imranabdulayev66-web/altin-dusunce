@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Altın Düşünce · Piyasayı sade dille öğren</title>
+<meta name="claude:search" content="Altın Düşünce ana sayfası: kripto, altın ve gümüş piyasalarını yeni başlayanlara sade dille anlatan siyah-altın renkli bir finans eğitim sitesi. Canlı Bitcoin mum grafiği, piyasa özeti kartları, günün terimi ve geçmiş veriyle işlem pratiği yapılan Challenge Lab tanıtımı içerir. Trading eğitim platformu, piyasa paneli.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kripto, altın ve gümüş piyasalarını yeni başlayanlar için sade dille anlatan ücretsiz eğitim platformu. Canlı piyasa ekranı, terimler sözlüğü ve geçmiş veriyle işlem pratiği.">
+<meta name="theme-color" content="#070708">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Altın Düşünce">
+<meta property="og:title" content="Altın Düşünce · Piyasayı sade dille öğren">
+<meta property="og:description" content="Kripto, altın ve gümüş piyasalarını yeni başlayanlar için sade dille anlatan ücretsiz eğitim platformu. Canlı piyasa ekranı, terimler sözlüğü ve geçmiş veriyle işlem pratiği.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=1">
+</head>
+<body data-page="">
+<a class="sr" href="#ana">İçeriğe geç</a>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html" aria-label="Altın Düşünce ana sayfa"><img src="assets/img/logo.svg" alt="" width="38" height="38"><b>ALTIN DÜŞÜNCE</b></a>
+    <nav class="nav" aria-label="Ana menü"><a href="piyasa.html">Piyasa</a><a href="lab.html">Challenge Lab</a><a href="ogren.html">Öğren</a><a href="hakkinda.html">Hakkında</a></nav>
+    <button class="menu-btn" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="ana">
+<section class="hero">
+  <style>
+    .hero{padding:30px 0 10px}
+    .hero-grid{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:920px){.hero-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center}.hero{padding:54px 0 24px}}
+    .lead{font-size:18px;color:var(--ink2);max-width:34em}
+    .hero-chart{position:relative;padding:14px;border-radius:22px;background:radial-gradient(520px 240px at 85% -10%,rgba(217,179,91,.2),transparent 70%),var(--card);border:1px solid var(--line);box-shadow:0 30px 80px -40px rgba(217,179,91,.45)}
+    .hero-chart canvas{width:100%;height:clamp(250px,40vh,380px)}
+    .hero-tag{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 4px 8px}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+    .hero-stats div{background:var(--card2);border-radius:12px;padding:8px 10px}
+    .hero-stats b{display:block;font-variant-numeric:tabular-nums}
+  </style>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Kripto, altın ve gümüş piyasasını sade bir dille öğren</h1>
+      <p class="lead">Canlı piyasa ekranında her göstergenin ne anlama geldiğini gör. Challenge Lab'de geçmiş günlerde, gerçek para riske atmadan işlem pratiği yap.</p>
+      <div class="row"><a class="btn" href="piyasa.html">Piyasaya bak</a><a class="btn btn-ghost" href="lab.html">Challenge Lab'i dene</a></div>
+      <p class="small dim" style="margin-top:14px">Ücretsiz · Üyelik gerekmez · Yatırım tavsiyesi değildir</p>
+    </div>
+    <div class="hero-chart">
+      <div class="hero-tag"><b>BTC/USDT · son 3 gün · 1 saatlik mumlar</b><span id="hero-src"></span></div>
+      <canvas id="hero-chart" aria-label="Bitcoin son 3 günün saatlik mum grafiği"></canvas>
+      <div class="hero-stats" id="hero-stats">
+        <div><span class="label">Son fiyat</span><b id="hs-price" class="skel">00000</b></div>
+        <div><span class="label">24 saat</span><b id="hs-chg" class="skel">000</b></div>
+        <div><span class="label">24s hacim</span><b id="hs-vol" class="skel">000</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="spread" style="margin-bottom:12px"><h2 style="margin:0">Piyasa özeti</h2><a href="piyasa.html">Bütün piyasa →</a></div>
+    <div class="grid g4" id="home-cards"></div>
+  </div>
+</section>
+
+<section class="section">
+  <style>
+    .steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+    .step{position:relative}
+    .step .ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(217,179,91,.1);border:1px solid var(--line);margin-bottom:12px}
+    .step .ico svg{width:24px;height:24px;stroke:var(--gold-hi);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <div class="wrap">
+    <h2>Nasıl ilerlersin?</h2>
+    <p class="muted" style="max-width:40em">Önce kavramı öğren, sonra canlı piyasada nasıl göründüğüne bak, en son geçmiş veride kendi kararlarını dene.</p>
+    <div class="steps">
+      <a class="card step" href="ogren.html" style="text-decoration:none;color:inherit"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4z"/><path d="M20 5h-5a3 3 0 0 0-3 3"/><path d="M20 5v12h-6"/></svg></div><h3>Öğren</h3><p class="muted" style="margin:0">Hacim, volatilite, spread, drawdown, risk/ödül… Her terim sade dille ve örnekle anlatılır.</p></a>
+      <a class="card step" href="piyasa.html" style="text-decoration:none;color:inherit"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 7-8"/><path d="M14 7h5v5"/></svg></div><h3>İzle</h3><p class="muted" style="margin:0">Canlı piyasa ekranında her göstergenin yanında "ne ölçer, ne ölçmez" açıklaması bulunur.</p></a>
+      <a class="card step" href="lab.html" style="text-decoration:none;color:inherit"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="9" width="3" height="8"/><rect x="11" y="5" width="3" height="12"/><path d="M18 4v16" stroke-dasharray="2 3"/></svg></div><h3>Pratik yap</h3><p class="muted" style="margin:0">Challenge Lab'de geçmiş bir günü mum mum aç, işlem kaydını ve performans raporunu gör.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <style>
+    .lab-teaser{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:center}
+    @media(min-width:860px){.lab-teaser{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+    .hidden-future{width:100%;height:auto}
+  </style>
+  <div class="wrap">
+    <div class="card card-gold lab-teaser">
+      <div>
+        <span class="chip chip-gold">Challenge Lab</span>
+        <h2 style="margin-top:12px">Geleceği göremezsin; tıpkı gerçek piyasadaki gibi</h2>
+        <p class="muted">Seçtiğin geçmiş günün mumları gizli başlar. Her adımda bir mum açarsın; long ya da short işlem açar, stop-loss ve take-profit koyar, gerekçeni yazarsın. Oturum sonunda kazanma oranı, en büyük düşüş, risk/ödül ve prop-firm tarzı kural uyumu raporlanır.</p>
+        <a class="btn" href="lab.html">Bir oturum başlat</a>
+      </div>
+      <svg class="hidden-future" viewBox="0 0 520 240" role="img" aria-label="Açılmış mumlar ve gizli gelecek mumlar">
+        <defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#d9b35b" stop-opacity=".0"/><stop offset="1" stop-color="#d9b35b" stop-opacity=".14"/></linearGradient></defs>
+        <g stroke-width="2">
+          <line x1="30" y1="120" x2="30" y2="170" stroke="#2fbf7f"/><rect x="24" y="130" width="12" height="30" fill="#2fbf7f"/>
+          <line x1="58" y1="95" x2="58" y2="150" stroke="#2fbf7f"/><rect x="52" y="105" width="12" height="32" fill="#2fbf7f"/>
+          <line x1="86" y1="90" x2="86" y2="140" stroke="#f0525f"/><rect x="80" y="100" width="12" height="24" fill="#f0525f"/>
+          <line x1="114" y1="100" x2="114" y2="160" stroke="#f0525f"/><rect x="108" y="115" width="12" height="30" fill="#f0525f"/>
+          <line x1="142" y1="110" x2="142" y2="150" stroke="#2fbf7f"/><rect x="136" y="118" width="12" height="22" fill="#2fbf7f"/>
+          <line x1="170" y1="80" x2="170" y2="130" stroke="#2fbf7f"/><rect x="164" y="88" width="12" height="32" fill="#2fbf7f"/>
+          <line x1="198" y1="70" x2="198" y2="112" stroke="#2fbf7f"/><rect x="192" y="76" width="12" height="26" fill="#2fbf7f"/>
+          <line x1="226" y1="66" x2="226" y2="104" stroke="#f0525f"/><rect x="220" y="72" width="12" height="20" fill="#f0525f"/>
+          <line x1="254" y1="74" x2="254" y2="120" stroke="#2fbf7f"/><rect x="248" y="82" width="12" height="18" fill="#2fbf7f"/>
+        </g>
+        <line x1="20" y1="62" x2="500" y2="62" stroke="#2fbf7f" stroke-dasharray="6 5"/><text x="496" y="56" fill="#6fe0ab" font-size="12" text-anchor="end" font-family="Inter, sans-serif">Take-profit</text>
+        <line x1="20" y1="150" x2="500" y2="150" stroke="#f0525f" stroke-dasharray="6 5"/><text x="496" y="168" fill="#ff8d97" font-size="12" text-anchor="end" font-family="Inter, sans-serif">Stop-loss</text>
+        <rect x="276" y="20" width="230" height="200" rx="14" fill="url(#gf)" stroke="rgba(217,179,91,.45)" stroke-dasharray="5 5"/>
+        <g fill="rgba(245,226,162,.18)"><rect x="300" y="90" width="12" height="40" rx="2"/><rect x="328" y="80" width="12" height="50" rx="2"/><rect x="356" y="100" width="12" height="36" rx="2"/><rect x="384" y="70" width="12" height="46" rx="2"/><rect x="412" y="96" width="12" height="40" rx="2"/><rect x="440" y="84" width="12" height="30" rx="2"/><rect x="468" y="76" width="12" height="44" rx="2"/></g>
+        <text x="391" y="200" fill="#f5e2a2" font-size="15" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600">Gelecek mumlar gizli</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <style>.term-of-day h3{font-size:24px}</style>
+  <div class="wrap grid g2">
+    <div class="card term-of-day" id="term-day"><span class="chip chip-gold">Günün terimi</span><h3 style="margin-top:12px" id="td-term">…</h3><p class="muted" id="td-short"></p><p id="td-ex" class="small"></p><a href="ogren.html" id="td-link">Sözlükte aç →</a></div>
+    <div class="card">
+      <span class="chip">Videolar</span>
+      <h3 style="margin-top:12px">Her gün bir kısa video, her hafta bir uzun video</h3>
+      <p class="muted">Kanallarda anlatılan konular burada sözlük, açıklama ve Lab senaryolarıyla derinleşir.</p>
+      <div class="social" id="home-social"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap"><p class="note">Bu site eğitim amaçlıdır; yatırım tavsiyesi vermez. Kripto ve emtia fiyatları çok hızlı değişebilir, veriler gecikmeli olabilir. Challenge Lab sonuçları sanal hesapla elde edilir ve gelecekteki bir sınavı geçmeyi ya da fon kazanmayı garanti etmez.</p></div>
+</section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Altın Düşünce</h4><p>Kripto, altın ve gümüş piyasalarını sade dille anlatan eğitim platformu.</p><div class="social" id="foot-social"></div></div>
+      <div><h4>Sayfalar</h4><ul><li><a href="piyasa.html">Piyasa</a></li><li><a href="lab.html">Challenge Lab</a></li><li><a href="ogren.html">Öğrenme merkezi</a></li><li><a href="hakkinda.html">Hakkında ve yöntem</a></li></ul></div>
+      <div><h4>Önemli</h4><p>Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir. Veriler gecikmeli ya da hatalı olabilir. Geçmiş sonuçlar geleceği garanti etmez.</p><p><a href="hakkinda.html#risk">Risk uyarısının tamamı</a> · <a href="hakkinda.html#gizlilik">Gizlilik</a></p></div>
+    </div>
+    <p class="small" style="margin-top:22px">© <span id="foot-year">2026</span> Altın Düşünce · Piyasa verisi: Binance açık API · Korku ve Açgözlülük Endeksi: Alternative.me</p>
+  </div>
+</footer>
+<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/core.js?v=1"></script>
+<script src="assets/js/chart.js?v=1"></script>
+<script src="assets/js/glossary.js?v=1"></script>
+<script src="assets/js/home.js?v=1"></script>
+</body>
+</html>

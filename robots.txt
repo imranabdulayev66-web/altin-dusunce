@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://imranabdulayev66-web.github.io/altin-dusunce/sitemap.xml

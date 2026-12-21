@@ -1,0 +1,33 @@
+name: Haber akışı
+
+on:
+  schedule:
+    - cron: "23 */2 * * *"   # iki saatte bir
+  workflow_dispatch:          # elle çalıştırma düğmesi
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haberler
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Başlıkları topla
+        run: node scripts/fetch-news.mjs
+      - name: Değişiklik varsa kaydet
+        run: |
+          if git diff --quiet -- data/news.json; then echo "Değişiklik yok"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news.json
+          git commit -m "Haber akışı güncellendi"
+          git push

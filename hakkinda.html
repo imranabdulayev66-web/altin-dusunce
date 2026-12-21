@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hakkında ve yöntem · Altın Düşünce</title>
+<meta name="claude:search" content="Altın Düşünce hakkında, veri kaynakları ve yöntem sayfası: metriklerin nasıl hesaplandığı, Challenge Lab simülasyon koşulları, kural kategorileri, risk uyarısı, gizlilik ve yol haritası. Şeffaflık ve metodoloji açıklamaları.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Altın Düşünce'nin veri kaynakları, hesaplama yöntemleri, simülasyon koşulları, kural kategorileri, risk uyarısı ve gizlilik bilgisi.">
+<meta name="theme-color" content="#070708">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Altın Düşünce">
+<meta property="og:title" content="Hakkında ve yöntem · Altın Düşünce">
+<meta property="og:description" content="Altın Düşünce'nin veri kaynakları, hesaplama yöntemleri, simülasyon koşulları, kural kategorileri, risk uyarısı ve gizlilik bilgisi.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=1">
+</head>
+<body data-page="hakkinda">
+<a class="sr" href="#ana">İçeriğe geç</a>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html" aria-label="Altın Düşünce ana sayfa"><img src="assets/img/logo.svg" alt="" width="38" height="38"><b>ALTIN DÜŞÜNCE</b></a>
+    <nav class="nav" aria-label="Ana menü"><a href="piyasa.html">Piyasa</a><a href="lab.html">Challenge Lab</a><a href="ogren.html">Öğren</a><a href="hakkinda.html" aria-current="page">Hakkında</a></nav>
+    <button class="menu-btn" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="ana" class="wrap section-tight">
+  <style>
+    .ab-h1{font-size:clamp(30px,5vw,42px);margin:0 0 6px}
+    .toc{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:12px 0 20px}
+    .toc a{flex:none}
+    @media(min-width:900px){.toc{position:sticky;top:72px;z-index:5;background:rgba(7,7,8,.9);padding:8px 0}}
+    .ab section{margin-bottom:28px;scroll-margin-top:90px}
+    .ab h2{font-size:clamp(22px,3vw,28px)}
+    .ab li{margin-bottom:6px}
+    .src-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+    .road{display:grid;gap:8px}
+    .road div{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line2);font-size:14px}
+    .road b{color:var(--gold-hi)}
+  </style>
+  <div class="ab">
+  <h1 class="ab-h1">Hakkında ve yöntem</h1>
+  <p class="muted" style="max-width:46em">Altın Düşünce; kripto paralar, altın ve gümüş piyasalarını anlaşılır biçimde sunan, yeni başlayanların piyasa hareketlerini yorumlamayı öğrenmesine yardım eden bir eğitim platformudur. Site, kurucunun YouTube, Instagram, Facebook, TikTok ve X kanallarındaki videolarıyla birlikte büyür.</p>
+  <nav class="toc" aria-label="Bölümler"><a class="chip" href="#kaynaklar">Veri kaynakları</a><a class="chip" href="#yontem">Hesaplama yöntemi</a><a class="chip" href="#simulasyon">Simülasyon koşulları</a><a class="chip" href="#kurallar">Kural kategorileri</a><a class="chip" href="#risk">Risk uyarısı</a><a class="chip" href="#gizlilik">Gizlilik</a><a class="chip" href="#yol">Yol haritası</a></nav>
+
+  <section id="kaynaklar">
+    <h2>Veri kaynakları</h2>
+    <div class="src-list">
+      <div class="card"><h3>Binance açık piyasa verisi</h3><p class="muted small" style="margin:0">Fiyat, 24 saatlik istatistikler, mum (OHLCV) verisi ve piyasa emriyle alım hacmi. Yalnızca Binance spot piyasasını gösterir; bütün piyasayı temsil etmeyebilir. Veri, tarayıcından doğrudan Binance'in herkese açık uç noktalarından alınır.</p></div>
+      <div class="card"><h3>Alternative.me Korku ve Açgözlülük Endeksi</h3><p class="muted small" style="margin:0">Günlük duygu puanı. Kaynağı, verinin hemen yanında belirtilir. Yöntem: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me</a>.</p></div>
+      <div class="card"><h3>Haber başlıkları (RSS)</h3><p class="muted small" style="margin:0">Yalnızca başlık, kaynak adı, yayın saati ve orijinal habere bağlantı gösterilir; haber metni kopyalanmaz. Başlıklar otomatik olarak düzenli aralıklarla toplanır.</p></div>
+      <div class="card"><h3>Altın ve gümüş</h3><p class="muted small" style="margin:0">Spot altın ve gümüş için lisans koşulları uygun kaynak seçilene kadar altının yaklaşık göstergesi olarak PAXG kullanılır ve her yerde böyle etiketlenir. Gümüş verisi henüz yoktur.</p></div>
+    </div>
+  </section>
+
+  <section id="yontem">
+    <h2>Hesaplama yöntemi</h2>
+    <ul class="muted">
+      <li><b>24 saatlik değişim:</b> son fiyat ÷ 24 saat önceki fiyat − 1 (Binance'in kayan 24 saatlik istatistiği).</li>
+      <li><b>Oynaklık (24 saatlik aralık):</b> (24s en yüksek − 24s en düşük) ÷ 24s en düşük.</li>
+      <li><b>Aktivite (normale göre):</b> 24 saatlik USDT hacmi ÷ önceki 7 tam günün ortalama günlük USDT hacmi (UTC günleri).</li>
+      <li><b>Alıcı payı:</b> son 24 saatlik mumlarda piyasa emriyle yapılan alım hacmi ÷ toplam hacim. Emir defteri ya da bütün piyasa değildir; yaklaşık göstergedir.</li>
+      <li><b>Korku ve Açgözlülük:</b> Alternative.me'nin yayımladığı değer olduğu gibi gösterilir; site bunu yeniden hesaplamaz.</li>
+    </ul>
+  </section>
+
+  <section id="simulasyon">
+    <h2>Challenge Lab simülasyon koşulları</h2>
+    <p class="muted">Bütün kullanıcılar aynı koşulları görür. Bu değerler sitenin kodundan otomatik okunur.</p>
+    <ul class="muted" id="ab-conds"></ul>
+  </section>
+
+  <section id="kurallar">
+    <h2>Kural kategorileri</h2>
+    <p class="muted">Prop-firm değerlendirmelerinde sık görülen genel kural tiplerinden oluşturulmuştur; belirli bir firmanın kuralları değildir. Sonuçlar "bu örneklemde uydu / ihlal etti" diye gösterilir. "Geçme ihtimali %X" gibi doğrulanmamış iddialar kullanılmaz. En az 10 işlem yoksa örneklem yetersiz sayılır.</p>
+    <div class="grid g3" id="ab-rules"></div>
+  </section>
+
+  <section id="risk">
+    <h2>Risk uyarısı</h2>
+    <div class="note">
+      <p>Bu sitedeki içerikler, göstergeler ve simülasyonlar yalnızca eğitim amaçlıdır; yatırım tavsiyesi, al-sat önerisi ya da finansal danışmanlık değildir.</p>
+      <p>Kripto paralar, altın ve gümüş fiyatları çok hızlı değişebilir; sermayenin tamamı kaybedilebilir. Kaldıraçlı işlemler kaybı büyütür.</p>
+      <p>Veriler üçüncü taraflardan gelir; gecikmeli, eksik ya da hatalı olabilir.</p>
+      <p style="margin:0">Challenge Lab sonuçları sanal hesapla elde edilir. Geçmiş performans, gelecekte bir sınavı geçmeyi, fon kazanmayı ya da kâr etmeyi garanti etmez.</p>
+    </div>
+  </section>
+
+  <section id="gizlilik">
+    <h2>Gizlilik</h2>
+    <ul class="muted">
+      <li>Site üyelik istemez ve kişisel bilgi toplamaz.</li>
+      <li>Challenge Lab oturum geçmişi yalnızca senin tarayıcında (bu cihazda) saklanır; sunucuya gönderilmez. "Geçmişi sil" düğmesiyle silinebilir.</li>
+      <li>Piyasa verisi için tarayıcın doğrudan Binance ve Alternative.me sunucularına bağlanır; bu bağlantılarda onların gizlilik koşulları geçerlidir.</li>
+      <li>Reklam ya da izleme çerezi kullanılmaz. Yazı tipleri sitenin kendi dosyalarından yüklenir.</li>
+    </ul>
+  </section>
+
+  <section id="yol">
+    <h2>Yol haritası</h2>
+    <div class="road">
+      <div><b>V0</b><span>Siyah-altın tasarım, logo alanı, mobil menü, ana sayfa</span><span class="chip chip-up">Hazır</span></div>
+      <div><b>V1</b><span>Kripto piyasa ekranı: fiyat, mum verisi, kaynak ve güncelleme zamanı</span><span class="chip chip-up">Hazır</span></div>
+      <div><b>V1.1</b><span>Altın / gümüş: altın için PAXG göstergesi; lisanslı spot veri bekleniyor</span><span class="chip chip-warn">Kısmen</span></div>
+      <div><b>V1.2</b><span>Açıklamalı metrikler ve öğrenme merkezi</span><span class="chip chip-up">Hazır</span></div>
+      <div><b>V2</b><span>Haber akışı, piyasa aktivitesi ve volatilite sıralaması</span><span class="chip chip-up">Hazır</span></div>
+      <div><b>V3</b><span>Geçmiş veri simülatörü ve mum mum ilerleme</span><span class="chip chip-up">Hazır</span></div>
+      <div><b>V4</b><span>Performans raporu ve kural kategorileri</span><span class="chip chip-up">Hazır</span></div>
+      <div><b>V5</b><span>Kullanıcı hesabı, paket satın alma, ödeme, sunucudan mum açma</span><span class="chip">Sırada</span></div>
+      <div><b>V6</b><span>İleri grafik araçları ve gelişmiş replay</span><span class="chip">Sırada</span></div>
+    </div>
+  </section>
+  </div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Altın Düşünce</h4><p>Kripto, altın ve gümüş piyasalarını sade dille anlatan eğitim platformu.</p><div class="social" id="foot-social"></div></div>
+      <div><h4>Sayfalar</h4><ul><li><a href="piyasa.html">Piyasa</a></li><li><a href="lab.html">Challenge Lab</a></li><li><a href="ogren.html">Öğrenme merkezi</a></li><li><a href="hakkinda.html">Hakkında ve yöntem</a></li></ul></div>
+      <div><h4>Önemli</h4><p>Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir. Veriler gecikmeli ya da hatalı olabilir. Geçmiş sonuçlar geleceği garanti etmez.</p><p><a href="hakkinda.html#risk">Risk uyarısının tamamı</a> · <a href="hakkinda.html#gizlilik">Gizlilik</a></p></div>
+    </div>
+    <p class="small" style="margin-top:22px">© <span id="foot-year">2026</span> Altın Düşünce · Piyasa verisi: Binance açık API · Korku ve Açgözlülük Endeksi: Alternative.me</p>
+  </div>
+</footer>
+<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/core.js?v=1"></script>
+<script src="assets/js/sim.js?v=1"></script>
+<script src="assets/js/rules.js?v=1"></script>
+<script src="assets/js/about.js?v=1"></script>
+</body>
+</html>
