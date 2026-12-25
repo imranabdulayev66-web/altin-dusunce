@@ -13,19 +13,20 @@
   });
 
   const PRESETS = Object.freeze({
-    'intraday-15m': { style: 'intraday', interval: '15m', ms: 9e5, context: 48, session: 96, label: 'Gün içi · 15 dakikalık mumlar · 1 gün' },
-    'intraday-5m': { style: 'intraday', interval: '5m', ms: 3e5, context: 72, session: 288, label: 'Gün içi · 5 dakikalık mumlar · 1 gün' },
-    'swing-1h': { style: 'swing', interval: '1h', ms: 3.6e6, context: 72, session: 120, label: 'Swing · 1 saatlik mumlar · 5 gün' },
-    'swing-4h': { style: 'swing', interval: '4h', ms: 1.44e7, context: 60, session: 90, label: 'Swing · 4 saatlik mumlar · 15 gün' }
+    'intraday-15m': { style: 'intraday', interval: '15m', ms: 9e5, context: 48, session: 96 },
+    'intraday-5m': { style: 'intraday', interval: '5m', ms: 3e5, context: 72, session: 288 },
+    'swing-1h': { style: 'swing', interval: '1h', ms: 3.6e6, context: 72, session: 120 },
+    'swing-4h': { style: 'swing', interval: '4h', ms: 1.44e7, context: 60, session: 90 }
   });
 
   const dayKey = t => new Date(t).toISOString().slice(0, 10);
-  function fail(msg) { const e = new Error(msg); e.user = true; return e; }
+  /* Hata: kod (çeviri anahtarı err.<kod>), parametreler ve Türkçe mesaj (testler ve kayıt için) */
+  function fail(code, msg, params) { const e = new Error(msg); e.user = true; e.code = code; e.params = params || {}; return e; }
   const num = v => (v === '' || v == null ? null : (isFinite(+v) ? +v : NaN));
 
   class LabSession {
     constructor(candles, startIndex, cond) {
-      if (!Array.isArray(candles) || candles.length < 2) throw fail('Yeterli mum verisi yok.');
+      if (!Array.isArray(candles) || candles.length < 2) throw fail('data', 'Yeterli mum verisi yok.');
       this.k = candles;
       this.start = Math.max(1, Math.min(startIndex, candles.length - 1));
       this.c = Object.assign({}, CONDITIONS, cond || {});
@@ -42,7 +43,7 @@
     remaining() { return this.k.length - this.cursor; }
     revealed() { return this.cursor - this.start; }
     sessionLength() { return this.k.length - this.start; }
-    _active() { if (this.done) throw fail('Oturum bitti.'); }
+    _active() { if (this.done) throw fail('done', 'Oturum bitti.'); }
     _dayOf(i) { return dayKey(this.k[Math.max(i, this.start)].t); }
 
     /* Açık pozisyonun p fiyatından kapatılması varsayımıyla hesap değeri (çıkış maliyetleri dahil) */
@@ -62,29 +63,29 @@
     }
 
     _checkLevels(side, sl, tp, p) {
-      if (sl != null && !(sl > 0)) throw fail('Stop-loss geçerli bir fiyat olmalı.');
-      if (tp != null && !(tp > 0)) throw fail('Take-profit geçerli bir fiyat olmalı.');
+      if (sl != null && !(sl > 0)) throw fail('slPos', 'Stop-loss geçerli bir fiyat olmalı.');
+      if (tp != null && !(tp > 0)) throw fail('tpPos', 'Take-profit geçerli bir fiyat olmalı.');
       if (side === 'long') {
-        if (sl != null && sl >= p) throw fail('Long işlemde stop-loss şu anki fiyatın altında olmalı.');
-        if (tp != null && tp <= p) throw fail('Long işlemde take-profit şu anki fiyatın üstünde olmalı.');
+        if (sl != null && sl >= p) throw fail('slLong', 'Long işlemde stop-loss şu anki fiyatın altında olmalı.');
+        if (tp != null && tp <= p) throw fail('tpLong', 'Long işlemde take-profit şu anki fiyatın üstünde olmalı.');
       } else {
-        if (sl != null && sl <= p) throw fail('Short işlemde stop-loss şu anki fiyatın üstünde olmalı.');
-        if (tp != null && tp >= p) throw fail('Short işlemde take-profit şu anki fiyatın altında olmalı.');
+        if (sl != null && sl <= p) throw fail('slShort', 'Short işlemde stop-loss şu anki fiyatın üstünde olmalı.');
+        if (tp != null && tp >= p) throw fail('tpShort', 'Short işlemde take-profit şu anki fiyatın altında olmalı.');
       }
     }
 
     open(o) {
       this._active();
-      if (this.pos) throw fail('Zaten açık bir pozisyon var. Önce onu kapat.');
-      if (this.remaining() <= 0) throw fail('Açılacak mum kalmadı.');
+      if (this.pos) throw fail('posOpen', 'Zaten açık bir pozisyon var. Önce onu kapat.');
+      if (this.remaining() <= 0) throw fail('noCandles', 'Açılacak mum kalmadı.');
       const side = o.side === 'short' ? 'short' : 'long';
       const notional = num(o.notional);
       const sl = num(o.sl), tp = num(o.tp);
-      if (!(notional > 0)) throw fail('Pozisyon büyüklüğü 0\'dan büyük olmalı.');
-      if (Number.isNaN(sl) || Number.isNaN(tp)) throw fail('Stop-loss ve take-profit sayı olmalı.');
+      if (!(notional > 0)) throw fail('size', 'Pozisyon büyüklüğü 0\'dan büyük olmalı.');
+      if (Number.isNaN(sl) || Number.isNaN(tp)) throw fail('num', 'Stop-loss ve take-profit sayı olmalı.');
       const eq = this.equity();
       const maxN = eq * this.c.maxLeverage;
-      if (notional > maxN + 1e-6) throw fail('En fazla ' + Math.floor(maxN) + ' USDT büyüklüğünde pozisyon açabilirsin (' + this.c.maxLeverage + 'x sınırı).');
+      if (notional > maxN + 1e-6) throw fail('lev', 'En fazla ' + Math.floor(maxN) + ' USDT büyüklüğünde pozisyon açabilirsin (' + this.c.maxLeverage + 'x sınırı).', { m: Math.floor(maxN), x: this.c.maxLeverage });
       const p = this.last().c;
       this._checkLevels(side, sl, tp, p);
       const hs = this.c.spread / 2, sp = this.c.slippage;
@@ -105,9 +106,9 @@
 
     setLevels(o) {
       this._active();
-      if (!this.pos) throw fail('Açık pozisyon yok.');
+      if (!this.pos) throw fail('noPos', 'Açık pozisyon yok.');
       const sl = num(o.sl), tp = num(o.tp);
-      if (Number.isNaN(sl) || Number.isNaN(tp)) throw fail('Stop-loss ve take-profit sayı olmalı.');
+      if (Number.isNaN(sl) || Number.isNaN(tp)) throw fail('num', 'Stop-loss ve take-profit sayı olmalı.');
       const ps = this.pos;
       this._checkLevels(ps.side, sl, tp, this.last().c);
       ps.sl = sl; ps.tp = tp;
@@ -178,7 +179,7 @@
 
     close(reason) {
       this._active();
-      if (!this.pos) throw fail('Açık pozisyon yok.');
+      if (!this.pos) throw fail('noPos', 'Açık pozisyon yok.');
       const p = this.last().c, hs = this.c.spread / 2, sp = this.c.slippage;
       const price = this.pos.side === 'long' ? p * (1 - hs - sp) : p * (1 + hs + sp);
       const t = this._close(price, reason || 'Manuel', this.cursor - 1);
@@ -256,23 +257,12 @@
     };
   }
 
-  /* Koşulların sade dille listesi (Lab ve Hakkında sayfası aynı metni kullanır) */
+  /* Koşullar: [çeviri anahtarı, parametreler] — metin dil dosyasından gelir (cond.*) */
   function describe() {
     const c = CONDITIONS;
-    const p = v => '%' + String(+(v * 100).toFixed(3)).replace('.', ',');
-    return [
-      'Başlangıç bakiyesi: ' + c.balance.toLocaleString('tr-TR') + ' USDT (sanal).',
-      'Komisyon: her işlem yönünde ' + p(c.commission) + '.',
-      'Spread: ' + p(c.spread) + '; yarısı alışta, yarısı satışta ödenir.',
-      'Kayma: piyasa ve stop emirlerinde ' + p(c.slippage) + '.',
-      'Kaldıraç sınırı: pozisyon en fazla hesap değerinin ' + c.maxLeverage + ' katı; aynı anda tek pozisyon.',
-      'İşlem açma ve elle kapatma: görünen son mumun kapanış fiyatından, spread ve kayma eklenerek.',
-      'Stop-loss: fiyat seviyeye değince çalışır; fiyat seviyenin ötesinden açılırsa açılış fiyatından kapanır.',
-      'Take-profit: fiyat seviyeyi spread kadar geçince tam seviyeden kapanır.',
-      'Aynı mum içinde hem stop hem hedef görülürse kötü senaryo (önce stop) varsayılır.',
-      'Kural kontrollerinde mumun en kötü anı (fitili) dikkate alınır.',
-      'Gün sınırları UTC saatine göredir.'
-    ];
+    return [['cond.balance', { v: c.balance }], ['cond.commission', { v: c.commission }], ['cond.spread', { v: c.spread }],
+      ['cond.slippage', { v: c.slippage }], ['cond.leverage', { v: c.maxLeverage }], ['cond.entry'], ['cond.stop'],
+      ['cond.tp'], ['cond.ambig'], ['cond.wick'], ['cond.utc']];
   }
 
   const api = { CONDITIONS, PRESETS, LabSession, computeReport, dayKey, describe };

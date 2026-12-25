@@ -1,0 +1,21 @@
+{
+"lab.pBars#one": "{n} свеча",
+"lab.pBars#few": "{n} свечи",
+"lab.pBars#many": "{n} свечей",
+"lab.nTrades#one": "{n} сделка",
+"lab.nTrades#few": "{n} сделки",
+"lab.nTrades#many": "{n} сделок",
+"lab.viol#one": "{n} нарушение",
+"lab.viol#few": "{n} нарушения",
+"lab.viol#many": "{n} нарушений",
+"lab.vBad#one": "В этой выборке правила «{s}» нарушены {n} раз.",
+"lab.vBad#few": "В этой выборке правила «{s}» нарушены {n} раза.",
+"lab.vBad#many": "В этой выборке правила «{s}» нарушены {n} раз.",
+"lab.nAmb#one": "В {n} сделке стоп и цель были задеты в одной свече; принят худший вариант (сначала стоп).",
+"learn.count#one": "{n} термин",
+"learn.count#few": "{n} термина",
+"learn.count#many": "{n} терминов",
+"learn.found#one": "Найден {n} термин",
+"learn.found#few": "Найдено {n} термина",
+"learn.found#many": "Найдено {n} терминов"
+}

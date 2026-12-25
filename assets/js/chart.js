@@ -5,12 +5,14 @@
   'use strict';
   const AD = window.AD = window.AD || {};
   const C = {
-    up: '#2fbf7f', down: '#f0525f', grid: 'rgba(255,255,255,0.055)', axis: '#8d8778', text: '#bdb6a5',
-    gold: '#d9b35b', goldHi: '#f5e2a2', cross: 'rgba(245,226,162,0.5)', volUp: 'rgba(47,191,127,0.30)', volDown: 'rgba(240,82,95,0.30)'
+    up: '#40de9a', down: '#ff6f6f', grid: 'rgba(255,236,200,0.06)', axis: '#ad9a7a', text: '#e2d3b4',
+    gold: '#eab654', goldHi: '#ffe39b', cross: 'rgba(245,226,162,0.5)', volUp: 'rgba(64,222,154,0.30)', volDown: 'rgba(255,111,111,0.30)'
   };
-  const FONT = '12px Inter, system-ui, sans-serif';
+  const FONT = '12px Montserrat, system-ui, sans-serif';
   const nfc = {};
-  const NF = d => nfc[d] || (nfc[d] = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const LOC = () => AD.fmtLocale || AD.locale || 'tr-TR';
+  const T = k => (AD.t ? AD.t(k) : k);
+  const NF = d => nfc[LOC() + d] || (nfc[LOC() + d] = new Intl.NumberFormat(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d }));
   function niceStep(range, count) {
     const raw = range / Math.max(1, count);
     const mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -22,6 +24,7 @@
   class Chart {
     constructor(canvas, opt) {
       this.cv = canvas;
+      canvas.setAttribute('dir', 'ltr');
       this.ctx = canvas.getContext('2d');
       this.o = Object.assign({ volume: true, interactive: true, axisW: 70, timeH: 22, minSpace: 3, maxSpace: 30, space: 9, rightPad: 3, utc: false, legend: true, dec: null }, opt || {});
       this.data = [];
@@ -119,7 +122,7 @@
       const pw = W - aw, ph = H - th;
       if (!n) {
         ctx.fillStyle = C.axis; ctx.textAlign = 'center';
-        ctx.fillText('Veri bekleniyor…', pw / 2, ph / 2);
+        ctx.fillText(T('c.waiting'), pw / 2, ph / 2);
         this.L = null; return;
       }
       const sp = this.space, rp = this.o.rightPad;
@@ -167,8 +170,8 @@
         const t = this.data[i].t;
         const d = new Date(t);
         const label = iv >= dayMs
-          ? d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: tz })
-          : d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+          ? AD.fixDate(d.toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: tz }))
+          : d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', timeZone: tz });
         ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, top); ctx.lineTo(Math.round(x) + 0.5, ph); ctx.stroke();
         ctx.fillStyle = C.axis; ctx.fillText(label, x, H - 6);
       }
@@ -178,7 +181,8 @@
         const x = Math.round(xOf(vl.index) - sp / 2) + 0.5;
         ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = vl.color || C.gold; ctx.globalAlpha = 0.7;
         ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ph); ctx.stroke(); ctx.restore();
-        if (vl.label) { ctx.fillStyle = vl.color || C.gold; ctx.textAlign = 'left'; ctx.fillText(vl.label, x + 5, top + 26); }
+        // etiket üstteki OHLC kutusunun altında kalmasın: fiyat alanının altına (hacmin hemen üstüne) yaz
+        if (vl.label) { ctx.fillStyle = vl.color || C.gold; ctx.textAlign = 'left'; ctx.fillText(vl.label, x + 5, (volH ? ph - volH : ph) - 8); }
       }
       // hacim
       if (volH && vmax > 0) {
@@ -211,7 +215,7 @@
         if (ln.dash) ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); ctx.restore();
         if (ln.label) {
-          ctx.font = '600 11px Inter, system-ui, sans-serif';
+          ctx.font = '600 11px Montserrat, system-ui, sans-serif';
           const tw = ctx.measureText(ln.label).width + 10;
           ctx.fillStyle = 'rgba(7,7,8,0.78)'; ctx.fillRect(4, y - 19, tw, 16);
           ctx.fillStyle = ln.color || C.gold; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -248,7 +252,7 @@
       for (const tg of axisTags) {
         ctx.fillStyle = tg.color; ctx.fillRect(pw + 2, tg.y - 9, aw - 4, 18);
         ctx.fillStyle = '#0a0a0c'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.font = '600 11px Inter, system-ui, sans-serif';
+        ctx.font = '600 11px Montserrat, system-ui, sans-serif';
         ctx.fillText(tg.txt, pw + 6, tg.y + 0.5);
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
       }
@@ -274,11 +278,11 @@
         const pd = Math.max(dec, 2);
         const f = v => NF(pd).format(v);
         const ch = k.o ? k.c / k.o - 1 : 0;
-        const when = new Date(k.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz }) + (this.o.utc ? ' UTC' : '');
-        const parts = ['A ' + f(k.o), 'Y ' + f(k.h), 'D ' + f(k.l), 'K ' + f(k.c)];
+        const when = AD.fixDate(new Date(k.t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz })) + (this.o.utc ? ' UTC' : '');
+        const parts = [T('chart.o') + ' ' + f(k.o), T('chart.h') + ' ' + f(k.h), T('chart.l') + ' ' + f(k.l), T('chart.c') + ' ' + f(k.c)];
         ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         ctx.fillStyle = 'rgba(7,7,8,0.72)';
-        const line1 = when + '   ' + (ch >= 0 ? '+' : '−') + '%' + NF(2).format(Math.abs(ch * 100));
+        const line1 = when + '   ' + (AD.fmt ? AD.fmt.pct(ch) : (ch * 100).toFixed(2) + '%');
         const room = pw - 20;
         let text = [line1 + '   ' + parts.join('  ')];
         if (ctx.measureText(text[0]).width > room) {
@@ -321,7 +325,7 @@
     const y = v => (h - (v - mn) / (mx - mn) * h).toFixed(1);
     const pts = vals.map((v, i) => (i / (vals.length - 1) * w).toFixed(1) + ',' + y(v));
     const col = vals[vals.length - 1] >= base ? C.up : C.down;
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:140px" aria-label="Bakiye eğrisi">' +
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:140px" aria-label="' + AD.esc(T('lab.eqTitle')) + '">' +
       '<line x1="0" x2="' + w + '" y1="' + y(base) + '" y2="' + y(base) + '" stroke="rgba(245,226,162,0.35)" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>' +
       '<polygon fill="' + col + '" opacity="0.12" points="0,' + h + ' ' + pts.join(' ') + ' ' + w + ',' + h + '"/>' +
       '<polyline fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/></svg>';

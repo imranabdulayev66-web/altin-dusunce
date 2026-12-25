@@ -1,0 +1,9 @@
+{
+"lab.pBars#one": "{n} candle",
+"lab.nTrades#one": "{n} operação",
+"lab.viol#one": "{n} violação",
+"lab.vBad#one": "Nesta amostra houve {n} violação das regras “{s}”.",
+"lab.nAmb#one": "Em uma operação o stop e o alvo foram tocados no mesmo candle; assumiu-se o pior caso (stop primeiro).",
+"learn.count#one": "{n} termo",
+"learn.found#one": "{n} termo encontrado"
+}

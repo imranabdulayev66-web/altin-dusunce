@@ -1,153 +1,135 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" dir="ltr">
 <head>
 <meta charset="utf-8">
-<title>Challenge Lab · Altın Düşünce</title>
-<meta name="claude:search" content="Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda kazanma oranı, drawdown, risk/ödül raporu ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü, trading pratik oyunu.">
+<title data-i18n="lab.title">Challenge Lab · Altın Düşünce</title>
+<meta name="claude:search" content="Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda rapor ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Geçmiş bir günde gelecek mumlar gizliyken işlem pratiği yap: stop-loss, take-profit, performans raporu ve prop-firm tarzı kural uyumu.">
-<meta name="theme-color" content="#070708">
+<meta name="description" content="Geçmiş bir günde gelecek mumlar gizliyken işlem pratiği yap: stop-loss, take-profit, performans raporu ve kural uyumu." data-i18n-attr="content:lab.desc">
+<meta name="theme-color" content="#0d0905">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Altın Düşünce">
 <meta property="og:title" content="Challenge Lab · Altın Düşünce">
-<meta property="og:description" content="Geçmiş bir günde gelecek mumlar gizliyken işlem pratiği yap: stop-loss, take-profit, performans raporu ve prop-firm tarzı kural uyumu.">
-<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<meta property="og:description" content="Geçmiş bir günde gelecek mumlar gizliyken işlem pratiği yap: stop-loss, take-profit, performans raporu ve kural uyumu.">
+<meta property="og:image" content="https://imranabdulayev66-web.github.io/altin-dusunce/assets/img/og.jpg">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=1">
+<link rel="preload" href="assets/fonts/montserrat-latin.woff" as="font" type="font/woff" crossorigin>
+<script>(function(){var L=["tr", "az", "en", "ru", "de", "fr", "es", "pt", "ar", "hi", "zh", "ja", "ko", "vi", "id"],l=null,d=document.documentElement;try{l=localStorage.getItem('ad.lang')}catch(e){}if(L.indexOf(l)<0){l=null;var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]).toLowerCase().slice(0,2);if(L.indexOf(c)>=0)l=c}}if(!l)l='tr';d.lang=l;d.dir=l==='ar'?'rtl':'ltr';d.className+=' js'+(l!=='tr'?' i18n-wait':'');window.AD_LANG=l;window.AD_V='2';setTimeout(function(){d.classList.remove('i18n-wait')},3000)})();</script>
+<link rel="stylesheet" href="assets/css/site.css?v=2">
 </head>
 <body data-page="lab">
-<a class="sr" href="#ana">İçeriğe geç</a>
-<header class="site-head">
-  <div class="wrap head-in">
-    <a class="brand" href="index.html" aria-label="Altın Düşünce ana sayfa"><img src="assets/img/logo.svg" alt="" width="38" height="38"><b>ALTIN DÜŞÜNCE</b></a>
-    <nav class="nav" aria-label="Ana menü"><a href="piyasa.html">Piyasa</a><a href="lab.html" aria-current="page">Challenge Lab</a><a href="ogren.html">Öğren</a><a href="hakkinda.html">Hakkında</a></nav>
-    <button class="menu-btn" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+<a class="sr" href="#ana" data-i18n="c.skip">İçeriğe geç</a>
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="brand" href="index.html" aria-label="Altın Düşünce"><img class="brand-shield" src="assets/img/logo-shield.png" alt="" width="240" height="247"><img class="brand-word" src="assets/img/wordmark-main.png" alt="Altın Düşünce" width="589" height="70"></a>
+    <nav class="nav" id="nav" data-i18n-attr="aria-label:c.menu" aria-label="Menü"><a href="piyasa.html" data-i18n="nav.market">Piyasa</a><a href="lab.html" data-i18n="nav.lab" aria-current="page">Challenge Lab</a><a href="ogren.html" data-i18n="nav.learn">Öğren</a><a href="hakkinda.html" data-i18n="nav.about">Hakkında</a></nav>
+    <button class="icon-btn" id="lang-btn" type="button" data-i18n-attr="aria-label:c.lang" aria-label="Dil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg><span id="lang-code">TR</span></button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" data-i18n-attr="aria-label:c.menu" aria-label="Menü" aria-expanded="false">☰</button>
   </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker-track"></div></div>
 </header>
-<main id="ana" class="wrap section-tight">
-  <style>
-    .lab-h1{font-size:clamp(30px,5vw,42px);margin:0 0 6px}
-    .setup-grid{display:grid;gap:4px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-    .vol-days{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
-    .lab-top{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin:6px 0 12px}
-    .lab-top .card{padding:12px 14px}
-    .lab-top b{font-variant-numeric:tabular-nums}
-    .chart-card{padding:10px}
-    #lab-chart{width:100%;height:clamp(300px,52vh,540px)}
-    .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-    .lab-cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:14px}
-    @media(min-width:980px){.lab-cols{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
-    .pnl{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-    .rule-cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-    .rule-cols ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;font-size:14px}
-  </style>
-  <h1 class="lab-h1">Challenge Lab</h1>
-  <p class="muted" style="max-width:44em">Geçmiş bir günü seç, mumları tek tek aç ve gerçek para riske atmadan işlem pratiği yap. Gelecek mumlar gizlidir; her adımda yalnızca bir yeni mum görürsün.</p>
-
-  <section id="lab-setup" class="card card-gold" aria-label="Oturum kurulumu">
+<main id="ana" class="wrap">
+  <div class="ph"><h1 data-i18n="lab.h1">Challenge Lab</h1><p data-i18n="lab.intro">Geçmiş bir günü seç, mumları tek tek aç, gerçek para riske atmadan işlem pratiği yap. Gelecek mumlar gizlidir.</p><div class="rule-s"><i></i><b></b></div></div>
+  <section id="lab-setup" class="card card-gold" style="margin-top:8px">
     <div id="lab-resume" class="note note-gold hide" style="margin-bottom:14px"></div>
     <div class="setup-grid">
-      <div class="field"><label for="lab-symbol">Varlık</label><select id="lab-symbol"></select></div>
-      <div class="field"><label for="lab-preset">İşlem tarzı ve mum süresi</label><select id="lab-preset"></select></div>
-      <div class="field"><label for="lab-date">Gün (UTC)</label><input type="date" id="lab-date"></div>
+      <div class="field"><label for="lab-symbol" data-i18n="lab.asset">Varlık</label><select id="lab-symbol"></select></div>
+      <div class="field"><label for="lab-preset" data-i18n="lab.style">İşlem tarzı</label><select id="lab-preset"></select></div>
+      <div class="field"><label for="lab-date" data-i18n="lab.day">Gün (UTC)</label><input type="date" id="lab-date"></div>
     </div>
     <div class="row" style="margin:-2px 0 12px">
-      <button type="button" class="btn btn-sm btn-dark" id="lab-random">Rastgele gün</button>
-      <button type="button" class="btn btn-sm btn-dark" id="lab-volatile">En oynak günleri göster</button>
+      <button type="button" class="btn btn-sm btn-dark" id="lab-random" data-i18n="lab.random">Rastgele gün</button>
+      <button type="button" class="btn btn-sm btn-dark" id="lab-volatile" data-i18n="lab.volatile">En oynak günler</button>
     </div>
     <div id="lab-vol" class="hide"></div>
     <fieldset>
-      <legend>Zorluk ve kural seti</legend>
+      <legend data-i18n="lab.rules">Zorluk ve kural seti</legend>
       <div class="seg" id="lab-rules">
-        <label><input type="radio" name="lab-rules" id="rules-kolay" value="kolay"><span>Kolay</span></label>
-        <label><input type="radio" name="lab-rules" id="rules-orta" value="orta" checked><span>Orta</span></label>
-        <label><input type="radio" name="lab-rules" id="rules-zor" value="zor"><span>Zor</span></label>
+        <label><input type="radio" name="lab-rules" id="rules-kolay" value="kolay"><span data-i18n="rules.kolay">Kolay</span></label>
+        <label><input type="radio" name="lab-rules" id="rules-orta" value="orta" checked><span data-i18n="rules.orta">Orta</span></label>
+        <label><input type="radio" name="lab-rules" id="rules-zor" value="zor"><span data-i18n="rules.zor">Zor</span></label>
       </div>
       <div class="hint" id="lab-rules-desc"></div>
     </fieldset>
-    <details><summary>Herkes için aynı simülasyon koşulları</summary><ul class="small muted" id="lab-conds" style="margin-top:0"></ul></details>
-    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="lab-start">Oturumu başlat</button><span id="lab-start-msg" class="small muted" role="status"></span></div>
+    <details><summary data-i18n="lab.conds">Herkes için aynı simülasyon koşulları</summary><ul class="small muted" id="lab-conds" style="margin-top:0"></ul></details>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="lab-start" data-i18n="lab.start">Oturumu başlat</button><span id="lab-start-msg" class="small muted" role="status"></span></div>
   </section>
 
-  <section id="lab-session" class="hide" aria-label="Oturum">
+  <section id="lab-session" class="hide">
     <div class="lab-top">
-      <div class="card"><div class="label">Varlık · gün</div><b id="st-asset">—</b><div class="small dim" id="st-preset"></div></div>
-      <div class="card"><div class="label">Açılan mum</div><b id="st-progress">—</b><div class="bar-track" style="margin-top:8px"><div class="bar-fill" id="st-bar" style="width:0%"></div></div></div>
-      <div class="card"><div class="label">Hesap değeri (sanal)</div><b id="st-equity">—</b><div class="small" id="st-net"></div></div>
-      <div class="card"><div class="label">Kural durumu · <span id="st-set"></span></div><b id="st-rules">—</b><div class="small dim" id="st-rules-sub"></div></div>
+      <div class="card"><div data-i18n="lab.stAsset" class="label">Varlık · gün</div><b id="st-asset">—</b><div class="small dim" id="st-preset"></div></div>
+      <div class="card"><div data-i18n="lab.stCandles" class="label">Açılan mum</div><b id="st-progress">—</b><div class="bar-track" style="margin-top:8px"><div class="bar-fill" id="st-bar" style="width:0%"></div></div></div>
+      <div class="card"><div data-i18n="lab.stEquity" class="label">Hesap değeri (sanal)</div><b id="st-equity">—</b><div class="small" id="st-net"></div></div>
+      <div class="card"><div class="label"><span data-i18n="lab.stRules">Kural durumu</span> · <span id="st-set"></span></div><b id="st-rules">—</b><div class="small dim" id="st-rules-sub"></div></div>
     </div>
     <div class="card chart-card">
-      <canvas id="lab-chart" aria-label="Challenge Lab mum grafiği"></canvas>
+      <canvas id="lab-chart" aria-label="Challenge Lab"></canvas>
       <div class="ctrl">
-        <button type="button" class="btn" id="btn-step">Yeni mum aç ▶</button>
-        <button type="button" class="btn btn-dark" id="btn-step5">5 mum ▶▶</button>
-        <button type="button" class="btn btn-dark btn-sm" id="btn-zin" aria-label="Yakınlaştır">+</button>
-        <button type="button" class="btn btn-dark btn-sm" id="btn-zout" aria-label="Uzaklaştır">−</button>
-        <button type="button" class="btn btn-dark btn-sm" id="btn-latest">Son mum</button>
-        <span style="flex:1"></span>
-        <button type="button" class="btn btn-ghost" id="btn-finish">Oturumu bitir</button>
+        <button type="button" class="btn" id="btn-step" data-i18n="lab.step">Yeni mum ▶</button>
+        <button type="button" class="btn btn-dark" id="btn-step5" data-i18n="lab.step5">5 mum ▶▶</button>
+        <button type="button" class="btn btn-dark btn-sm" id="btn-zin" data-i18n-attr="aria-label:lab.zin" aria-label="Yakınlaştır">+</button>
+        <button type="button" class="btn btn-dark btn-sm" id="btn-zout" data-i18n-attr="aria-label:lab.zout" aria-label="Uzaklaştır">−</button>
+        <button type="button" class="btn btn-dark btn-sm" id="btn-latest" data-i18n="lab.latest">Son mum</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn-glass" id="btn-finish" data-i18n="lab.finish">Oturumu bitir</button>
       </div>
-      <p class="small dim" style="margin:8px 4px 0">Grafiği parmağınla kaydırabilir, iki parmakla yakınlaştırabilirsin. Saatler UTC'dir. Klavyede → tuşu yeni mum açar.</p>
+      <p data-i18n="lab.chartHint" class="small dim" style="margin:8px 4px 0">Grafiği parmağınla kaydırabilir, iki parmakla yakınlaştırabilirsin. Saatler UTC&#x27;dir. Klavyede → tuşu yeni mum açar.</p>
     </div>
     <div class="lab-cols">
       <div class="card" id="trade-card">
-        <h3>İşlem aç</h3>
+        <h3 data-i18n="lab.trTitle">İşlem aç</h3>
         <div class="seg long-short" style="margin-bottom:12px">
-          <label><input type="radio" name="side" id="side-long" value="long" checked><span>Long · yükseliş</span></label>
-          <label><input type="radio" name="side" id="side-short" value="short"><span>Short · düşüş</span></label>
+          <label><input type="radio" name="side" id="side-long" value="long" checked><span data-i18n="lab.long">Long · yükseliş</span></label>
+          <label><input type="radio" name="side" id="side-short" value="short"><span data-i18n="lab.short">Short · düşüş</span></label>
         </div>
         <div class="grid g2" style="gap:0 12px">
-          <div class="field"><label for="t-sl"><button type="button" class="qb" data-x="stop-loss">Stop-loss</button></label><input id="t-sl" inputmode="decimal" autocomplete="off" placeholder="Fiyat"><div class="quick" id="q-sl"><button type="button" data-slp="0.005">%0,5</button><button type="button" data-slp="0.01">%1</button><button type="button" data-slp="0.02">%2</button><button type="button" data-slp="0">Yok</button></div></div>
-          <div class="field"><label for="t-tp"><button type="button" class="qb" data-x="take-profit">Take-profit</button></label><input id="t-tp" inputmode="decimal" autocomplete="off" placeholder="Fiyat"><div class="quick" id="q-tp"><button type="button" data-tpr="1">1R</button><button type="button" data-tpr="2">2R</button><button type="button" data-tpr="3">3R</button><button type="button" data-tpr="0">Yok</button></div></div>
-          <div class="field"><label for="t-risk"><button type="button" class="qb" data-x="pozisyon-buyuklugu">Risk (% hesap)</button></label><input id="t-risk" inputmode="decimal" value="1" autocomplete="off"></div>
-          <div class="field"><label for="t-size">Pozisyon büyüklüğü (USDT)</label><input id="t-size" inputmode="decimal" value="2000" autocomplete="off"><div class="quick"><button type="button" id="btn-calc">Riske göre hesapla</button></div></div>
+          <div class="field"><label for="t-sl"><button type="button" class="qb" data-x="stop-loss" data-i18n="lab.sl">Stop-loss</button></label><input id="t-sl" inputmode="decimal" autocomplete="off" data-i18n-attr="placeholder:lab.pricePh" placeholder="Fiyat"><div class="quick" id="q-sl"><button type="button" data-slp="0.005">0,5%</button><button type="button" data-slp="0.01">1%</button><button type="button" data-slp="0.02">2%</button><button type="button" data-slp="0" data-i18n="lab.none">Yok</button></div></div>
+          <div class="field"><label for="t-tp"><button type="button" class="qb" data-x="take-profit" data-i18n="lab.tp">Take-profit</button></label><input id="t-tp" inputmode="decimal" autocomplete="off" data-i18n-attr="placeholder:lab.pricePh" placeholder="Fiyat"><div class="quick" id="q-tp"><button type="button" data-tpr="1">1R</button><button type="button" data-tpr="2">2R</button><button type="button" data-tpr="3">3R</button><button type="button" data-tpr="0" data-i18n="lab.none">Yok</button></div></div>
+          <div class="field"><label for="t-risk"><button type="button" class="qb" data-x="pozisyon-buyuklugu" data-i18n="lab.risk">Risk (% hesap)</button></label><input id="t-risk" inputmode="decimal" value="1" autocomplete="off"></div>
+          <div class="field"><label for="t-size" data-i18n="lab.size">Pozisyon büyüklüğü (USDT)</label><input id="t-size" inputmode="decimal" value="2000" autocomplete="off"><div class="quick"><button type="button" id="btn-calc" data-i18n="lab.calc">Riske göre hesapla</button></div></div>
         </div>
-        <div class="field"><label for="t-note">Gerekçe: neden bu işlem?</label><textarea id="t-note" maxlength="300" placeholder="Örnek: destekten tepki geldi, hacim artıyor"></textarea></div>
+        <div class="field"><label for="t-note" data-i18n="lab.note">Gerekçe: neden bu işlem?</label><textarea id="t-note" maxlength="300" data-i18n-attr="placeholder:lab.notePh" placeholder="Örnek: destekten tepki geldi, hacim artıyor"></textarea></div>
         <div class="note note-gold" id="t-preview" aria-live="polite"></div>
-        <div class="row" style="margin-top:12px"><button type="button" class="btn btn-up" id="btn-open">Long aç</button><span id="t-msg" class="small" role="status"></span></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn btn-up" id="btn-open" data-i18n="lab.openLong">Long aç</button><span id="t-msg" class="small" role="status"></span></div>
       </div>
       <div class="card hide" id="pos-card">
-        <div class="spread"><h3 style="margin:0" id="pos-title">Açık pozisyon</h3><span id="pos-chip"></span></div>
+        <div class="spread"><h3 style="margin:0" id="pos-title"></h3><span id="pos-chip"></span></div>
         <div class="pnl" id="pos-pnl">—</div><div class="small muted" id="pos-r"></div>
         <dl class="dl2" id="pos-info"></dl>
         <div class="grid g2" style="gap:0 12px">
-          <div class="field"><label for="p-sl">Stop-loss</label><input id="p-sl" inputmode="decimal" autocomplete="off"></div>
-          <div class="field"><label for="p-tp">Take-profit</label><input id="p-tp" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="p-sl" data-i18n="lab.sl">Stop-loss</label><input id="p-sl" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="p-tp" data-i18n="lab.tp">Take-profit</label><input id="p-tp" inputmode="decimal" autocomplete="off"></div>
         </div>
-        <div class="row"><button type="button" class="btn btn-dark" id="btn-levels">Seviyeleri güncelle</button><button type="button" class="btn btn-down" id="btn-close">Pozisyonu kapat</button></div>
+        <div class="row"><button type="button" class="btn btn-dark" id="btn-levels" data-i18n="lab.updLevels">Seviyeleri güncelle</button><button type="button" class="btn btn-down" id="btn-close" data-i18n="lab.closePos">Pozisyonu kapat</button></div>
         <p id="p-msg" class="small" role="status" style="margin:8px 0 0"></p>
       </div>
       <div class="card">
-        <div class="spread"><h3 style="margin:0">İşlem kaydı</h3><span class="small dim" id="tr-count"></span></div>
-        <div id="lab-trades" style="margin-top:8px"><p class="muted small">Henüz işlem yok.</p></div>
+        <div class="spread"><h3 data-i18n="lab.log" style="margin:0">İşlem kaydı</h3><span class="small dim" id="tr-count"></span></div>
+        <div id="lab-trades" style="margin-top:8px"></div>
       </div>
     </div>
   </section>
-
-  <section id="lab-report" class="hide" aria-label="Oturum raporu" style="margin-top:18px"></section>
-
-  <section id="lab-history" aria-label="Geçmiş oturumlar" style="margin-top:22px"></section>
-
-  <p class="note" style="margin-top:18px">Challenge Lab eğitim amaçlı bir simülasyondur. Sonuçlar sanal hesapla elde edilir; gerçek piyasada emirler farklı fiyatlardan gerçekleşebilir. Geçmiş performans, bir prop-firm sınavını geçmeyi ya da fon kazanmayı garanti etmez. Bu ücretsiz sürümde mum verisi tarayıcına yüklenir; ileride ücretli paketlerde mumlar sunucudan tek tek açılacak.</p>
+  <section id="lab-report" class="hide" style="margin-top:18px"></section>
+  <section id="lab-history" style="margin-top:22px"></section>
+  <p data-i18n="lab.disclaimer" class="note" style="margin-top:18px">Challenge Lab eğitim amaçlı bir simülasyondur. Sonuçlar sanal hesapla elde edilir; gerçek piyasada emirler farklı fiyatlardan gerçekleşebilir. Bu ücretsiz sürümde mum verisi tarayıcına yüklenir; ileride ücretli paketlerde mumlar sunucudan tek tek açılacak.</p>
 </main>
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div><h4>Altın Düşünce</h4><p>Kripto, altın ve gümüş piyasalarını sade dille anlatan eğitim platformu.</p><div class="social" id="foot-social"></div></div>
-      <div><h4>Sayfalar</h4><ul><li><a href="piyasa.html">Piyasa</a></li><li><a href="lab.html">Challenge Lab</a></li><li><a href="ogren.html">Öğrenme merkezi</a></li><li><a href="hakkinda.html">Hakkında ve yöntem</a></li></ul></div>
-      <div><h4>Önemli</h4><p>Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir. Veriler gecikmeli ya da hatalı olabilir. Geçmiş sonuçlar geleceği garanti etmez.</p><p><a href="hakkinda.html#risk">Risk uyarısının tamamı</a> · <a href="hakkinda.html#gizlilik">Gizlilik</a></p></div>
-    </div>
-    <p class="small" style="margin-top:22px">© <span id="foot-year">2026</span> Altın Düşünce · Piyasa verisi: Binance açık API · Korku ve Açgözlülük Endeksi: Alternative.me</p>
+<footer class="ft">
+  <div class="wrap ft-grid">
+    <div class="ft-brand"><img class="s" src="assets/img/logo-shield.png" alt="" width="240" height="247"><img class="w" src="assets/img/wordmark.png" alt="İmran Abdullayev · Altın Düşünce" width="589" height="102"><p data-i18n="foot.about">Kripto, altın ve gümüş piyasalarını sade dille anlatan eğitim platformu.</p><div class="social" id="foot-social"></div></div>
+    <div><h4 data-i18n="foot.pages">Sayfalar</h4><ul><li><a href="piyasa.html" data-i18n="nav.market">Piyasa</a></li><li><a href="lab.html" data-i18n="nav.lab">Challenge Lab</a></li><li><a href="ogren.html" data-i18n="nav.learn">Öğren</a></li><li><a href="hakkinda.html" data-i18n="nav.about">Hakkında</a></li></ul></div>
+    <div><h4 data-i18n="foot.important">Önemli</h4><p data-i18n="foot.risk">Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir. Veriler gecikmeli ya da hatalı olabilir.</p><p><a href="hakkinda.html#risk" data-i18n="foot.riskLink">Risk uyarısı</a> · <a href="hakkinda.html#gizlilik" data-i18n="foot.privacy">Gizlilik</a></p></div>
   </div>
+  <div class="wrap ft-bottom"><span>© <span id="foot-year">2026</span> Altın Düşünce · İmran Abdullayev</span><span data-i18n="foot.data">Piyasa verisi: Binance · Korku ve Açgözlülük Endeksi: Alternative.me</span></div>
 </footer>
-<script src="assets/js/config.js?v=1"></script>
-<script src="assets/js/core.js?v=1"></script>
-<script src="assets/js/chart.js?v=1"></script>
-<script src="assets/js/glossary.js?v=1"></script>
-<script src="assets/js/sim.js?v=1"></script>
-<script src="assets/js/rules.js?v=1"></script>
-<script src="assets/js/lab.js?v=1"></script>
+<script src="assets/js/config.js?v=2"></script>
+<script src="assets/js/i18n.js?v=2"></script>
+<script src="assets/js/core.js?v=2"></script>
+<script src="assets/js/chart.js?v=2"></script>
+<script src="assets/js/glossary.js?v=2"></script>
+<script src="assets/js/sim.js?v=2"></script>
+<script src="assets/js/rules.js?v=2"></script>
+<script src="assets/js/lab.js?v=2"></script>
 </body>
 </html>

@@ -68,17 +68,17 @@ test('elle kapatma son kapanıştan yapılır; açık pozisyon bitişte kapanır
   assert.equal(rep.trades, 2);
   assert.equal(s.trades[1].reason, 'Oturum sonu');
   assert.equal(s.done, true);
-  assert.throws(() => s.step(), /Oturum bitti/);
+  assert.throws(() => s.step(), e => e.code === 'done');
 });
 
 test('hatalı seviyeler ve kaldıraç sınırı reddedilir', () => {
   const s = new LabSession([K(0, 100, 100, 100, 100), K(1, 100, 101, 99, 100)], 1);
-  assert.throws(() => s.open({ side: 'long', notional: 1000, sl: 101 }), /altında/);
-  assert.throws(() => s.open({ side: 'short', notional: 1000, tp: 101 }), /altında/);
-  assert.throws(() => s.open({ side: 'long', notional: 40000 }), /3x/);
-  assert.throws(() => s.open({ side: 'long', notional: 0 }), /0'dan büyük/);
+  assert.throws(() => s.open({ side: 'long', notional: 1000, sl: 101 }), e => e.code === 'slLong');
+  assert.throws(() => s.open({ side: 'short', notional: 1000, tp: 101 }), e => e.code === 'tpShort');
+  assert.throws(() => s.open({ side: 'long', notional: 40000 }), e => e.code === 'lev' && e.params.m === 30000 && e.params.x === 3);
+  assert.throws(() => s.open({ side: 'long', notional: 0 }), e => e.code === 'size');
   s.open({ side: 'long', notional: 30000 });
-  assert.throws(() => s.open({ side: 'long', notional: 100 }), /Zaten açık/);
+  assert.throws(() => s.open({ side: 'long', notional: 100 }), e => e.code === 'posOpen');
 });
 
 test('kayıt defterinden yeniden oynatma aynı sonucu verir', () => {

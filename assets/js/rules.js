@@ -5,9 +5,9 @@
   'use strict';
 
   const SETS = Object.freeze([
-    { id: 'kolay', name: 'Kolay', tag: 'Esnek kurallar', target: 0.06, dailyLoss: 0.05, totalLoss: 0.10, trailing: false, requireSL: false, maxRisk: null },
-    { id: 'orta', name: 'Orta', tag: 'Standart kurallar', target: 0.08, dailyLoss: 0.05, totalLoss: 0.10, trailing: false, requireSL: true, maxRisk: 0.02 },
-    { id: 'zor', name: 'Zor', tag: 'Sıkı kurallar', target: 0.10, dailyLoss: 0.04, totalLoss: 0.06, trailing: true, requireSL: true, maxRisk: 0.01 }
+    { id: 'kolay', target: 0.06, dailyLoss: 0.05, totalLoss: 0.10, trailing: false, requireSL: false, maxRisk: null },
+    { id: 'orta', target: 0.08, dailyLoss: 0.05, totalLoss: 0.10, trailing: false, requireSL: true, maxRisk: 0.02 },
+    { id: 'zor', target: 0.10, dailyLoss: 0.04, totalLoss: 0.06, trailing: true, requireSL: true, maxRisk: 0.01 }
   ]);
   const MIN_TRADES = 10;
   const EPS = 1e-9;
@@ -27,7 +27,7 @@
       if (!dayHit && loss > dailyLimit + EPS) { dayHit = true; hitDays++; }
       prevClose = p.close;
     }
-    checks.push({ id: 'daily', label: 'Günlük kayıp limiti', limit: set.dailyLoss, limitUsd: dailyLimit, ok: hitDays === 0, count: hitDays, worst: worstDay, worstPct: worstDay / initial });
+    checks.push({ id: 'daily', limit: set.dailyLoss, limitUsd: dailyLimit, ok: hitDays === 0, count: hitDays, worst: worstDay, worstPct: worstDay / initial });
 
     // 2) Toplam kayıp: sabit (başlangıca göre) veya kayan (ulaşılan en yüksek değere göre, başlangıçta sabitlenir)
     let peak = initial, hit = false, minRoom = Infinity;
@@ -38,16 +38,16 @@
       if (room < -EPS) hit = true;
       if (p.close > peak) peak = p.close;
     }
-    checks.push({ id: 'total', label: set.trailing ? 'Toplam kayıp limiti (kayan)' : 'Toplam kayıp limiti (sabit)', limit: set.totalLoss, limitUsd: set.totalLoss * initial, ok: !hit, count: hit ? 1 : 0, room: isFinite(minRoom) ? minRoom : set.totalLoss * initial });
+    checks.push({ id: 'total', trailing: set.trailing, limit: set.totalLoss, limitUsd: set.totalLoss * initial, ok: !hit, count: hit ? 1 : 0, room: isFinite(minRoom) ? minRoom : set.totalLoss * initial });
 
     // 3) İşlem kısıtları
     if (set.requireSL) {
       const c = trades.filter(t => t.noSL).length;
-      checks.push({ id: 'sl', label: 'Her işlemde stop-loss zorunlu', ok: c === 0, count: c });
+      checks.push({ id: 'sl', ok: c === 0, count: c });
     }
     if (set.maxRisk != null) {
       const c = trades.filter(t => t.maxRiskPct != null && t.maxRiskPct > set.maxRisk + EPS).length;
-      checks.push({ id: 'risk', label: 'İşlem başına en fazla %' + String(set.maxRisk * 100).replace('.', ',') + ' risk', limit: set.maxRisk, ok: c === 0, count: c });
+      checks.push({ id: 'risk', limit: set.maxRisk, ok: c === 0, count: c });
     }
 
     // Hedef: kapanmış bakiye hedefe ulaştı mı?
@@ -89,12 +89,11 @@
     return { initial, points, trades };
   }
 
-  /* Bir kural setinin sade dille özeti */
+  /* Bir kural setinin özeti: [çeviri anahtarı, parametreler] (rd.*) */
   function describe(s) {
-    const p = v => '%' + String(+(v * 100).toFixed(2)).replace('.', ',');
-    const out = ['Kâr hedefi ' + p(s.target), 'Günlük kayıp ' + p(s.dailyLoss), 'Toplam kayıp ' + p(s.totalLoss) + (s.trailing ? ' (kayan)' : ' (sabit)')];
-    if (s.requireSL) out.push('Stop-loss zorunlu');
-    if (s.maxRisk != null) out.push('İşlem başına en fazla ' + p(s.maxRisk) + ' risk');
+    const out = [['rd.target', { v: s.target }], ['rd.daily', { v: s.dailyLoss }], [s.trailing ? 'rd.totalTrail' : 'rd.totalFixed', { v: s.totalLoss }]];
+    if (s.requireSL) out.push(['rd.sl']);
+    if (s.maxRisk != null) out.push(['rd.risk', { v: s.maxRisk }]);
     return out;
   }
 

@@ -1,0 +1,9 @@
+{
+"lab.pBars#one": "{n} bougie",
+"lab.nTrades#one": "{n} trade",
+"lab.viol#one": "{n} infraction",
+"lab.vBad#one": "Dans cet échantillon, il y a eu {n} infraction aux règles « {s} ».",
+"lab.nAmb#one": "Dans un trade, le stop et l’objectif ont été touchés dans la même bougie ; le pire cas (stop d’abord) a été retenu.",
+"learn.count#one": "{n} terme",
+"learn.found#one": "{n} terme trouvé"
+}

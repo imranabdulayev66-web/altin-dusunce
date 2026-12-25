@@ -1,0 +1,9 @@
+{
+"lab.pBars#one": "{n} Kerze",
+"lab.nTrades#one": "{n} Trade",
+"lab.viol#one": "{n} Verstoß",
+"lab.vBad#one": "In dieser Stichprobe gab es {n} Verstoß gegen die Regeln „{s}“.",
+"lab.nAmb#one": "Bei einem Trade wurden Stop und Ziel in derselben Kerze erreicht; es wurde der ungünstige Fall (zuerst Stop) angenommen.",
+"learn.count#one": "{n} Begriff",
+"learn.found#one": "{n} Begriff gefunden"
+}

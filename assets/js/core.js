@@ -1,19 +1,26 @@
 /* Altın Düşünce — ortak araçlar
-   Biçimlendirme, veri istemcisi (Binance açık API + Alternative.me), açıkça etiketli demo veri,
-   metrik açıklama paneli ve menü. */
+   Dile göre biçimlendirme, veri istemcisi (Binance açık API + Alternative.me), açıkça etiketli demo veri,
+   açıklama paneli, canlı fiyat şeridi, menü ve dil düğmesi. */
 (function () {
   'use strict';
   const AD = window.AD = window.AD || {};
   const cfg = AD.config = Object.assign(
-    { social: {}, videos: {}, demoAuto: false, refreshTickers: 30, refreshDetails: 300 },
+    { social: {}, videos: {}, demoAuto: false, demoOnly: false, refreshTickers: 30, refreshDetails: 300 },
     window.AD_CONFIG || {}
   );
+  const t = (k, p) => (AD.t ? AD.t(k, p) : k);
+  const ready = AD.i18nReady || Promise.resolve();
+  AD.ready = fn => {
+    ready.then(() => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn()));
+  };
 
-  /* ---------------- Biçimlendirme (Türkçe) ---------------- */
-  const nfCache = {};
-  const N = (min, max) => nfCache[min + '-' + max] ||
-    (nfCache[min + '-' + max] = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: min, maximumFractionDigits: max }));
-  const compactNF = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumSignificantDigits: 3 });
+  /* ---------------- Dile göre biçimlendirme ---------------- */
+  const loc = () => AD.fmtLocale || AD.locale || 'tr-TR';          // bkz. i18n.js: dil verisi yoksa yedek biçim
+  const AZF = AD.lang === 'az' && AD.fmtLocale !== AD.locale;      // Azərbaycanca verisi olmayan tarayıcı: elle düzelt
+  const cache = {};
+  const ltr = AD.ltr = s => (AD.rtl ? '\u2066' + s + '\u2069' : s);         // sağdan sola dillerde "1.17×" ters dönmesin
+  const cur = s => s.replace('US$', '$');                         // bazı dillerde (ör. Arapça) dar sembol yine 'US$' çıkıyor
+  const NF = (key, opts) => cache[loc() + key] || (cache[loc() + key] = new Intl.NumberFormat(loc(), opts));
   const fin = v => typeof v === 'number' && isFinite(v);
   function priceDigits(a) {
     a = Math.abs(a);
@@ -22,34 +29,44 @@
     if (a >= 0.01) return [4, 6];
     return [6, 8];
   }
-  const minus = '\u2212';
+  function azCompact(v) {                                          // 46,6 mlrd · 1,23 mln · 950 min
+    const a = Math.abs(v), sig = NF('c3', { maximumSignificantDigits: 3 });
+    for (const [n, u] of [[1e12, 'trln'], [1e9, 'mlrd'], [1e6, 'mln'], [1e3, 'min']]) if (a >= n) return sig.format(v / n) + ' ' + u;
+    return sig.format(v);
+  }
+  const plus = (v, d) => (Number((v).toFixed(d)) > 0 ? '+' : '');
+  let rtf = null;
   AD.fmt = {
-    price(v) { if (!fin(v)) return '—'; const d = priceDigits(v); return (v < 0 ? minus : '') + N(d[0], d[1]).format(Math.abs(v)); },
-    num(v, d) { d = d == null ? 2 : d; return fin(v) ? (v < 0 ? minus : '') + N(d, d).format(Math.abs(v)) : '—'; },
-    int(v) { return fin(v) ? N(0, 0).format(v) : '—'; },
-    /* v bir oran: 0.0525 → +%5,25 */
+    price(v) { if (!fin(v)) return '—'; const d = priceDigits(v); return NF('p' + d, { minimumFractionDigits: d[0], maximumFractionDigits: d[1] }).format(v); },
+    num(v, d) { d = d == null ? 2 : d; return fin(v) ? NF('n' + d, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v) : '—'; },
+    int(v) { return fin(v) ? NF('i', { maximumFractionDigits: 0 }).format(v) : '—'; },
+    /* v bir oran: 0.0525 → +%5,25 (dile göre) */
     pct(v, d, sign) {
       if (!fin(v)) return '—';
       d = d == null ? 2 : d;
-      const s = v < 0 ? minus : (sign !== false && v > 0 ? '+' : '');
-      return s + '%' + N(d, d).format(Math.abs(v * 100));
+      if (AZF) return (sign === false ? '' : plus(v * 100, d)) + AD.fmt.num(v * 100, d) + '%';
+      return NF('pc' + d + (sign === false ? 'n' : 's'), { style: 'percent', minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: sign === false ? 'auto' : 'exceptZero' }).format(v);
     },
-    usd(v, d) { if (!fin(v)) return '—'; d = d == null ? 2 : d; return (v < 0 ? minus : '') + '$' + N(d, d).format(Math.abs(v)); },
-    usdSigned(v, d) { if (!fin(v)) return '—'; return (v > 0 ? '+' : '') + AD.fmt.usd(v, d); },
-    compact(v) { return fin(v) ? compactNF.format(v) : '—'; },
-    usdCompact(v) { return fin(v) ? '$' + compactNF.format(v) : '—'; },
-    x(v) { return fin(v) ? N(2, 2).format(v) + '×' : '—'; },
-    time(t) { return new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); },
-    hm(t, utc) { return new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: utc ? 'UTC' : undefined }); },
-    date(t, utc) { return new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: utc ? 'UTC' : undefined }); },
-    dateShort(t, utc) { return new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: utc ? 'UTC' : undefined }); },
-    ago(t) {
-      const s = Math.max(0, Math.round((Date.now() - t) / 1000));
-      if (s < 5) return 'az önce';
-      if (s < 60) return s + ' sn önce';
-      const m = Math.round(s / 60); if (m < 60) return m + ' dk önce';
-      const h = Math.round(m / 60); if (h < 48) return h + ' sa önce';
-      return Math.round(h / 24) + ' gün önce';
+    usd(v, d) { if (!fin(v)) return '—'; d = d == null ? 2 : d; if (AZF) return AD.fmt.num(v, d) + ' $'; return cur(NF('u' + d, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: d, maximumFractionDigits: d }).format(v)); },
+    usdSigned(v, d) { if (!fin(v)) return '—'; d = d == null ? 2 : d; if (AZF) return plus(v, d) + AD.fmt.num(v, d) + ' $'; return cur(NF('us' + d, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: 'exceptZero' }).format(v)); },
+    compact(v) { if (AZF && fin(v)) return azCompact(v); return fin(v) ? NF('c', { notation: 'compact', maximumSignificantDigits: 3 }).format(v) : '—'; },
+    usdCompact(v) { if (AZF && fin(v)) return azCompact(v) + ' $'; return fin(v) ? cur(NF('uc', { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', notation: 'compact', maximumSignificantDigits: 3 }).format(v)) : '—'; },
+    x(v) { return fin(v) ? ltr(AD.fmt.num(v, 2) + '×') : '—'; },
+    time(ts) { return new Date(ts).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }); },
+    hm(ts, utc) { return new Date(ts).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: utc ? 'UTC' : undefined }); },
+    date(ts, utc) { return AD.fixDate(new Date(ts).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: utc ? 'UTC' : undefined })); },
+    dateShort(ts, utc) { return AD.fixDate(new Date(ts).toLocaleDateString(loc(), { day: 'numeric', month: 'short', timeZone: utc ? 'UTC' : undefined })); },
+    ago(ts) {
+      if (AD.relFallback) {
+        const sec = (ts - Date.now()) / 1000, mn = sec / 60, hr = mn / 60;
+        return Math.abs(sec) < 60 ? AD.relFallback(0, 'second') : Math.abs(mn) < 60 ? AD.relFallback(mn, 'minute') : Math.abs(hr) < 48 ? AD.relFallback(hr, 'hour') : AD.relFallback(hr / 24, 'day');
+      }
+      try { rtf = rtf || new Intl.RelativeTimeFormat(loc(), { numeric: 'auto', style: 'short' }); } catch (e) { return AD.fmt.hm(ts); }
+      const s = Math.round((ts - Date.now()) / 1000);
+      if (Math.abs(s) < 60) return rtf.format(Math.abs(s) < 5 ? 0 : s, 'second');
+      const m = Math.round(s / 60); if (Math.abs(m) < 60) return rtf.format(m, 'minute');
+      const h = Math.round(m / 60); if (Math.abs(h) < 48) return rtf.format(h, 'hour');
+      return rtf.format(Math.round(h / 24), 'day');
     }
   };
   AD.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -60,7 +77,6 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* yok say */ } }
   };
-  AD.ready = fn => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
 
   /* ---------------- Varlıklar ---------------- */
   AD.assets = [
@@ -76,9 +92,10 @@
     { s: 'LINKUSDT', b: 'LINK', name: 'Chainlink', cat: 'kripto' },
     { s: 'LTCUSDT', b: 'LTC', name: 'Litecoin', cat: 'kripto' },
     { s: 'DOTUSDT', b: 'DOT', name: 'Polkadot', cat: 'kripto' },
-    { s: 'PAXGUSDT', b: 'PAXG', name: 'Altın (PAXG)', cat: 'altin', proxy: true }
+    { s: 'PAXGUSDT', b: 'PAXG', name: 'PAX Gold', cat: 'altin', proxy: true }
   ];
   AD.asset = s => AD.assets.find(a => a.s === s) || { s, b: s.replace(/USDT$/, ''), name: s, cat: 'kripto' };
+  AD.assetName = a => (a.proxy ? t('asset.paxg') : a.name);
 
   /* ---------------- Veri istemcisi ---------------- */
   const BASES = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api1.binance.com', 'https://api-gcp.binance.com'];
@@ -104,40 +121,35 @@
       if (r.ok) { liveBase = base; return r.json(); }
       if (r.status === 400) {
         let j = {}; try { j = await r.json(); } catch (e) { /* boş */ }
-        throw new ApiError(j.msg || 'Geçersiz istek', j.code, 400);
+        throw new ApiError(j.msg || 'Bad request', j.code, 400);
       }
-      if (r.status === 429 || r.status === 418) throw new ApiError('Çok fazla istek gönderildi; biraz bekleyip tekrar dene.', 'rate', r.status);
+      if (r.status === 429 || r.status === 418) throw new ApiError('rate', 'rate', r.status);
       last = new ApiError('HTTP ' + r.status, 'http', r.status);
     }
-    throw last || new Error('Bağlantı kurulamadı');
+    throw last || new Error('network');
   }
-  AD.sourceHost = () => (liveBase || BASES[0]).replace('https://', '');
-
-  function parseTicker(t) {
-    const high = +t.highPrice, low = +t.lowPrice;
+  function parseTicker(x) {
+    const high = +x.highPrice, low = +x.lowPrice;
     return {
-      s: t.symbol, price: +t.lastPrice, chg: +t.priceChangePercent / 100, open: +t.openPrice,
-      high, low, vol: +t.volume, qvol: +t.quoteVolume, trades: +t.count,
-      range: low > 0 ? (high - low) / low : null, at: +t.closeTime
+      s: x.symbol, price: +x.lastPrice, chg: +x.priceChangePercent / 100, open: +x.openPrice,
+      high, low, vol: +x.volume, qvol: +x.quoteVolume, trades: +x.count,
+      range: low > 0 ? (high - low) / low : null, at: +x.closeTime
     };
   }
   function parseKline(k) {
     return { t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5], ct: +k[6], qv: +k[7], n: +k[8], tbb: +k[9], tbq: +k[10] };
   }
   AD.parseKline = parseKline;
-
   async function withFallback(liveFn, demoFn) {
     if (AD.demoMode) return Object.assign(demoFn(), { demo: true });
     try {
-      const r = await liveFn();
-      return Object.assign(r, { demo: false });
+      return Object.assign(await liveFn(), { demo: false });
     } catch (e) {
       if (e instanceof ApiError && e.status === 400) throw e;
       if (cfg.demoAuto) { AD.enableDemo(); return Object.assign(demoFn(), { demo: true }); }
       throw e;
     }
   }
-
   AD.data = {
     async tickers(symbols) {
       return withFallback(async () => {
@@ -170,29 +182,29 @@
         if (!r.ok) throw new ApiError('HTTP ' + r.status, 'http', 0);
         const j = await r.json();
         const rows = (j.data || []).map(d => ({ value: +d.value, cls: d.value_classification, t: +d.timestamp * 1000 }));
-        if (!rows.length) throw new ApiError('Boş yanıt', 'empty', 0);
+        if (!rows.length) throw new ApiError('empty', 'empty', 0);
         return { rows, at: Date.now() };
       }, () => ({ rows: AD.demo.fng(limit), at: Date.now() }));
     },
     async news() {
       const r = await fetch('data/news.json', { cache: 'no-store' });
-      if (!r.ok) throw new Error('Haber dosyası okunamadı');
+      if (!r.ok) throw new Error('news');
       return r.json();
     }
   };
-
-  AD.fngTR = { 'Extreme Fear': 'Aşırı korku', 'Fear': 'Korku', 'Neutral': 'Nötr', 'Greed': 'Açgözlülük', 'Extreme Greed': 'Aşırı açgözlülük' };
-  AD.fngClass = v => v < 25 ? 'Extreme Fear' : v < 45 ? 'Fear' : v <= 55 ? 'Neutral' : v <= 75 ? 'Greed' : 'Extreme Greed';
+  const FNG = { 'Extreme Fear': 'fng.xfear', 'Fear': 'fng.fear', 'Neutral': 'fng.neutral', 'Greed': 'fng.greed', 'Extreme Greed': 'fng.xgreed' };
+  AD.fngName = cls => t(FNG[cls] || 'fng.neutral');
+  AD.fngClass = v => (v < 25 ? 'Extreme Fear' : v < 45 ? 'Fear' : v <= 55 ? 'Neutral' : v <= 75 ? 'Greed' : 'Extreme Greed');
 
   /* ---------------- Demo veri (gerçek değildir, her yerde etiketlenir) ---------------- */
   function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) {
     let a = seed >>> 0;
     return function () {
-      a = (a + 0x6D2B79F5) >>> 0; let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      a = (a + 0x6D2B79F5) >>> 0; let x = a;
+      x = Math.imul(x ^ (x >>> 15), x | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
     };
   }
   function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -215,21 +227,20 @@
       else start = (Math.floor((opt.endTime != null ? opt.endTime : now) / ms) - limit + 1) * ms;
       const end = Math.min(opt.endTime != null ? opt.endTime : start + limit * ms - 1, now);
       const sig = p[1] * Math.sqrt(ms / 8.64e7);
-      const anchor = t => p[0] * Math.exp(0.18 * Math.sin(t / 7.8e9 + (hashStr(symbol) % 7)) + 0.07 * Math.sin(t / 1.3e9));
+      const anchor = x => p[0] * Math.exp(0.18 * Math.sin(x / 7.8e9 + (hashStr(symbol) % 7)) + 0.07 * Math.sin(x / 1.3e9));
       const seedBase = hashStr(symbol + '|' + interval);
       let price = anchor(start);
       const out = [];
-      for (let t = start; t <= end && out.length < limit; t += ms) {
-        const r = rng(seedBase ^ hashStr(String(t / ms)));
-        const regime = 0.75 + 0.6 * Math.pow(Math.sin(t / 2.6e8 + (seedBase % 11)), 2);
-        const ret = sig * regime * gauss(r) + 0.03 * (Math.log(anchor(t)) - Math.log(price));
+      for (let x = start; x <= end && out.length < limit; x += ms) {
+        const r = rng(seedBase ^ hashStr(String(x / ms)));
+        const regime = 0.75 + 0.6 * Math.pow(Math.sin(x / 2.6e8 + (seedBase % 11)), 2);
+        const ret = sig * regime * gauss(r) + 0.03 * (Math.log(anchor(x)) - Math.log(price));
         const o = price, c = o * Math.exp(ret);
         const h = Math.max(o, c) * Math.exp(Math.abs(gauss(r)) * sig * 0.45 * regime);
         const l = Math.min(o, c) * Math.exp(-Math.abs(gauss(r)) * sig * 0.45 * regime);
         const qv = p[2] * (ms / 8.64e7) * Math.exp(0.35 * gauss(r)) * (1 + 0.6 * Math.abs(ret) / sig);
         const buy = Math.max(0.25, Math.min(0.75, 0.5 + 0.12 * ret / sig + 0.04 * gauss(r)));
-        const n = Math.max(1, Math.round(qv / 900));
-        out.push([t, o, h, l, c, qv / c, t + ms - 1, qv, n, (qv * buy) / c, qv * buy, '0']);
+        out.push([x, o, h, l, c, qv / c, x + ms - 1, qv, Math.max(1, Math.round(qv / 900)), (qv * buy) / c, qv * buy, '0']);
         price = c;
       }
       return out;
@@ -256,81 +267,67 @@
   AD.enableDemo = function () {
     const first = !AD.demoMode;
     AD.demoMode = true;
-    const head = AD.$('.site-head');
+    const head = AD.$('.hd');
     if (head && !AD.$('.demo-bar')) {
       const bar = document.createElement('div');
       bar.className = 'demo-bar';
       bar.setAttribute('role', 'status');
-      bar.innerHTML = cfg.demoOnly
-        ? '<div class="wrap"><span><span class="live-dot demo"></span> <b>Önizleme:</b> Bu önizleme dış sitelere bağlanamadığı için fiyatlar ve mumlar örnektir. Yayındaki sitede canlı Binance verisi görünür.</span></div>'
-        : '<div class="wrap"><span><span class="live-dot demo"></span> <b>Demo modu:</b> Canlı veriye bağlanılamadı. Görülen fiyatlar ve mumlar örnektir, gerçek piyasa verisi değildir.</span>' +
-          '<button type="button" class="btn btn-sm btn-ghost" id="demo-retry">Canlı veriyi tekrar dene</button></div>';
+      bar.innerHTML = '<div class="wrap"><span><span class="live-dot demo"></span> ' + AD.esc(t(cfg.demoOnly ? 'demo.preview' : 'demo.bar')) + '</span>' +
+        (cfg.demoOnly ? '' : '<button type="button" class="btn btn-sm btn-glass" id="demo-retry">' + AD.esc(t('demo.retry')) + '</button>') + '</div>';
       head.insertAdjacentElement('afterend', bar);
       const rb = AD.$('#demo-retry');
       if (rb) rb.addEventListener('click', () => location.reload());
     }
     if (first) document.dispatchEvent(new CustomEvent('ad:demo'));
   };
-  /* Yalnızca önizleme kopyasında açılır: canlı bağlantı hiç denenmez */
   if (cfg.demoOnly) { AD.demoMode = true; AD.ready(() => AD.enableDemo()); }
 
-  /* Kaynak satırı: "Binance · 3 sn önce" ya da "DEMO" */
-  AD.sourceChip = (res, label) => res && res.demo
-    ? '<span class="chip chip-warn"><span class="live-dot demo"></span> Demo veri</span>'
-    : '<span class="chip"><span class="live-dot"></span> ' + AD.esc(label || 'Binance') + ' · <span data-ago="' + (res ? res.at : Date.now()) + '">' + AD.fmt.ago(res ? res.at : Date.now()) + '</span></span>';
-  setInterval(() => AD.$$('[data-ago]').forEach(el => { el.textContent = AD.fmt.ago(+el.dataset.ago); }), 5000);
+  AD.sourceChip = (res, label) => (res && res.demo
+    ? '<span class="chip chip-warn"><span class="live-dot demo"></span> ' + AD.esc(t('demo.chip')) + '</span>'
+    : '<span class="chip"><span class="live-dot"></span> ' + AD.esc(label || 'Binance') + ' · <span data-ago="' + (res ? res.at : Date.now()) + '">' + AD.esc(AD.fmt.ago(res ? res.at : Date.now())) + '</span></span>');
+  setInterval(() => AD.$$('[data-ago]').forEach(el => { el.textContent = AD.fmt.ago(+el.dataset.ago); }), 10000);
 
-  /* Hata kutusu + demo düğmesi */
   AD.errorBox = function (el, err, retry) {
-    const msg = err && err.code === 'rate' ? err.message : 'Canlı veriye şu an ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.';
+    const msg = err && err.code === 'rate' ? t('err.rate') : t('err.live');
     el.innerHTML = '<div class="err"><p style="margin:0 0 10px">' + AD.esc(msg) + '</p><div class="row">' +
-      '<button type="button" class="btn btn-sm btn-ghost" data-act="retry">Tekrar dene</button>' +
-      '<button type="button" class="btn btn-sm btn-dark" data-act="demo">Demo verilerle göster</button></div></div>';
+      '<button type="button" class="btn btn-sm btn-glass" data-act="retry">' + AD.esc(t('btn.retry')) + '</button>' +
+      '<button type="button" class="btn btn-sm btn-dark" data-act="demo">' + AD.esc(t('btn.demo')) + '</button></div></div>';
     el.querySelector('[data-act=retry]').addEventListener('click', retry);
     el.querySelector('[data-act=demo]').addEventListener('click', () => { AD.enableDemo(); retry(); });
   };
 
-  /* ---------------- Metrik açıklamaları ---------------- */
-  AD.metrics = {
-    price: { t: 'Fiyat', d: 'Bu varlığın Binance\'te en son alınıp satıldığı fiyat. USDT cinsindendir; 1 USDT yaklaşık 1 dolardır.', m: 'Şu anki piyasa fiyatını.', n: 'Başka borsalardaki fiyatı ya da varlığın "gerçek değerini" göstermez.' },
-    chg: { t: '24 saatlik değişim', d: 'Şu anki fiyatın, tam 24 saat önceki fiyata göre yüzde kaç değiştiği. Yeşil yükseliş, kırmızı düşüş demektir.', m: 'Son 24 saatin toplam sonucunu.', n: 'Gün içinde ne kadar inip çıktığını göstermez. Yarın ne olacağını söylemez.' },
-    qvol: { t: '24 saatlik hacim', d: 'Son 24 saatte Binance\'te bu varlıkla yapılan bütün alım-satımların toplam dolar (USDT) tutarı.', m: 'İlginin ve işlem yoğunluğunun büyüklüğünü.', n: 'Bütün piyasanın hacmini göstermez; yalnızca Binance spot piyasasını gösterir. Fiyatın yönünü söylemez.' },
-    range: { t: 'Oynaklık (24 saatlik aralık)', d: 'Son 24 saatte en düşük fiyattan en yüksek fiyata yüzde kaç fark oluştuğu. Yüksekse fiyat çok sallanıyor demektir; hem risk hem fırsat büyür.', m: 'Fiyatın ne kadar geniş bir alanda gidip geldiğini.', n: 'Yönü göstermez. Geçmiş 24 saati anlatır, gelecek 24 saati değil.', f: '(24s en yüksek − 24s en düşük) ÷ 24s en düşük' },
-    activity: { t: 'Aktivite (normale göre)', d: 'Son 24 saatlik hacmin, önceki 7 günün günlük ortalama hacmine oranı. 1,00× normal, 2,00× normalin iki katı yoğunluk demektir.', m: 'Bugün bu varlıkla her zamankinden daha çok ilgilenilip ilgilenilmediğini.', n: 'Yoğunluğun alımdan mı satıştan mı geldiğini göstermez. Yalnızca Binance verisidir.', f: '24s hacim ÷ önceki 7 tam günün ortalama günlük hacmi' },
-    taker: { t: 'Alıcı payı (yaklaşık gösterge)', d: 'Son 24 saatte Binance\'te "beklemeden hemen al" (piyasa emriyle alım) işlemlerinin toplam hacimdeki payı. %50\'nin üstü aceleci alıcıların, altı aceleci satıcıların daha fazla olduğunu gösterir.', m: 'Binance\'te hangi tarafın daha aceleci olduğunu, yaklaşık olarak.', n: 'Bütün piyasayı temsil etmez. Bekleyen emirleri (emir defterini) göstermez. Tek başına al-sat sinyali değildir.', f: 'Son 24 saatlik mumlarda: piyasa emriyle alım hacmi ÷ toplam hacim' },
-    fng: { t: 'Korku ve Açgözlülük Endeksi', d: 'Kripto piyasasındaki genel duyguyu 0 ile 100 arasında gösteren bir puan. 0\'a yakın değerler korkuyu, 100\'e yakın değerler açgözlülüğü gösterir. Alternative.me hesaplar; oynaklık, hacim, sosyal medya, Bitcoin hakimiyeti ve arama trendleri gibi verileri birleştirir. Günde bir kez güncellenir.', m: 'Piyasanın genel ruh halini.', n: 'Alıcı-satıcı baskısını ölçmez. Fiyatın yönünü söylemez; tek başına işlem sinyali değildir.', src: '<a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Alternative.me yöntem sayfası</a>' },
-    paxg: { t: 'PAXG (altın göstergesi)', d: 'PAXG, her birinin 1 ons fiziksel altına dayandığı belirtilen bir kripto token. Fiyatı genelde spot altına yakın gider; bu yüzden burada altının yaklaşık göstergesi olarak kullanılıyor.', m: 'Altın fiyatının seviyesini ve yönünü, yaklaşık olarak.', n: 'Spot altın (XAUUSD) fiyatının kendisi değildir; arada küçük farklar olabilir. Hacmi altın piyasasının hacmi değildir.' },
-    spark: { t: '24 saatlik çizgi', d: 'Son 24 saatteki saatlik kapanış fiyatlarından çizilen küçük grafik. Yönü bir bakışta görmek içindir.', m: 'Son 24 saatin genel yönünü.', n: 'Ayrıntılı analiz için yeterli değildir.' },
-    trades: { t: 'İşlem sayısı', d: 'Son 24 saatte Binance\'te gerçekleşen alım-satım işlemlerinin adedi.', m: 'Kaç kez işlem yapıldığını.', n: 'İşlemlerin büyüklüğünü ve yönünü göstermez.' }
-  };
-
+  /* ---------------- Açıklama paneli (metrik ya da sözlük terimi) ---------------- */
   function ensureDialog() {
     let d = AD.$('#xp-dialog');
     if (d) return d;
     d = document.createElement('dialog');
     d.className = 'sheet'; d.id = 'xp-dialog'; d.setAttribute('aria-labelledby', 'xp-title');
-    d.innerHTML = '<div class="sheet-in"><button type="button" class="sheet-close" aria-label="Kapat">×</button><h3 id="xp-title"></h3><div id="xp-body"></div></div>';
+    d.innerHTML = '<div class="sheet-in"><div class="sheet-head"><h3 id="xp-title"></h3><button type="button" class="sheet-close" aria-label="' + AD.esc(t('c.close')) + '">×</button></div><div id="xp-body"></div></div>';
     document.body.appendChild(d);
     d.querySelector('.sheet-close').addEventListener('click', () => d.close());
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     return d;
   }
   AD.explain = function (key) {
-    let m = AD.metrics[key];
-    if (!m && AD.glossary) {
-      const g = AD.glossary.find(x => x.id === key);
-      if (g) m = { t: g.term, d: g.long || g.short, m: g.measures, n: g.notMeasures, ex: g.example };
+    let m = null;
+    if (AD.th('m.' + key + '.t')) {
+      m = { t: t('m.' + key + '.t'), d: AD.th('m.' + key + '.d'), m: AD.th('m.' + key + '.m'), n: AD.th('m.' + key + '.n'), f: AD.th('m.' + key + '.f'), src: key === 'fng' };
+    } else if (AD.th('g.' + key + '.t')) {
+      m = { t: t('g.' + key + '.t'), d: AD.th('g.' + key + '.l') || AD.th('g.' + key + '.s'), ex: AD.th('g.' + key + '.e'), m: AD.th('g.' + key + '.m'), n: AD.th('g.' + key + '.n'),
+            fb: !AD.own('g.' + key + '.t') };                        // bu dilde yoksa İngilizce metin gelir
     }
     if (!m) return;
     const d = ensureDialog();
     AD.$('#xp-title', d).textContent = m.t;
+    const sheetIn = AD.$('.sheet-in', d) || d;                       // İngilizce yedek metin soldan sağa okunsun
+    if (m.fb) { sheetIn.setAttribute('lang', 'en'); sheetIn.setAttribute('dir', 'ltr'); } else { sheetIn.removeAttribute('lang'); sheetIn.removeAttribute('dir'); }
     let html = '<p class="muted" style="margin-top:6px">' + AD.esc(m.d) + '</p><dl class="xp">';
-    if (m.ex) html += '<dt>Örnek</dt><dd>' + AD.esc(m.ex) + '</dd>';
-    if (m.m) html += '<dt>Ne ölçer?</dt><dd>' + AD.esc(m.m) + '</dd>';
-    if (m.n) html += '<dt>Ne ölçmez?</dt><dd>' + AD.esc(m.n) + '</dd>';
-    if (m.f) html += '<dt>Nasıl hesaplanır?</dt><dd>' + AD.esc(m.f) + '</dd>';
+    if (m.ex) html += '<dt>' + AD.esc(t('c.example')) + '</dt><dd>' + AD.esc(m.ex) + '</dd>';
+    if (m.m) html += '<dt>' + AD.esc(t('c.measures')) + '</dt><dd>' + AD.esc(m.m) + '</dd>';
+    if (m.n) html += '<dt>' + AD.esc(t('c.notMeasures')) + '</dt><dd>' + AD.esc(m.n) + '</dd>';
+    if (m.f) html += '<dt>' + AD.esc(t('c.formula')) + '</dt><dd>' + AD.esc(m.f) + '</dd>';
     html += '</dl>';
-    if (m.src) html += '<p class="small dim" style="margin-top:14px">Kaynak: ' + m.src + '</p>';
+    if (m.src) html += '<p class="small dim" style="margin-top:14px">' + AD.esc(t('c.source')) + ': <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Alternative.me</a></p>';
     AD.$('#xp-body', d).innerHTML = html;
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
   };
@@ -340,9 +337,28 @@
     if (b) { e.preventDefault(); AD.explain(b.dataset.x); }
   });
 
-  /* ---------------- Menü ve alt bilgi ---------------- */
+  /* ---------------- Canlı fiyat şeridi ---------------- */
+  const TICK = ['BTCUSDT', 'ETHUSDT', 'PAXGUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT', 'ADAUSDT', 'TRXUSDT', 'AVAXUSDT', 'LINKUSDT', 'LTCUSDT'];
+  AD.renderTicker = function (rows) {
+    const el = AD.$('#ticker-track');
+    if (!el || !rows || !rows.length) return;
+    const by = {}; rows.forEach(r => { by[r.s] = r; });
+    const one = TICK.filter(s => by[s]).map(s => {
+      const r = by[s], a = AD.asset(s);
+      return '<span class="tk"><b>' + AD.esc(a.proxy ? 'PAXG' : a.b) + '</b>' + AD.esc(AD.fmt.price(r.price)) +
+        ' <span class="' + (r.chg >= 0 ? 'up' : 'down') + '">' + AD.esc(AD.fmt.pct(r.chg)) + '</span></span>';
+    }).join('');
+    el.innerHTML = one + one;
+    el.style.animationDuration = Math.max(30, TICK.length * 5) + 's';
+  };
+  async function loadTicker() {
+    if (!AD.$('#ticker-track') || AD.tickerManaged) return;
+    try { const r = await AD.data.tickers(TICK); AD.renderTicker(r.rows); } catch (e) { /* şerit sessizce boş kalır */ }
+  }
+
+  /* ---------------- Menü, dil, alt bilgi, görünme efekti ---------------- */
   AD.ready(() => {
-    const btn = AD.$('.menu-btn'), nav = AD.$('.nav');
+    const btn = AD.$('#menu-btn'), nav = AD.$('#nav');
     if (btn && nav) {
       btn.addEventListener('click', () => {
         const open = nav.classList.toggle('open');
@@ -350,14 +366,21 @@
         btn.textContent = open ? '×' : '☰';
       });
     }
+    const lb = AD.$('#lang-btn');
+    if (lb) lb.addEventListener('click', () => AD.openLangs && AD.openLangs());
     const soc = AD.$('#foot-social');
-    if (soc) {
-      const names = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', x: 'X' };
-      const links = Object.keys(names).filter(k => cfg.social[k]);
-      soc.innerHTML = links.length
-        ? links.map(k => '<a class="chip chip-gold" href="' + AD.esc(cfg.social[k]) + '" target="_blank" rel="noopener">' + names[k] + '</a>').join('')
-        : Object.keys(names).map(k => '<span class="chip">' + names[k] + '</span>').join('') + '<span class="small dim" style="flex-basis:100%">Bağlantılar yakında eklenecek.</span>';
-    }
+    if (soc) soc.innerHTML = AD.socialHTML();
     const y = AD.$('#foot-year'); if (y) y.textContent = new Date().getFullYear();
+    setTimeout(loadTicker, 50);
+    setInterval(() => { if (document.visibilityState === 'visible') loadTicker(); }, 60000);
   });
+  AD.socialHTML = function () {
+    const names = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', x: 'X' };
+    const s = cfg.social || {};
+    const have = Object.keys(names).filter(k => s[k]);
+    return Object.keys(names).map(k => s[k]
+      ? '<a class="chip chip-gold" href="' + AD.esc(s[k]) + '" target="_blank" rel="noopener">' + names[k] + '</a>'
+      : '<span class="chip">' + names[k] + '</span>').join('') +
+      (have.length ? '' : '<span class="small dim" style="flex-basis:100%">' + AD.esc(t('foot.soon')) + '</span>');
+  };
 })();

@@ -2,27 +2,23 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Sayfa bulunamadı · Altın Düşünce</title>
+<title>404 · Altın Düşünce</title>
 <meta name="claude:search" content="Altın Düşünce sitesinin bulunamayan sayfa ekranı; ana sayfaya ve piyasa ekranına dönüş bağlantıları vardır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 70% -10%,rgba(217,179,91,.15),transparent 60%),#070708;color:#f4efe3;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px}
-h1{font-size:clamp(30px,6vw,46px);margin:0 0 10px}
-p{color:#bdb6a5;margin:0 0 22px}
-a{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;margin:4px;border-radius:12px;font-weight:600;text-decoration:none}
-.a1{background:linear-gradient(135deg,#f8e8ab,#d9b35b 40%,#a98130 65%,#efd486);color:#17130a}
-.a2{border:1px solid rgba(226,190,110,.3);color:#f5e2a2}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 50% -10%,rgba(255,196,92,.22),transparent 60%),#0d0905;color:#fdf7ea;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px}
+h1{font-size:clamp(28px,6vw,44px);margin:0 0 10px}
+p{color:#e2d3b4;margin:0 0 22px}
+a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;margin:4px;border-radius:999px;font-weight:700;text-decoration:none}
+.a1{background:linear-gradient(100deg,#b27b25,#eebf57 22%,#fff0c2 48%,#f1c25a 72%,#b27b25);color:#1d1405}
+.a2{border:1px solid rgba(246,206,120,.3);color:#ffe39b}
 </style>
 </head>
 <body>
-<main>
-<h1>Sayfa bulunamadı</h1>
-<p>Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p>
-<a class="a1" id="home" href="/">Ana sayfaya dön</a><a class="a2" id="mk" href="/piyasa.html">Piyasaya bak</a>
-</main>
+<main><h1 id="h">Sayfa bulunamadı</h1><p id="p">Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p><a class="a1" id="home" href="/">Ana sayfaya dön</a><a class="a2" id="mk" href="/piyasa.html">Piyasaya bak</a></main>
 <script>
-{const seg=location.pathname.split('/').filter(Boolean)[0];const base=/github\.io$/.test(location.hostname)&&seg?'/'+seg+'/':'/';document.getElementById('home').href=base;document.getElementById('mk').href=base+'piyasa.html';}
+{const N={"tr": ["Sayfa bulunamadı", "Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.", "Ana sayfaya dön", "Piyasaya bak"], "az": ["Səhifə tapılmadı", "Axtardığınız səhifə köçürülmüş və ya heç mövcud olmamış ola bilər.", "Ana səhifəyə qayıt", "Bazara bax"], "en": ["Page not found", "The page you are looking for may have moved or never existed.", "Back to home", "View the market"], "ru": ["Страница не найдена", "Возможно, страница была перемещена или никогда не существовала.", "На главную", "Открыть рынок"], "de": ["Seite nicht gefunden", "Die gesuchte Seite wurde verschoben oder existiert nicht.", "Zur Startseite", "Zum Markt"], "fr": ["Page introuvable", "La page que vous cherchez a peut-être été déplacée ou n'existe pas.", "Retour à l'accueil", "Voir le marché"], "es": ["Página no encontrada", "La página que buscas puede haberse movido o no existir.", "Volver al inicio", "Ver el mercado"], "pt": ["Página não encontrada", "A página que você procura pode ter sido movida ou não existir.", "Voltar ao início", "Ver o mercado"], "ar": ["الصفحة غير موجودة", "ربما نُقلت الصفحة التي تبحث عنها أو لم تكن موجودة أصلًا.", "العودة إلى الرئيسية", "عرض السوق"], "hi": ["पेज नहीं मिला", "आप जो पेज खोज रहे हैं, वह हटाया गया है या कभी था ही नहीं।", "होम पर लौटें", "बाज़ार देखें"], "zh": ["找不到页面", "您要找的页面可能已被移动或不存在。", "返回首页", "查看市场"], "ja": ["ページが見つかりません", "お探しのページは移動したか、存在しない可能性があります。", "ホームに戻る", "マーケットを見る"], "ko": ["페이지를 찾을 수 없습니다", "찾으시는 페이지가 이동되었거나 존재하지 않습니다.", "홈으로 돌아가기", "시장 보기"], "vi": ["Không tìm thấy trang", "Trang bạn tìm có thể đã bị chuyển hoặc không tồn tại.", "Về trang chủ", "Xem thị trường"], "id": ["Halaman tidak ditemukan", "Halaman yang Anda cari mungkin telah dipindahkan atau tidak ada.", "Kembali ke beranda", "Lihat pasar"]};let l='tr';try{l=localStorage.getItem('ad.lang')||l}catch(e){}if(!N[l]){const c=(navigator.language||'tr').slice(0,2).toLowerCase();l=N[c]?c:'tr'}const s=N[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';['h','p','home','mk'].forEach((id,i)=>document.getElementById(id).textContent=s[i]);const seg=location.pathname.split('/').filter(Boolean)[0];const base=/github\.io$/.test(location.hostname)&&seg?'/'+seg+'/':'/';document.getElementById('home').href=base;document.getElementById('mk').href=base+'piyasa.html';}
 </script>
 </body>
 </html>

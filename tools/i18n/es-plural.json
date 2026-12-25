@@ -1,0 +1,9 @@
+{
+"lab.pBars#one": "{n} vela",
+"lab.nTrades#one": "{n} operación",
+"lab.viol#one": "{n} infracción",
+"lab.vBad#one": "En esta muestra hubo {n} infracción de las reglas «{s}».",
+"lab.nAmb#one": "En una operación el stop y el objetivo se tocaron en la misma vela; se asumió el peor caso (primero el stop).",
+"learn.count#one": "{n} término",
+"learn.found#one": "{n} término encontrado"
+}
