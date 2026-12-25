@@ -1,0 +1,19 @@
+{
+"pay.title": "Buka evaluasimu",
+"pay.desc": "Latihan dan statistik di bawah gratis. Evaluasi lengkap dibuka dengan satu kredit evaluasi.",
+"pay.f1": "Skor 0–100, level, dan perbandingan dengan percobaan sebelumnya",
+"pay.f2": "Jenis program akun didanai yang mungkin lebih cocok untukmu (tanpa nama perusahaan)",
+"pay.f3": "Saran untuk percobaan berikutnya dan kartu hasil yang bisa dibagikan",
+"pay.buy": "Dapatkan kredit evaluasi · {p}",
+"pay.use": "Buka dengan 1 kredit (sisa: {n})",
+"pay.left": "Sisa kredit evaluasi: {n}",
+"pay.have": "Aku punya kode akses",
+"pay.codeLabel": "Kode akses",
+"pay.add": "Tambahkan kode dan buka",
+"pay.eFormat": "Ini tidak terlihat seperti kode akses. Tempel kodenya secara utuh.",
+"pay.eSig": "Kode tidak bisa diverifikasi. Mungkin tidak lengkap atau salah salin.",
+"pay.eExpired": "Kode ini sudah kedaluwarsa.",
+"pay.eDupe": "Kode ini sudah ditambahkan di perangkat ini.",
+"pay.eCrypto": "Browser-mu tidak bisa memverifikasi kode. Coba browser yang lebih baru.",
+"pay.note": "Kredit dan evaluasi yang dibuka hanya disimpan di perangkat ini; jika data browser dihapus, kredit yang belum dipakai juga terhapus."
+}

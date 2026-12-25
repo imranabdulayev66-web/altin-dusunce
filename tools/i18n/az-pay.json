@@ -1,0 +1,19 @@
+{
+"pay.title": "Qiymətləndirməni aç",
+"pay.desc": "Məşq və aşağıdakı statistika pulsuzdur. Ətraflı qiymətləndirmə bir qiymətləndirmə haqqı ilə açılır.",
+"pay.f1": "0–100 bal, səviyyə və əvvəlki cəhdlərinlə müqayisə",
+"pay.f2": "Sənə daha uyğun fond proqramı növləri (şirkət adı verilmir)",
+"pay.f3": "Növbəti cəhd üçün inkişaf tövsiyələri və paylaşıla bilən nəticə kartı",
+"pay.buy": "Qiymətləndirmə haqqı al · {p}",
+"pay.use": "1 haqq istifadə edərək aç (qalıb: {n})",
+"pay.left": "Qalan qiymətləndirmə haqqın: {n}",
+"pay.have": "Giriş kodum var",
+"pay.codeLabel": "Giriş kodu",
+"pay.add": "Kodu əlavə et və aç",
+"pay.eFormat": "Bu, giriş koduna oxşamır. Kodu tam yapışdır.",
+"pay.eSig": "Kod təsdiqlənmədi. Natamam və ya səhv köçürülmüş ola bilər.",
+"pay.eExpired": "Bu kodun müddəti bitib.",
+"pay.eDupe": "Bu kod bu cihazda artıq əlavə edilib.",
+"pay.eCrypto": "Brauzerin kodun yoxlanmasını dəstəkləmir. Yeni brauzerlə yoxla.",
+"pay.note": "Haqların və açdığın qiymətləndirmələr yalnız bu cihazda saxlanılır; brauzer məlumatlarını silsən, istifadə olunmamış haqların da silinər."
+}

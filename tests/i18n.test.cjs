@@ -60,6 +60,8 @@ test('sayfalarda ve kodda kullanılan anahtarlar sözlükte var', () => {
     for (const m of js.matchAll(/\b(?:t|T|AD\.t|AD\.th)\(\s*'([a-zA-Z]+\.[\w.]+)'/g)) used.add(m[1]);
   }
   assert.ok(used.size > 200, 'anahtar taraması çok az buldu: ' + used.size);
-  const missing = [...used].filter(k => !(k in tr));
+  // 'ev.lvl.' + id gibi birleştirilen anahtarlar: o önekle başlayan en az bir anahtar olmalı
+  const keys = Object.keys(tr);
+  const missing = [...used].filter(k => k.endsWith('.') ? !keys.some(x => x.startsWith(k)) : !(k in tr));
   assert.deepStrictEqual(missing, [], 'Türkçe sözlükte olmayan anahtarlar');
 });

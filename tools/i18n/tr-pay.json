@@ -1,0 +1,19 @@
+{
+"pay.title": "Değerlendirmeni aç",
+"pay.desc": "Alıştırma ve aşağıdaki istatistikler ücretsiz. Ayrıntılı değerlendirme bir değerlendirme hakkıyla açılır.",
+"pay.f1": "0–100 puan, seviye ve önceki denemelerinle karşılaştırma",
+"pay.f2": "Sana daha uygun fon programı türleri (firma adı verilmez)",
+"pay.f3": "Bir sonraki deneme için gelişim önerileri ve paylaşılabilir sonuç kartı",
+"pay.buy": "Değerlendirme hakkı al · {p}",
+"pay.use": "1 hak kullanarak aç (kalan: {n})",
+"pay.left": "Kalan değerlendirme hakkın: {n}",
+"pay.have": "Erişim kodum var",
+"pay.codeLabel": "Erişim kodu",
+"pay.add": "Kodu ekle ve aç",
+"pay.eFormat": "Bu bir erişim kodu gibi görünmüyor. Kodu eksiksiz yapıştır.",
+"pay.eSig": "Kod doğrulanamadı. Eksik ya da hatalı kopyalanmış olabilir.",
+"pay.eExpired": "Bu kodun süresi dolmuş.",
+"pay.eDupe": "Bu kod bu cihazda zaten eklenmiş.",
+"pay.eCrypto": "Tarayıcın kod doğrulamayı desteklemiyor. Güncel bir tarayıcıyla dene.",
+"pay.note": "Hakların ve açtığın değerlendirmeler yalnızca bu cihazda saklanır; tarayıcı verilerini silersen kullanılmamış hakların da silinir."
+}

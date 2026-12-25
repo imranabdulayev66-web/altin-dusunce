@@ -1,12 +1,13 @@
 /* Altın Düşünce — Challenge Lab arayüzü */
 (function () {
   'use strict';
-  const AD = window.AD, F = AD.fmt, $ = AD.$, t = AD.t, Sim = window.ADSim, Rules = window.ADRules;
+  const AD = window.AD, F = AD.fmt, $ = AD.$, t = AD.t, Sim = window.ADSim, Rules = window.ADRules, Ev = window.ADEval;
   const LAB_SYMS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'PAXGUSDT'];
   const KEY_CUR = 'ad.lab.current', KEY_HIST = 'ad.lab.history';
+  const Pay = window.ADPay, payOn = () => !!(Pay && Pay.enabled());   // ücretli değerlendirme (config.pay)
   const DAY = 8.64e7, MIN_DATE = '2021-01-01';
   const hot = window.claude && window.claude.hot;
-  let S = null, P = null, chart = null, posKey = '', finishArm = 0, clearArm = 0;
+  let S = null, P = null, chart = null, tools = null, pendingDraw = null, posKey = '', finishArm = 0, clearArm = 0, lastHistId = null;
 
   const ruleSet = id => Rules.SETS.find(s => s.id === id) || Rules.SETS[1];
   const ruleName = id => t('rules.' + id);
@@ -113,7 +114,7 @@
   }
 
   /* ---------------- Oturum başlatma ---------------- */
-  async function start(p, log, scroll) {
+  async function start(p, log, scroll, draw) {
     const msg = $('#lab-start-msg');
     msg.textContent = t('lab.loading');
     $('#lab-start').disabled = true;
@@ -131,6 +132,7 @@
       p.demo = !!res.demo;
       S = log ? Sim.LabSession.replay(rows, si, null, log) : new Sim.LabSession(rows, si);
       P = p; posKey = '';
+      pendingDraw = Array.isArray(draw) ? draw : [];
       ['#t-sl', '#t-tp', '#t-note'].forEach(s => { $(s).value = ''; });
       $('#t-msg').textContent = ''; $('#p-msg').textContent = '';
       $('#lab-resume').classList.add('hide');
@@ -148,12 +150,18 @@
     }
   }
   function showSession(scroll) {
+    finishArm = 0; clearArm = 0; // önceki oturumun "emin misin" onayı yeni oturuma geçmesin
     $('#lab-setup').classList.add('hide');
     $('#lab-session').classList.remove('hide');
     $('#lab-report').classList.add('hide');
-    if (!chart) chart = new AD.Chart($('#lab-chart'), { utc: true, space: 9, rightPad: 4 });
+    if (!chart) {
+      chart = new AD.Chart($('#lab-chart'), { utc: true, space: 9, rightPad: 4 });
+      tools = AD.chartTools(chart, { bar: $('#lab-tools'), wrap: $('#lab-cv'), full: $('#lab-card'), onFull: fsBar, onDraw: () => save() });
+    }
     chart.offset = 0;
+    chart.setTool(null);
     chart.setData(S.k);
+    chart.setDrawings(pendingDraw || []); pendingDraw = null;
     $('#st-asset').textContent = AD.asset(P.symbol).b + ' · ' + F.date(utcDay(P.date), true) + (P.demo ? ' · ' + t('lab.demoTag') : '');
     $('#st-preset').textContent = presetName(P.preset);
     $('#st-set').textContent = ruleName(P.rules);
@@ -283,6 +291,20 @@
     $('#btn-finish').textContent = t(S.done ? 'lab.reportBelow' : left <= 0 ? 'lab.seeReport' : 'lab.finish');
     $('#btn-finish').disabled = S.done;
     tradeOrPosition(); tradesTable(); preview();
+    if (tools && tools.isFull()) fsBar();
+  }
+  /* Tam ekranda üst şerit: varlık, hesap, açık pozisyon; pozisyonu kapat / işlem aç */
+  function fsBar() {
+    if (!S || !P) return;
+    const eq = S.equity(), net = eq - S.initial;
+    $('#fs-asset').textContent = AD.asset(P.symbol).b + ' · ' + F.date(utcDay(P.date), true);
+    $('#fs-eq').innerHTML = AD.esc(t('lab.stEquity')) + ': <b>' + F.usd(eq) + '</b> <span class="' + (net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(net) + '</span>';
+    if (S.pos) {
+      const p = S.pos, tnet = eq - (S.balance + p.fee), long = p.side === 'long';
+      $('#fs-pos').innerHTML = '<span class="chip ' + (long ? 'chip-up' : 'chip-down') + '">' + AD.esc(t(long ? 'lab.sideLong' : 'lab.sideShort')) + '</span> <b class="' + (tnet >= 0 ? 'up' : 'down') + '">' + F.usdSigned(tnet) + '</b>';
+    } else $('#fs-pos').textContent = '';
+    $('#fs-close').classList.toggle('hide', !S.pos || S.done);
+    $('#fs-trade').classList.toggle('hide', !!S.pos || S.done);
   }
 
   /* ---------------- Eylemler ---------------- */
@@ -356,6 +378,7 @@
       return;
     }
     S.finish(); addHistory(); save(); renderAll(); showReport(); renderHistory();
+    if (tools) tools.setFull(false);
     $('#lab-report').scrollIntoView({ block: 'start' });
   }
 
@@ -407,21 +430,166 @@
     if (rep.ambiguous) notes.push(t('lab.nAmb', { n: rep.ambiguous }));
     if (rep.worstDD > rep.maxDD + 0.005) notes.push(t('lab.nWorst', { v: F.usd(rep.worstDD), p: F.pct(rep.worstDDPct, 2, false) }));
     notes.push(t('lab.nVirtual'));
+    const ev = evalNow(sel);
+    const locked = payOn() && !!ev.sc && !Pay.isUnlocked(lastHistId);
     $('#lab-report').innerHTML = '<div class="card card-gold">' +
       '<div class="spread"><h2 style="margin:0">' + AD.esc(t('lab.rep')) + '</h2><span class="row"><span class="chip">' + AD.esc(AD.asset(P.symbol).b) + ' · ' + AD.esc(F.date(utcDay(P.date), true)) + '</span>' + (P.demo ? '<span class="chip chip-warn">' + AD.esc(t('demo.chip')) + '</span>' : '') + '</span></div>' +
       '<p class="muted" style="margin:10px 0 16px">' + AD.esc(verdictText(sel)) + '</p>' +
+      (locked ? payHTML() : evalHTML(ev)) +
+      '<h3 style="margin-top:22px">' + AD.esc(t('ev.statsTitle')) + '</h3>' +
       '<div class="metrics">' + m + '</div>' +
       '<h3 style="margin-top:20px">' + AD.esc(t('lab.eqTitle')) + '</h3>' + (closes.length > 1 ? AD.equitySvg(closes, S.initial) : '<p class="muted small">' + AD.esc(t('lab.eqNone')) + '</p>') +
       '<h3 style="margin-top:20px">' + AD.esc(t('lab.rcTitle')) + '</h3><div class="rule-cols">' + all.results.map(r => ruleCol(r, r.set.id === P.rules)).join('') + '</div>' +
       '<ul class="small muted" style="margin-top:14px">' + notes.map(x => '<li>' + AD.esc(x) + '</li>').join('') + '</ul>' +
-      '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="rep-new">' + AD.esc(t('lab.new')) + '</button><button type="button" class="btn btn-glass" id="rep-again">' + AD.esc(t('lab.again')) + '</button></div></div>';
+      '<div class="ev-legal small">' + ['ev.nRetake', 'ev.nNoFirm', 'ev.nNoAdvice', 'ev.nLocal'].map(k => '<p>' + AD.esc(t(k)) + '</p>').join('') + '</div>' +
+      '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="rep-again">' + AD.esc(t('lab.again')) + '</button><button type="button" class="btn btn-glass" id="rep-new">' + AD.esc(t('lab.new')) + '</button>' +
+      (ev.sc && !locked ? '<button type="button" class="btn btn-glass" id="rep-share">' + AD.esc(t('ev.share')) + '</button>' : '') + '<span id="rep-share-msg" class="small muted" role="status"></span></div></div>';
     $('#lab-report').classList.remove('hide');
     $('#rep-new').addEventListener('click', () => backToSetup(false));
     $('#rep-again').addEventListener('click', () => backToSetup(true));
+    if (ev.sc && !locked) $('#rep-share').addEventListener('click', () => shareCard(ev));
+    if (locked) bindPay();
+  }
+
+  /* ---------------- Ücretli değerlendirme (config.pay; varsayılan kapalı) ---------------- */
+  function payHTML() {
+    const c = (window.AD_CONFIG || {}).pay || {}, n = Pay.left();
+    const buy = c.buyUrl && /^https:\/\//.test(c.buyUrl) ? c.buyUrl : '';
+    return '<div class="card pay"><div class="label">' + AD.esc(t('ev.title')) + '</div>' +
+      '<h3 style="margin:4px 0 6px">' + AD.esc(t('pay.title')) + '</h3>' +
+      '<p class="small muted" style="margin:0">' + AD.esc(t('pay.desc')) + '</p>' +
+      '<ul class="pay-list small">' + ['pay.f1', 'pay.f2', 'pay.f3'].map(k => '<li>' + AD.esc(t(k)) + '</li>').join('') + '</ul>' +
+      '<div class="row">' + (n > 0 ? '<button type="button" class="btn" id="pay-use">' + AD.esc(t('pay.use', { n })) + '</button>'
+        : buy ? '<a class="btn" id="pay-buy" href="' + AD.esc(buy) + '" target="_blank" rel="noopener">' + AD.esc(t('pay.buy', { p: c.price || '2 $' })) + '</a>' : '') + '</div>' +
+      '<details class="pay-code"' + (n > 0 ? '' : ' open') + '><summary>' + AD.esc(t('pay.have')) + '</summary>' +
+      '<div class="field"><label for="pay-code">' + AD.esc(t('pay.codeLabel')) + '</label><textarea id="pay-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AD1.…"></textarea></div>' +
+      '<button type="button" class="btn btn-glass btn-sm" id="pay-add">' + AD.esc(t('pay.add')) + '</button></details>' +
+      '<p id="pay-msg" class="small" role="status"></p>' +
+      '<p class="small dim" style="margin:10px 0 0">' + AD.esc(t('ev.nRetake')) + ' ' + AD.esc(t('pay.note')) + '</p></div>';
+  }
+  function bindPay() {
+    const use = $('#pay-use');
+    if (use) use.addEventListener('click', () => { if (Pay.unlock(lastHistId)) showReport(); });
+    $('#pay-add').addEventListener('click', async () => {
+      const b = $('#pay-add'), msg = $('#pay-msg');
+      b.disabled = true; msg.textContent = '';
+      const r = await Pay.redeem($('#pay-code').value);
+      b.disabled = false;
+      if (r.ok) { Pay.unlock(lastHistId); showReport(); return; }
+      msg.className = 'small down';
+      msg.textContent = t({ format: 'pay.eFormat', expired: 'pay.eExpired', dupe: 'pay.eDupe', crypto: 'pay.eCrypto' }[r.reason] || 'pay.eSig');
+    });
+  }
+
+  /* ---------------- Değerlendirme: puan, seviye, program türü uyumu ---------------- */
+  function sessMetrics(sel) {
+    const set = ruleSet(P.rules);
+    return Ev.metrics({ initial: S.initial, points: S.points, trades: S.trades, target: set.target, breach: !!(sel && sel.verdict === 'ihlal') });
+  }
+  function histList() { return AD.store.get(KEY_HIST, []).filter(x => !!x.demo === !!AD.demoMode); }
+  function evalNow(sel) {
+    const m = sessMetrics(sel), sc = Ev.score(m);
+    const others = histList().filter(x => x.id !== lastHistId && x.sc != null && (!payOn() || Pay.isUnlocked(x.id)));
+    const prev = others.length ? others[0].sc : null;
+    const best = others.length ? Math.max.apply(null, others.map(x => x.sc)) : null;
+    const ms = [m].concat(histList().filter(x => x.id !== lastHistId && x.m).slice(0, 9).map(x => x.m));
+    const fit = Ev.fit(Ev.profile(ms));
+    return { m, sc, prev, best, fit };
+  }
+  const pctP = v => F.pct(v, Math.abs(v) < 0.1 ? 1 : 0, false);
+  function fitParams(p) {
+    const o = {};
+    Object.keys(p || {}).forEach(k => { o[k] = k === 'h' ? (p.h == null ? '—' : dur(p.h)) : pctP(p[k]); });
+    return o;
+  }
+  function evalHTML(ev) {
+    let h = '<div class="ev">';
+    if (!ev.sc) h += '<p class="muted">' + AD.esc(t('ev.noScore')) + '</p>';
+    else {
+      const sc = ev.sc, lv = t('ev.lvl.' + sc.id);
+      const lines = [];
+      if (ev.prev == null) lines.push(t('ev.first'));
+      else {
+        const d = sc.total - ev.prev;
+        lines.push(t('ev.prev', { v: (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) }));
+        lines.push(t('ev.best', { v: Math.max(ev.best, sc.total) }) + (sc.total > ev.best ? ' · ' + t('ev.newBest') : ''));
+      }
+      lines.push(sc.next ? t('ev.toNext', { lvl: t('ev.lvl.' + sc.next), n: sc.toNext }) : t('ev.top'));
+      if (payOn()) lines.push(t('pay.left', { n: Pay.left() }));
+      h += '<div class="ev-top"><div class="ev-ring lvl-' + sc.id + '" style="--p:' + sc.total + '" role="img" aria-label="' + AD.esc(t('ev.score') + ': ' + sc.total + ' / 100') + '"><b>' + sc.total + '</b><span dir="ltr">/100</span></div>' +
+        '<div class="ev-info"><div class="label">' + AD.esc(t('ev.title')) + '</div><span class="lvl lvl-' + sc.id + '">' + AD.esc(lv) + '</span>' +
+        lines.map(x => '<div class="small">' + AD.esc(x) + '</div>').join('') + '</div></div>' +
+        '<div class="ev-parts">' + ['disc', 'risk', 'res', 'cons'].map(k => '<div><div class="spread small"><span>' + AD.esc(t('ev.p.' + k)) + '</span><b dir="ltr">' + sc.parts[k] + ' / ' + sc.max[k] + '</b></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + (sc.parts[k] / sc.max[k] * 100).toFixed(0) + '%"></div></div></div>').join('') + '</div>' +
+        '<p class="small dim" style="margin:8px 0 0">' + AD.esc(t('ev.partsNote')) + '</p>';
+    }
+    // program türü uyumu
+    h += '<h3 style="margin-top:22px">' + AD.esc(t('ev.fitTitle')) + '</h3>';
+    if (!ev.fit.ok) h += '<p class="muted small">' + AD.esc(t('ev.fitWait', { m: Ev.MIN_FIT_TRADES, n: ev.fit.trades })) + '</p>';
+    else {
+      h += '<p class="small dim" style="margin-top:-4px">' + AD.esc(t('ev.fitSub', { k: ev.fit.sessions, n: ev.fit.trades })) + '</p>' +
+        '<ul class="fit-list">' + ev.fit.items.map(x => '<li><b>' + AD.esc(t(x.k + '.t')) + '</b><span>' + AD.esc(t(x.k + '.r', fitParams(x.p))) + '</span></li>').join('') + '</ul>';
+    }
+    if (ev.fit.tips.length) h += '<h3 style="margin-top:18px">' + AD.esc(t('ev.tipsTitle')) + '</h3><ul class="tip-list">' + ev.fit.tips.map(x => '<li>' + AD.esc(t(x.k, fitParams(x.p))) + '</li>').join('') + '</ul>';
+    return h + '</div>';
+  }
+  /* Paylaşılabilir sonuç kartı (PNG): puan, seviye, varlık · gün, kural sonucu, iki program türü, uyarı */
+  function shareCard(ev) {
+    const W = 1080, Hh = 1350, cv = document.createElement('canvas');
+    cv.width = W; cv.height = Hh;
+    const c = cv.getContext('2d'), sc = ev.sc, dirT = AD.rtl ? 'rtl' : 'ltr';
+    c.direction = 'ltr';
+    const g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#2a1a0a'); g.addColorStop(1, '#0d0905');
+    c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+    const rg = c.createRadialGradient(W * 0.5, 380, 40, W * 0.5, 380, 520); rg.addColorStop(0, 'rgba(255,196,92,0.22)'); rg.addColorStop(1, 'rgba(255,196,92,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, Hh);
+    const gold = c.createLinearGradient(0, 0, W, 0); gold.addColorStop(0, '#b8862f'); gold.addColorStop(0.5, '#ffe39b'); gold.addColorStop(1, '#c9953a');
+    c.textAlign = 'center'; c.fillStyle = gold; c.font = '800 64px Montserrat, system-ui, sans-serif';
+    c.fillText('ALTIN DÜŞÜNCE', W / 2, 140);
+    c.fillStyle = '#e2d3b4'; c.font = '600 36px Montserrat, system-ui, sans-serif'; c.fillText('Challenge Lab', W / 2, 200);
+    // halka
+    const cx = W / 2, cy = 470, R = 190;
+    c.lineWidth = 34; c.strokeStyle = 'rgba(255,240,210,0.10)'; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = gold; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sc.total / 100); c.stroke();
+    c.fillStyle = '#fff6dc'; c.font = '800 150px Montserrat, system-ui, sans-serif'; c.fillText(String(sc.total), cx, cy + 50);
+    c.fillStyle = '#ad9a7a'; c.font = '600 40px Montserrat, system-ui, sans-serif'; c.fillText('/ 100', cx, cy + 110);
+    c.direction = dirT;
+    c.fillStyle = gold; c.font = '800 58px Montserrat, system-ui, sans-serif'; c.fillText(t('ev.lvl.' + sc.id).toLocaleUpperCase(AD.locale), W / 2, 760);
+    c.fillStyle = '#e2d3b4'; c.font = '600 34px Montserrat, system-ui, sans-serif';
+    c.fillText(AD.asset(P.symbol).b + ' · ' + F.date(utcDay(P.date), true) + ' · ' + ruleName(P.rules), W / 2, 830);
+    if (ev.fit.ok) {
+      c.font = '600 30px Montserrat, system-ui, sans-serif'; c.fillStyle = '#ffd98a';
+      ev.fit.items.slice(0, 2).forEach((x, i) => {
+        let s2 = '• ' + t(x.k + '.t');
+        while (c.measureText(s2).width > W - 140 && s2.length > 10) s2 = s2.slice(0, -2) + '…';
+        c.fillText(s2, W / 2, 920 + i * 52);
+      });
+    }
+    c.fillStyle = '#ad9a7a'; c.font = '500 26px Montserrat, system-ui, sans-serif';
+    c.fillText(t('ev.cardNote'), W / 2, Hh - 110);
+    c.direction = 'ltr'; c.fillStyle = gold; c.font = '700 30px Montserrat, system-ui, sans-serif';
+    c.fillText('imranabdulayev66-web.github.io/altin-dusunce', W / 2, Hh - 60);
+    const msg = $('#rep-share-msg');
+    cv.toBlob(blob => {
+      if (!blob) return;
+      const file = typeof File === 'function' ? new File([blob], 'altin-dusunce-lab.png', { type: 'image/png' }) : null;
+      const text = t('ev.shareText', { v: sc.total, lvl: t('ev.lvl.' + sc.id) });
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: t('ev.shareTitle'), text }).catch(() => {});
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'altin-dusunce-lab.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (msg) msg.textContent = t('ev.saved');
+    }, 'image/png');
   }
   function backToSetup(same) {
     const p = P;
     S = null; P = null;
+    if (tools) tools.setFull(false);
+    if (chart) { chart.setTool(null); chart.setDrawings([]); }
     AD.store.del(KEY_CUR);
     $('#lab-session').classList.add('hide');
     $('#lab-report').classList.add('hide');
@@ -446,6 +614,10 @@
       points: S.points.map(p => [p.day, r2(p.worst - S.initial), r2(p.close - S.initial), r2(p.bal - S.initial), p.open ? 1 : 0]),
       tr: S.trades.map(x => ({ net: r2(x.net), noSL: x.noSL ? 1 : 0, maxRiskPct: x.maxRiskPct == null ? null : +x.maxRiskPct.toFixed(5) }))
     };
+    const sel = all.results.find(r => r.set.id === P.rules);
+    entry.m = sessMetrics(sel);
+    const sc = Ev.score(entry.m); entry.sc = sc ? sc.total : null;
+    lastHistId = entry.id;
     const h = AD.store.get(KEY_HIST, []);
     h.unshift(entry);
     if (!AD.store.set(KEY_HIST, h.slice(0, 30))) AD.store.set(KEY_HIST, h.slice(0, 10));
@@ -458,17 +630,17 @@
     const agg = Rules.evaluateAll(comb);
     const totalNet = h.reduce((s, x) => s + x.net, 0), totalTr = h.reduce((s, x) => s + x.trades, 0);
     const vchip = v => v === 'ihlal' ? '<span class="chip chip-down">' + AD.esc(t('lab.cBad')) + '</span>' : v === 'hedef' ? '<span class="chip chip-up">' + AD.esc(t('lab.cTarget')) + '</span>' : '<span class="chip chip-gold">' + AD.esc(t('lab.cOk')) + '</span>';
-    const H = { p: t('lab.hPlayed'), a: t('lab.hAssetDay'), s: t('lab.hStyle'), tr: t('lab.kTrades'), r: t('lab.hResult'), k: t('lab.hRule') };
+    const H = { p: t('lab.hPlayed'), a: t('lab.hAssetDay'), s: t('lab.hStyle'), tr: t('lab.kTrades'), r: t('lab.hResult'), k: t('lab.hRule'), sc: t('lab.hScore') };
     box.innerHTML = '<div class="card"><div class="spread"><h2 style="margin:0">' + AD.esc(t('lab.hTitle')) + '</h2><button type="button" class="btn btn-sm btn-dark" id="hist-clear">' + AD.esc(t('lab.hClear')) + '</button></div>' +
       '<p class="small dim" style="margin:6px 0 14px">' + AD.esc(t('lab.hLocal')) + (AD.demoMode ? ' ' + AD.esc(t('lab.hDemo')) : '') + '</p>' +
       '<div class="metrics" style="margin-bottom:14px">' + metric(t('lab.hSessions'), F.int(h.length)) + metric(t('lab.hTotalTr'), F.int(totalTr)) + metric(t('lab.hTotalNet'), F.usdSigned(totalNet), null, totalNet >= 0 ? 'up' : 'down') + '</div>' +
       '<h3>' + AD.esc(t('lab.hComb')) + '</h3><p class="small muted">' + AD.esc(t('lab.hCombNote', { v: F.usd(Sim.CONDITIONS.balance, 0) })) + '</p>' +
       '<div class="row" style="margin-bottom:8px">' + agg.results.map(r => '<span class="chip">' + AD.esc(ruleName(r.set.id)) + '</span>' + vchip(r.verdict)).join('<span style="width:8px"></span>') + '</div>' +
       '<p class="small muted">' + AD.esc(agg.sampleOk ? t('lab.nStrict', { s: agg.strictestOk ? ruleName(agg.strictestOk.id) : t('lab.hNoneOk') }) : t('lab.hSample', { m: Rules.MIN_TRADES, n: totalTr })) + '</p>' +
-      '<div class="scroll"><table class="stack"><thead><tr><th>' + AD.esc(H.p) + '</th><th>' + AD.esc(H.a) + '</th><th>' + AD.esc(H.s) + '</th><th class="r">' + AD.esc(H.tr) + '</th><th class="r">' + AD.esc(H.r) + '</th><th>' + AD.esc(H.k) + '</th></tr></thead><tbody>' +
+      '<div class="scroll"><table class="stack"><thead><tr><th>' + AD.esc(H.p) + '</th><th>' + AD.esc(H.a) + '</th><th>' + AD.esc(H.s) + '</th><th class="r">' + AD.esc(H.tr) + '</th><th class="r">' + AD.esc(H.r) + '</th><th class="r">' + AD.esc(H.sc) + '</th><th>' + AD.esc(H.k) + '</th></tr></thead><tbody>' +
       h.slice(0, 15).map(x => '<tr><td data-l="' + AD.esc(H.p) + '">' + AD.esc(F.dateShort(x.at) + ' ' + F.hm(x.at)) + '</td><td data-l="' + AD.esc(H.a) + '">' + AD.esc(AD.asset(x.symbol).b + ' · ' + F.date(utcDay(x.date), true)) +
         '</td><td data-l="' + AD.esc(H.s) + '">' + AD.esc(presetName(x.preset).split(' · ').slice(0, 2).join(' · ')) + '</td><td data-l="' + AD.esc(H.tr) + '" class="r num">' + x.trades +
-        '</td><td data-l="' + AD.esc(H.r) + '" class="r num ' + (x.net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(x.net) + '</td><td data-l="' + AD.esc(H.k) + '">' + AD.esc(ruleName(x.rules)) + ' ' + vchip(x.verdicts[x.rules]) + '</td></tr>').join('') +
+        '</td><td data-l="' + AD.esc(H.r) + '" class="r num ' + (x.net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(x.net) + '</td><td data-l="' + AD.esc(H.sc) + '" class="r num">' + (x.sc == null || (payOn() && !Pay.isUnlocked(x.id)) ? '—' : x.sc + (x.m && Ev.level(x.sc) ? ' <span class="lvl lvl-' + Ev.level(x.sc).id + ' lvl-sm">' + AD.esc(t('ev.lvl.' + Ev.level(x.sc).id)) + '</span>' : '')) + '</td><td data-l="' + AD.esc(H.k) + '">' + AD.esc(ruleName(x.rules)) + ' ' + vchip(x.verdicts[x.rules]) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
     $('#hist-clear').addEventListener('click', () => {
       if (Date.now() - clearArm > 4000) { clearArm = Date.now(); $('#hist-clear').textContent = t('lab.finishSure'); return; }
@@ -480,9 +652,9 @@
   function save() {
     if (!S || !P) return;
     if (S.done) AD.store.del(KEY_CUR);
-    else AD.store.set(KEY_CUR, { v: 1, p: P, log: S.log, at: Date.now() });
+    else AD.store.set(KEY_CUR, { v: 1, p: P, log: S.log, at: Date.now(), draw: chart ? chart.drawings : [] });
   }
-  if (hot && hot.snapshot) hot.snapshot(() => (S && P && !S.done ? { v: 1, p: P, log: S.log } : {}));
+  if (hot && hot.snapshot) hot.snapshot(() => (S && P && !S.done ? { v: 1, p: P, log: S.log, draw: chart ? chart.drawings : [] } : {}));
 
   function boot(data) {
     initSetup();
@@ -498,6 +670,11 @@
     $('#btn-zin').addEventListener('click', () => chart && chart.zoom(1.25));
     $('#btn-zout').addEventListener('click', () => chart && chart.zoom(0.8));
     $('#btn-latest').addEventListener('click', () => chart && chart.resetView());
+    $('#fs-close').addEventListener('click', closeTrade);
+    $('#fs-trade').addEventListener('click', () => {
+      if (tools) tools.setFull(false);
+      const c = $('#trade-card'); if (c) setTimeout(() => c.scrollIntoView({ block: 'start' }), 60);
+    });
     AD.$$('#q-sl [data-slp]').forEach(b => b.addEventListener('click', () => quickSL(+b.dataset.slp)));
     AD.$$('#q-tp [data-tpr]').forEach(b => b.addEventListener('click', () => quickTP(+b.dataset.tpr)));
     ['#t-size', '#t-sl', '#t-tp'].forEach(s => $(s).addEventListener('input', () => { preview(); if (S) chart.setOverlays(overlays()); }));
@@ -510,12 +687,12 @@
     });
     const saved = data && data.p && data.log ? data : AD.store.get(KEY_CUR, null);
     if (saved && saved.p && saved.log && saved.log.length) {
-      if (data && data.p) { start(saved.p, saved.log, false); return; }
+      if (data && data.p) { start(saved.p, saved.log, false, saved.draw); return; }
       const box = $('#lab-resume');
       box.classList.remove('hide');
       box.innerHTML = AD.esc(t('lab.resume', { x: AD.asset(saved.p.symbol).b + ' · ' + F.date(utcDay(saved.p.date), true) + (saved.p.demo ? ' (' + t('lab.demoTag') + ')' : '') })) +
         '<div class="row" style="margin-top:10px"><button type="button" class="btn btn-sm" id="res-go">' + AD.esc(t('lab.resumeGo')) + '</button><button type="button" class="btn btn-sm btn-dark" id="res-del">' + AD.esc(t('lab.resumeDel')) + '</button></div>';
-      $('#res-go').addEventListener('click', () => start(saved.p, saved.log, true));
+      $('#res-go').addEventListener('click', () => start(saved.p, saved.log, true, saved.draw));
       $('#res-del').addEventListener('click', () => { AD.store.del(KEY_CUR); box.classList.add('hide'); });
     }
   }

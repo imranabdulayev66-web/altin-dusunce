@@ -1,0 +1,19 @@
+{
+"pay.title": "Desbloqueie sua avaliação",
+"pay.desc": "O treino e as estatísticas abaixo são gratuitos. A avaliação detalhada abre com um crédito de avaliação.",
+"pay.f1": "Pontuação de 0 a 100, nível e comparação com suas tentativas anteriores",
+"pay.f2": "Tipos de programas de conta financiada que podem combinar mais com você (sem nomes de empresas)",
+"pay.f3": "Dicas para a próxima tentativa e um cartão de resultado para compartilhar",
+"pay.buy": "Obter um crédito de avaliação · {p}",
+"pay.use": "Desbloquear com 1 crédito (restam: {n})",
+"pay.left": "Créditos de avaliação restantes: {n}",
+"pay.have": "Tenho um código de acesso",
+"pay.codeLabel": "Código de acesso",
+"pay.add": "Adicionar código e desbloquear",
+"pay.eFormat": "Isso não parece um código de acesso. Cole o código inteiro.",
+"pay.eSig": "Não foi possível verificar o código. Ele pode estar incompleto ou copiado errado.",
+"pay.eExpired": "Este código expirou.",
+"pay.eDupe": "Este código já foi adicionado neste dispositivo.",
+"pay.eCrypto": "Seu navegador não consegue verificar códigos. Tente um navegador atualizado.",
+"pay.note": "Seus créditos e avaliações desbloqueadas ficam salvos só neste dispositivo; se você apagar os dados do navegador, os créditos não usados também são apagados."
+}

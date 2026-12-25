@@ -1,0 +1,19 @@
+{
+"pay.title": "Mở bản đánh giá của bạn",
+"pay.desc": "Luyện tập và các thống kê bên dưới đều miễn phí. Bản đánh giá chi tiết được mở bằng một lượt đánh giá.",
+"pay.f1": "Điểm 0–100, cấp độ và so sánh với các lần thử trước",
+"pay.f2": "Các loại chương trình tài khoản được cấp vốn có thể hợp với bạn hơn (không nêu tên công ty)",
+"pay.f3": "Gợi ý cho lần thử tới và thẻ kết quả để chia sẻ",
+"pay.buy": "Mua lượt đánh giá · {p}",
+"pay.use": "Mở bằng 1 lượt (còn lại: {n})",
+"pay.left": "Số lượt đánh giá còn lại: {n}",
+"pay.have": "Tôi có mã truy cập",
+"pay.codeLabel": "Mã truy cập",
+"pay.add": "Thêm mã và mở",
+"pay.eFormat": "Đây có vẻ không phải mã truy cập. Hãy dán toàn bộ mã.",
+"pay.eSig": "Không xác minh được mã. Có thể mã bị thiếu hoặc sao chép sai.",
+"pay.eExpired": "Mã này đã hết hạn.",
+"pay.eDupe": "Mã này đã được thêm trên thiết bị này.",
+"pay.eCrypto": "Trình duyệt của bạn không kiểm tra được mã. Hãy thử trình duyệt mới hơn.",
+"pay.note": "Lượt đánh giá và các bản đánh giá đã mở chỉ được lưu trên thiết bị này; nếu xóa dữ liệu trình duyệt, các lượt chưa dùng cũng bị xóa."
+}

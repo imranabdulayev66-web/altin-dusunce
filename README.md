@@ -12,9 +12,9 @@ Site tamamen statiktir (HTML + CSS + JavaScript). Derleme adımı, sunucu, verit
 |---|---|
 | `index.html` | Ana sayfa: logolu hareketli giriş, canlı BTC grafiği, piyasa özeti, Challenge Lab tanıtımı, kanal kartı |
 | `piyasa.html` | Piyasa ekranı: fiyat, 24s değişim, hacim, oynaklık, aktivite, alıcı payı, korku endeksi, sıralamalar, haber akışı |
-| `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği, rapor, prop-firm tarzı kural uyumu, yerel geçmiş |
-| `ogren.html` | Öğrenme merkezi: 45 terimlik sade sözlük, arama, "ne ölçer / ne ölçmez" |
-| `hakkinda.html` | Veri kaynakları, hesaplama yöntemi, simülasyon koşulları, kural kategorileri, risk uyarısı, gizlilik, yol haritası |
+| `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; göstergeli grafik (EMA, SMA, Bollinger, VWAP, RSI, MACD, hacim), çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
+| `ogren.html` | Öğrenme merkezi: 50 terimlik sade sözlük (göstergeler dahil), arama, "ne ölçer / ne ölçmez" |
+| `hakkinda.html` | Veri kaynakları, hesaplama yöntemi, simülasyon koşulları, kural kategorileri, değerlendirme yöntemi, risk uyarısı, gizlilik, yol haritası |
 
 ## Dosya yapısı
 
@@ -24,7 +24,10 @@ assets/js/config.js      Ayarlar: sosyal medya linkleri, video linkleri, yenilem
 assets/js/i18n.js        Çok dilli sistem: dil seçimi, çeviri, sayı/tarih biçimi, sağdan sola
 assets/i18n/*.js         Dil dosyaları (tools/i18n ile üretilir, elle düzenlenmez)
 assets/js/core.js        Ortak araçlar, veri istemcisi (Binance + Alternative.me), demo veri, açıklama paneli
-assets/js/chart.js       Bağımlılıksız mum grafiği
+assets/js/chart.js       Bağımlılıksız mum grafiği: gösterge alt pencereleri, artı imleç, çizimler, araç çubuğu, tam ekran
+assets/js/indicators.js  Göstergeler (yalnızca geçmiş mumlarla hesaplanır, geleceği görmez)
+assets/js/evaluate.js    Değerlendirme: puan, seviye, program türü uyumu, öneriler
+assets/js/pay.js         Ücretli değerlendirme için erişim kodları (varsayılan kapalı)
 assets/js/sim.js         Challenge Lab simülasyon motoru (koşullar burada)
 assets/js/rules.js       Kural kategorileri ve uyum değerlendirmesi
 assets/js/glossary.js    Sözlük terimlerinin listesi (metinler dil dosyalarında)
@@ -35,7 +38,7 @@ data/news.json           Otomatik haber başlıkları (GitHub Actions yazar)
 data/news-sources.json   Haber kaynakları listesi
 scripts/fetch-news.mjs   Haber toplayıcı (Node 20+, bağımlılıksız)
 tests/                   Motor, kural, haber ayrıştırıcı ve dil dosyası testleri
-tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri
+tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_pay.py), erişim kodu üretici (codes.mjs)
 ```
 
 ## Ücretsiz yayın (GitHub Pages)
@@ -54,7 +57,7 @@ Daha sonra alan adı (domain) alınırsa aynı ekrandan **Custom domain** ekleni
 ## Diller
 
 - Ziyaretçi ilk kez geldiğinde cihazının dili destekleniyorsa o dil açılır; değilse Türkçe. Sağ üstteki dil düğmesinden değiştirilir, seçim tarayıcıda saklanır.
-- Türkçe, Azərbaycanca, English ve Русский tamdır (45 terimlik sözlük dahil). Diğer 11 dilde bütün arayüz, göstergeler ve Lab çevrilidir; sözlükteki terim açıklamaları şimdilik İngilizce gösterilir (sayfada bunu söyleyen bir not çıkar).
+- Türkçe, Azərbaycanca, English ve Русский tamdır (50 terimlik sözlük dahil). Diğer 11 dilde bütün arayüz, göstergeler ve Lab çevrilidir; sözlükteki terim açıklamaları şimdilik İngilizce gösterilir (sayfada bunu söyleyen bir not çıkar).
 - Metinlerin kaynağı `tools/i18n/<dil>-*.json` dosyalarıdır (`tr-ui.json` asıl kaynak). Bir metni değiştirince:
 
 ```
@@ -62,13 +65,29 @@ python3 tools/i18n/build.py      # dil dosyalarını üretir, eksik/uyumsuz anah
 python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa metni değiştiyse)
 ```
 
-- `{v}`, `{n}` gibi yer tutucular her dilde aynı kalmalıdır; test bunu denetler. Sayıya göre değişen ifadeler için `anahtar#one`, `anahtar#few` biçimleri kullanılabilir (ör. Rusça).
+- `{v}`, `{n}` gibi yer tutucular her dilde aynı kalmalıdır; test bunu denetler. Sayıya göre değişen ifadeler için `anahtar#one`, `anahtar#few` biçimleri kullanılabilir (ör. Rusça, Arapça). Arapça metinlerde yüzde, aralık ve oranlar (ör. `3–4%`) yön karışmasın diye görünmez yön işaretleri (U+2066 … U+2069) arasına alınır.
 
 ## Ayarlar
 
 - **Sosyal medya:** `assets/js/config.js` içindeki `social` alanına linkleri yaz; boş olanlar gösterilmez.
 - **Videolar:** `videos` alanına `"terim-kimligi": "video linki"` ekle (ör. `"risk-odul"`), sözlükte "videoyu izle" düğmesi çıkar.
 - **Logo:** Kanal afişinden çıkarıldı: `assets/img/logo-shield.png` (kalkan), `wordmark*.png` (yazı), `icon-*.png` ve `favicon-64.png` (simgeler), `banner.jpg` (afiş), `og.jpg` (paylaşım görseli).
+
+## Ücretli değerlendirme (kapalı)
+
+Alıştırma ücretsiz kalır. Açıkken Lab raporundaki ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı) bir **değerlendirme hakkı** ile açılır. Her hak bir değerlendirme açar; test tekrar alınabilir.
+
+Sunucu yoktur: satıcı kodları kendi bilgisayarında **gizli anahtarla imzalar**, site yalnızca **genel anahtarı** bilir ve imzayı tarayıcıda doğrular. Bu yüzden ödeme herhangi bir yoldan alınabilir (ödeme sayfası, Binance Pay, banka kartı vb.); alıcıya kod gönderilir.
+
+1. Anahtar çifti (bir kez, proje klasörünün **dışında**): `node tools/codes.mjs keygen ~/altin-dusunce-anahtar`
+   - `private.pem` gizli anahtardır: kimseyle paylaşma, GitHub'a yükleme, yedekle. (`.gitignore` `*.pem` dosyalarını zaten dışarıda tutar.)
+   - Ekrana çıkan genel anahtarı `assets/js/config.js` → `pay.publicKey` alanına yapıştır.
+2. `pay.buyUrl` alanına satın alma sayfasının adresini (https://…) yaz, `pay.enabled` değerini `true` yap.
+3. Her satışta kod üret: `node tools/codes.mjs make ~/altin-dusunce-anahtar/private.pem 1` (1 kod, 1 hak, süresiz). `… make <pem> 5 3 365` → 5 kod, 3'er hak, 365 gün geçerli.
+
+Sınırlar: Haklar alıcının cihazında tutulur; bir kod başka bir cihazda da eklenebilir. 2 $'lık bir ürün için yeterli bir korumadır; daha sıkı kontrol için ileride ödeme sağlayıcısının webhook'u + küçük bir sunucu (ör. ücretsiz Cloudflare Worker) eklenebilir.
+
+Açmadan önce: satış ve iade koşulları, iletişim adresi ve vergi kaydı (ülkedeki kurallara göre) hazır olmalı. Deneme: `python3 tools/check_pay.py /tmp/pay tr,ar` (ayarları değiştirmeden geçici anahtarla akışı dener).
 
 ## Veri ve lisans notları
 
@@ -98,8 +117,9 @@ Her `main` güncellemesinde `.github/workflows/test.yml` testleri otomatik çal�
 | V2 | Haber akışı, aktivite ve volatilite sıralaması | Hazır (haberler yayından sonra dolar) |
 | V3 | Geçmiş veri simülatörü, mum mum ilerleme | Hazır (ücretsiz sürümde mumlar tarayıcıya yüklenir) |
 | V4 | Performans raporu, kural kategorileri | Hazır |
+| V4.1 | Göstergeli grafik, çizim, tam ekran; puanlı değerlendirme ve uygun program türü | Hazır |
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
-| V5 | Hesap, paket satın alma, ödeme, sunucudan mum açma | Sırada |
+| V5 | Ücretli değerlendirme (erişim kodları hazır, kapalı); hesap, sunucudan mum açma | Ödeme yöntemi seçimi bekleniyor |
 | V6 | İleri grafik araçları, gelişmiş replay | Sırada |
 
 Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir.

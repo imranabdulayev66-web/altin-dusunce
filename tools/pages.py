@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "2"
+V = "3"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -232,9 +232,10 @@ PIYASA = f"""<main id="ana" class="wrap">
         <button type="button" class="btn btn-sm btn-dark" data-iv="1d" data-i18n="mk.iv1d">{T('mk.iv1d')}</button>
         <span id="mk-dialog-src"></span>
       </div>
-      <canvas id="mk-chart"></canvas>
-      {I('p', 'mk.dlgHint', 'class="small dim" style="margin:8px 0 0"')}
-      <div class="row" style="margin-top:12px"><a class="btn btn-sm" id="mk-to-lab" href="lab.html" data-i18n="mk.dlgLab">{T('mk.dlgLab')}</a></div>
+      <div id="mk-tools"></div>
+      <div class="cv-wrap" id="mk-cv"><canvas id="mk-chart"></canvas></div>
+      {I('p', 'mk.dlgHint', 'class="small dim hint-p" style="margin:8px 0 0"')}
+      <div class="row dlg-foot" style="margin-top:12px"><a class="btn btn-sm" id="mk-to-lab" href="lab.html" data-i18n="mk.dlgLab">{T('mk.dlgLab')}</a></div>
     </div>
   </dialog>
 </main>
@@ -275,8 +276,14 @@ LAB = f"""<main id="ana" class="wrap">
       <div class="card">{I('div', 'lab.stEquity', 'class="label"')}<b id="st-equity">—</b><div class="small" id="st-net"></div></div>
       <div class="card"><div class="label"><span data-i18n="lab.stRules">{T('lab.stRules')}</span> · <span id="st-set"></span></div><b id="st-rules">—</b><div class="small dim" id="st-rules-sub"></div></div>
     </div>
-    <div class="card chart-card">
-      <canvas id="lab-chart" aria-label="Challenge Lab"></canvas>
+    <div class="card chart-card" id="lab-card">
+      <div class="fs-bar" id="fs-bar">
+        <div class="fs-info"><b id="fs-asset"></b><span id="fs-eq"></span><span id="fs-pos"></span></div>
+        <button type="button" class="btn btn-sm btn-down hide" id="fs-close" data-i18n="lab.closePos">{T('lab.closePos')}</button>
+        <button type="button" class="btn btn-sm btn-glass" id="fs-trade" data-i18n="lab.trTitle">{T('lab.trTitle')}</button>
+      </div>
+      <div id="lab-tools"></div>
+      <div class="cv-wrap" id="lab-cv"><canvas id="lab-chart" aria-label="Challenge Lab"></canvas></div>
       <div class="ctrl">
         <button type="button" class="btn" id="btn-step" data-i18n="lab.step">{T('lab.step')}</button>
         <button type="button" class="btn btn-dark" id="btn-step5" data-i18n="lab.step5">{T('lab.step5')}</button>
@@ -286,7 +293,7 @@ LAB = f"""<main id="ana" class="wrap">
         <span class="grow"></span>
         <button type="button" class="btn btn-glass" id="btn-finish" data-i18n="lab.finish">{T('lab.finish')}</button>
       </div>
-      {I('p', 'lab.chartHint', 'class="small dim" style="margin:8px 4px 0"')}
+      {I('p', 'lab.chartHint', 'class="small dim hint-p" style="margin:8px 4px 0"')}
     </div>
     <div class="lab-cols">
       <div class="card" id="trade-card">
@@ -351,10 +358,10 @@ def li(keys):
 
 ROAD = [("V0", "ab.v0", "ab.ready", "chip-up"), ("V1", "ab.v1", "ab.ready", "chip-up"), ("V1.1", "ab.v11", "ab.partial", "chip-warn"),
         ("V1.2", "ab.v12", "ab.ready", "chip-up"), ("V2", "ab.v2", "ab.ready", "chip-up"), ("V3", "ab.v3", "ab.ready", "chip-up"),
-        ("V4", "ab.v4", "ab.ready", "chip-up"), ("i18n", "ab.vL", "ab.ready", "chip-up"), ("V5", "ab.v5", "ab.next", ""), ("V6", "ab.v6", "ab.next", "")]
+        ("V4", "ab.v4", "ab.ready", "chip-up"), ("i18n", "ab.vL", "ab.ready", "chip-up"), ("V4.1", "ab.vC", "ab.ready", "chip-up"), ("V5", "ab.v5", "ab.next", ""), ("V6", "ab.v6", "ab.next", "")]
 HAKKINDA = f"""<main id="ana" class="wrap ab">
   {ph('ab.h1', 'ab.intro')}
-  <nav class="toc"><a class="chip" href="#kaynaklar" data-i18n="ab.tSrc">{T('ab.tSrc')}</a><a class="chip" href="#yontem" data-i18n="ab.tMethod">{T('ab.tMethod')}</a><a class="chip" href="#simulasyon" data-i18n="ab.tSim">{T('ab.tSim')}</a><a class="chip" href="#kurallar" data-i18n="ab.tRules">{T('ab.tRules')}</a><a class="chip" href="#risk" data-i18n="ab.tRisk">{T('ab.tRisk')}</a><a class="chip" href="#gizlilik" data-i18n="ab.tPriv">{T('ab.tPriv')}</a><a class="chip" href="#yol" data-i18n="ab.tRoad">{T('ab.tRoad')}</a></nav>
+  <nav class="toc"><a class="chip" href="#kaynaklar" data-i18n="ab.tSrc">{T('ab.tSrc')}</a><a class="chip" href="#yontem" data-i18n="ab.tMethod">{T('ab.tMethod')}</a><a class="chip" href="#simulasyon" data-i18n="ab.tSim">{T('ab.tSim')}</a><a class="chip" href="#kurallar" data-i18n="ab.tRules">{T('ab.tRules')}</a><a class="chip" href="#degerlendirme" data-i18n="ab.tEval">{T('ab.tEval')}</a><a class="chip" href="#risk" data-i18n="ab.tRisk">{T('ab.tRisk')}</a><a class="chip" href="#gizlilik" data-i18n="ab.tPriv">{T('ab.tPriv')}</a><a class="chip" href="#yol" data-i18n="ab.tRoad">{T('ab.tRoad')}</a></nav>
   <section id="kaynaklar">{I('h2', 'ab.tSrc')}
     <div class="grid g2">
       <div class="card">{I('h3', 'ab.s1t')}{I('p', 'ab.s1d', 'class="muted small" style="margin:0"')}</div>
@@ -366,6 +373,7 @@ HAKKINDA = f"""<main id="ana" class="wrap ab">
   <section id="yontem">{I('h2', 'ab.tMethod')}<ul class="muted">{li(['ab.m1', 'ab.m2', 'ab.m3', 'ab.m4', 'ab.m5'])}</ul></section>
   <section id="simulasyon">{I('h2', 'ab.tSim')}{I('p', 'ab.simD', 'class="muted"')}<ul class="muted" id="ab-conds"></ul></section>
   <section id="kurallar">{I('h2', 'ab.tRules')}{I('p', 'ab.rulesD', 'class="muted"')}<div class="grid g3" id="ab-rules"></div></section>
+  <section id="degerlendirme">{I('h2', 'ab.tEval')}<ul class="muted">{li(['ab.e1', 'ab.e2', 'ab.e3'])}</ul><div class="note">{I('p', 'ev.nRetake')}{I('p', 'ev.nNoFirm')}{I('p', 'ev.nNoAdvice')}{I('p', 'ev.nLocal', 'style="margin:0"')}</div></section>
   <section id="risk">{I('h2', 'ab.tRisk')}<div class="note">{I('p', 'ab.r1')}{I('p', 'ab.r2')}{I('p', 'ab.r3')}{I('p', 'ab.r4', 'style="margin:0"')}</div></section>
   <section id="gizlilik">{I('h2', 'ab.tPriv')}<ul class="muted">{li(['ab.p1', 'ab.p2', 'ab.p3', 'ab.p4'])}</ul></section>
   <section id="yol">{I('h2', 'ab.tRoad')}<div class="road">{''.join(f'<div><b>{v}</b>{I("span", d)}<span class="chip {c}" data-i18n="{s}">{T(s)}</span></div>' for v, d, s, c in ROAD)}</div></section>
@@ -377,10 +385,10 @@ page("index.html", "", "home.title", "home.desc",
      INDEX, ["chart", "home"])
 page("piyasa.html", "piyasa", "mk.title", "mk.desc",
      "Canlı kripto piyasa ekranı: fiyat, 24 saatlik değişim, hacim, oynaklık, normale göre aktivite ve alıcı payı, her birinin yanında sade açıklama. Korku ve açgözlülük göstergesi, sıralama çubukları, altın göstergesi ve haber akışı vardır. Kripto takip paneli, market dashboard.",
-     PIYASA, ["chart", "glossary", "market"])
+     PIYASA, ["indicators", "chart", "glossary", "market"])
 page("lab.html", "lab", "lab.title", "lab.desc",
      "Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda rapor ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü.",
-     LAB, ["chart", "glossary", "sim", "rules", "lab"])
+     LAB, ["indicators", "chart", "glossary", "sim", "rules", "evaluate", "pay", "lab"])
 page("ogren.html", "ogren", "learn.title", "learn.desc",
      "Öğrenme merkezi: hacim, volatilite, spread, likidite, drawdown, win rate, risk/ödül gibi trading terimlerinin sade açıklamalı sözlüğü. Arama kutusu ve kategori düğmeleri vardır; her göstergenin neyi ölçtüğü ve neyi ölçmediği anlatılır. Trading sözlüğü.",
      OGREN, ["glossary", "learn"])

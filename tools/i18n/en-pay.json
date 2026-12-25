@@ -1,0 +1,19 @@
+{
+"pay.title": "Unlock your evaluation",
+"pay.desc": "Practice and the statistics below are free. The detailed evaluation opens with one evaluation credit.",
+"pay.f1": "A 0–100 score, your level and a comparison with your previous attempts",
+"pay.f2": "Funded-program types that may suit you better (no firm names)",
+"pay.f3": "Tips for your next attempt and a shareable result card",
+"pay.buy": "Get an evaluation credit · {p}",
+"pay.use": "Unlock with 1 credit ({n} left)",
+"pay.left": "Evaluation credits left: {n}",
+"pay.have": "I have an access code",
+"pay.codeLabel": "Access code",
+"pay.add": "Add code and unlock",
+"pay.eFormat": "This doesn't look like an access code. Paste the whole code.",
+"pay.eSig": "The code couldn't be verified. It may be incomplete or copied incorrectly.",
+"pay.eExpired": "This code has expired.",
+"pay.eDupe": "This code has already been added on this device.",
+"pay.eCrypto": "Your browser can't verify codes. Try an up-to-date browser.",
+"pay.note": "Your credits and unlocked evaluations are stored only on this device; clearing browser data also deletes unused credits."
+}

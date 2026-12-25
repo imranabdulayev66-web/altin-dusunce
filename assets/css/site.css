@@ -299,7 +299,6 @@ a.card:hover { transform: translateY(-3px); border-color: var(--line); box-shado
 .news-item { display: grid; gap: 4px; padding: 13px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line2); text-decoration: none; color: var(--ink); }
 .news-item:hover { border-color: var(--line); }
 .news-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink3); }
-#mk-chart { width: 100%; height: clamp(280px, 55vh, 480px); }
 
 /* ---------- Çubuk sıralamaları ---------- */
 .bars { display: grid; gap: 9px; }
@@ -316,7 +315,6 @@ a.card:hover { transform: translateY(-3px); border-color: var(--line); box-shado
 .lab-top { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); margin: 6px 0 12px; }
 .lab-top .card { padding: 12px 14px; }
 .lab-top b { font-variant-numeric: tabular-nums; }
-#lab-chart { width: 100%; height: clamp(300px, 52vh, 540px); }
 .ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .ctrl .grow { flex: 1; }
 .lab-cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
@@ -418,3 +416,93 @@ td.r, th.r { text-align: end; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Gelişmiş grafik: araç çubuğu, göstergeler, tam ekran ---------- */
+.cv-wrap { position: relative; width: 100%; height: calc(clamp(320px, 56vh, 600px) + var(--subs, 0) * 92px); max-height: 88vh; }
+.chart-card .cv-wrap canvas, .cv-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#mk-dialog .cv-wrap { height: calc(clamp(280px, 50vh, 480px) + var(--subs, 0) * 84px); }
+.ch-tools { display: flex; align-items: center; gap: 5px; margin: 0 0 8px; flex-wrap: nowrap; min-width: 0; }
+.ch-tools .tb[data-act="ind"] { flex: 0 1 auto; min-width: 0; }
+.ch-tools .tb[data-act="ind"] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-tools .tb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; min-width: 38px; padding: 0 9px; border-radius: 12px;
+  border: 1px solid var(--line2); background: rgba(255, 240, 210, .05); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ch-tools .tb:hover { border-color: var(--line); color: var(--gold-hi); }
+.ch-tools .tb svg { width: 18px; height: 18px; flex: none; }
+.ch-tools .tb[aria-pressed="true"] { background: rgba(234, 182, 84, .2); border-color: rgba(234, 182, 84, .65); color: var(--gold-hi); box-shadow: 0 0 18px -6px rgba(234, 182, 84, .7); }
+.ch-tools .cnt { min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--metal); color: #1b1206; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.ch-tools .cnt:empty { display: none; }
+.ch-tools .tl { display: none; }
+.ch-tools .grow { flex: 1; }
+@media (min-width: 760px) { .ch-tools .tl { display: inline; } }
+@media (max-width: 360px) { .ch-tools .tb[data-act="ind"] > span { display: none; } }
+@media (min-width: 600px) { .is-full .ch-tools .tl.fl { display: inline; } }
+.ch-hint { font-size: 13px; font-weight: 600; color: var(--gold-hi); margin: -2px 2px 8px; padding: 8px 12px; border-radius: 12px; background: rgba(234, 182, 84, .1); border: 1px dashed rgba(234, 182, 84, .45); }
+.ch-hint:empty { display: none; }
+.ind-group { margin: 16px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.ind-list { display: grid; gap: 6px; }
+.ind-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(255, 240, 210, .04); cursor: pointer; }
+.ind-row .sw { width: 22px; height: 4px; border-radius: 3px; flex: none; }
+.ind-row .nm { flex: 1; font-weight: 700; }
+.ind-row .qb { padding: 6px; margin: -6px 0; }
+input.tg { appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 46px; height: 28px; min-height: 0; padding: 0; margin: 0; flex: none; cursor: pointer; border-radius: 999px; border: 1px solid var(--line2);
+  background-color: rgba(255, 240, 210, .14); background-image: radial-gradient(circle, #d9c9a8 0 9px, transparent 10px); background-repeat: no-repeat; background-size: 22px 22px; background-position: 2px 50%; transition: background-color .2s, background-position .2s; }
+input.tg:checked { background-color: rgba(234, 182, 84, .55); border-color: rgba(234, 182, 84, .8); background-image: radial-gradient(circle, #fff6dc 0 9px, transparent 10px); background-position: calc(100% - 2px) 50%; }
+[dir=rtl] input.tg { background-position: calc(100% - 2px) 50%; }
+[dir=rtl] input.tg:checked { background-position: 2px 50%; }
+input.tg:focus { box-shadow: none; }
+input.tg:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+/* tam ekran: kart ya da pencere bütün ekranı kaplar (telefonda yatay çevirince daha da rahat) */
+html.ch-full, html.ch-full body { overflow: hidden; }
+.chart-card.is-full { position: fixed; inset: 0; z-index: 90; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(900px 300px at 20% 0%, rgba(255, 196, 92, .08), transparent 70%), #0d0905; overflow: hidden; }
+.chart-card.is-full .cv-wrap, dialog.sheet.is-full .cv-wrap { flex: 1 1 auto; height: auto; max-height: none; min-height: 0; }
+.chart-card.is-full .hint-p { display: none; }
+.chart-card.is-full .ctrl { margin-top: 8px; }
+dialog.sheet.is-full { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: none; margin: 0; border-radius: 0; border: 0; }
+dialog.sheet.is-full .sheet-in { max-height: none; height: 100%; display: flex; flex-direction: column; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+dialog.sheet.is-full .hint-p, dialog.sheet.is-full .dlg-foot { display: none; }
+.fs-bar { display: none; }
+.chart-card.is-full .fs-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; }
+.fs-bar .fs-info { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13px; }
+.fs-bar .fs-info b { font-size: 14px; }
+.fs-bar .btn { min-height: 38px; }
+
+/* ---------- Değerlendirme: puan halkası, seviye, program türü uyumu ---------- */
+.ev { margin: 4px 0 6px; }
+.ev-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.ev-ring { --p: 0; --c: #eab654; width: 128px; height: 128px; border-radius: 50%; flex: none; display: grid; place-items: center; align-content: center; position: relative;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 240, 210, .1) 0); box-shadow: 0 0 40px -10px rgba(234, 182, 84, .55); }
+.ev-ring::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2a1b0b, #120c06); }
+.ev-ring b, .ev-ring span { position: relative; line-height: 1; }
+.ev-ring b { font-size: 40px; font-weight: 800; color: #fff6dc; }
+.ev-ring span { font-size: 13px; color: var(--ink3); margin-top: 4px; }
+.ev-ring.lvl-bronz { --c: #d08a52; } .ev-ring.lvl-gumus { --c: #d9dde6; } .ev-ring.lvl-altin { --c: #f2c25a; } .ev-ring.lvl-platin { --c: #9fe3ff; }
+.ev-info { flex: 1; min-width: 200px; display: grid; gap: 4px; }
+.lvl { display: inline-flex; align-items: center; justify-self: start; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 14px; letter-spacing: .04em; color: #1b1206; }
+.lvl-sm { padding: 1px 8px; font-size: 11px; margin-inline-start: 6px; vertical-align: middle; }
+.lvl-bronz { background: linear-gradient(135deg, #8a5a2b, #e0a26b, #9b6332); }
+.lvl-gumus { background: linear-gradient(135deg, #8d939e, #f1f3f7, #9aa1ad); }
+.lvl-altin { background: linear-gradient(135deg, #b8862f, #ffe39b, #c9953a); }
+.lvl-platin { background: linear-gradient(135deg, #6fb5d6, #e8fbff, #7cc3e0); }
+.ev-parts { display: grid; gap: 10px 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-top: 16px; }
+.fit-list, .tip-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.fit-list li { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(255, 240, 210, .04); border-inline-start: 3px solid var(--gold); }
+.fit-list li b { color: var(--gold-hi); }
+.fit-list li span { font-size: 14px; color: var(--ink2); }
+.tip-list li { position: relative; padding-inline-start: 26px; color: var(--ink2); }
+.tip-list li::before { content: "→"; position: absolute; inset-inline-start: 4px; color: var(--gold); font-weight: 800; }
+[dir=rtl] .tip-list li::before { content: "←"; }
+.ev-legal { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(234, 182, 84, .4); background: rgba(234, 182, 84, .05); color: var(--ink2); }
+.ev-legal p { margin: 0 0 6px; } .ev-legal p:last-child { margin: 0; }
+
+/* Ücretli değerlendirme kartı (config.pay açıkken) */
+.pay { border-color: rgba(234, 182, 84, .55); background: linear-gradient(160deg, rgba(234, 182, 84, .16), rgba(255, 240, 210, .03)); }
+.pay-list { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 7px; }
+.pay-list li { position: relative; padding-inline-start: 24px; }
+.pay-list li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: var(--gold-hi); font-weight: 800; }
+.pay-code { margin-top: 14px; }
+.pay-code summary { cursor: pointer; font-weight: 700; color: var(--gold-hi); }
+.pay-code .field { margin: 10px 0; }
+.pay-code textarea { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 70px; word-break: break-all; direction: ltr; text-align: left; }
+#pay-msg:empty { display: none; }

@@ -14,7 +14,7 @@ import mock_api
 SITE = pathlib.Path(sys.argv[1]); OUT = pathlib.Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)
 LANGS = sys.argv[3].split(',') if len(sys.argv) > 3 else ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 SHOTS = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else set(LANGS)
-PORT = 8790
+PORT = int(__import__("os").environ.get("PORT", "8790"))
 
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -25,7 +25,7 @@ def load_dict(code):
     s = (SITE / 'assets' / 'i18n' / f'{code}.js').read_text(encoding='utf-8')
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 TR = load_dict('tr'); EN = load_dict('en')
-KEY_RE = re.compile(r'(?<![\w/@.-])(?:nav|c|foot|demo|err|btn|chart|fng|asset|home|mk|lab|preset|rules|rd|cond|chk|dur|learn|ab|cat|g)\.[A-Za-z][\w-]*(?:\.[A-Za-z]\w*)?')
+KEY_RE = re.compile(r'(?<![\w/@.-])(?:nav|c|foot|demo|err|btn|chart|fng|asset|home|mk|lab|preset|rules|rd|cond|chk|dur|learn|ab|cat|g|ev|fit|tip|ch|pay)\.[A-Za-z][\w-]*(?:\.[A-Za-z]\w*)?')
 LOCALES = {'tr': 'tr-TR', 'az': 'az-AZ', 'en': 'en-US', 'ru': 'ru-RU', 'de': 'de-DE', 'fr': 'fr-FR', 'es': 'es-ES', 'pt': 'pt-BR',
            'ar': 'ar-SA', 'hi': 'hi-IN', 'zh': 'zh-CN', 'ja': 'ja-JP', 'ko': 'ko-KR', 'vi': 'vi-VN', 'id': 'id-ID'}
 
@@ -37,17 +37,19 @@ def page_checks(page, lang, name, own):
         lang: document.documentElement.lang, dir: document.documentElement.dir,
         sw: document.documentElement.scrollWidth, iw: window.innerWidth,
         wait: document.documentElement.classList.contains('i18n-wait'),
+        bars: [...document.querySelectorAll('.ch-tools')].filter(e => e.offsetParent && e.getBoundingClientRect().height > 56).length,
         text: document.body.innerText,
         wide: [...document.querySelectorAll('main *, header *, footer *')].filter(e => {
             const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > window.innerWidth + 2 || r.left < -2) &&
               !e.closest('.ticker, .ticker-track, .tabs, .seg, .scroll-x, .table-wrap, .lab-chart, canvas, .chart-card, .stack, .cat-row, .lang-grid, dialog');
         }).slice(0, 5).map(e => (e.tagName + '.' + [...e.classList].join('.') + ' ' + (e.innerText || '').slice(0, 40)).trim()),
-        tight: [...document.querySelectorAll('.asset-m > div, .stats3 > *, .lab-top > *, .metrics > *, .mini-cards > *, .rule-cols > *, .btn, .chip, .seg button, .tabs button, .hd .icon-btn, .nav a, .toc a, .pnl, .quick button')]
+        tight: [...document.querySelectorAll('.asset-m > div, .stats3 > *, .lab-top > *, .metrics > *, .mini-cards > *, .rule-cols > *, .btn, .chip, .seg button, .tabs button, .hd .icon-btn, .nav a, .toc a, .pnl, .quick button, .ch-tools .tb, .ind-row, .lvl, .fs-bar > *, .ev-parts .spread')]
           .filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)
           .slice(0, 6).map(e => (e.tagName + '.' + [...e.classList].join('.') + ' "' + (e.innerText || '').replace(/[\\n\\t ]+/g, ' ').slice(0, 40) + '" ' + e.scrollWidth + '>' + e.clientWidth).trim())
     })""")
     if info['lang'] != lang: note(lang, f'{name}: html lang={info["lang"]}')
     if lang == 'ar' and info['dir'] != 'rtl': note(lang, f'{name}: dir={info["dir"]}')
+    if info['bars']: note(lang, f'{name}: grafik araç çubuğu iki satıra kaydı')
     if info['wait']: note(lang, f'{name}: i18n-wait sınıfı kalktı değil (sayfa gizli kaldı)')
     if info['sw'] > info['iw'] + 1: note(lang, f'{name}: yatay taşma {info["sw"]} > {info["iw"]}')
     for w in info['wide']: note(lang, f'{name}: ekrandan taşan öğe: {w}')
@@ -67,12 +69,37 @@ def page_checks(page, lang, name, own):
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     base = f"http://127.0.0.1:{PORT}/"
+    def lab_session(page):
+        page.select_option("#lab-preset", "intraday-15m"); page.fill("#lab-date", "2025-03-10")
+        page.click("#lab-start"); page.wait_for_timeout(1400)
+        if not page.is_visible("#lab-session"): return False
+        page.click("#q-sl [data-slp='0.01']"); page.click("#q-tp [data-tpr='2']"); page.click("#btn-calc")
+        page.fill("#t-note", "test"); page.click("#btn-open"); page.wait_for_timeout(150)
+        for i in range(8):
+            if not page.is_visible("#pos-card"): break
+            page.click("#btn-step5"); page.wait_for_timeout(60)
+        if page.is_visible("#pos-card"): page.click("#btn-close")
+        page.click("#side-short"); page.fill("#t-size", "1500"); page.click("#btn-open")
+        for i in range(3): page.keyboard.press("ArrowRight")
+        page.wait_for_timeout(150)
+        return True
+    # Isınma: iki oturum oynayıp geçmişi al; her dilde bu geçmişle başlanır, böylece program türü bölümü de açılır
+    ctx = br.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR", timezone_id="Asia/Baku")
+    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
+    page = ctx.new_page(); page.goto(base + "lab.html#ETHUSDT"); page.wait_for_timeout(700)
+    for i in range(2):
+        if lab_session(page):
+            page.click("#btn-finish"); page.click("#btn-finish"); page.wait_for_timeout(450)
+            if i == 0: page.click("#rep-again"); page.wait_for_timeout(300)
+    SEED = page.evaluate("localStorage.getItem('ad.lab.history')")
+    ctx.close()
+    print('tohum geçmiş:', 0 if not SEED else len(json.loads(SEED)), 'oturum')
     for lang in LANGS:
         own = load_dict(lang)
         for vp_name, vp in [("mobil", {"width": 390, "height": 844}), ("masaustu", {"width": 1280, "height": 860})]:
             if vp_name == 'masaustu' and lang not in SHOTS: continue
             ctx = br.new_context(viewport=vp, device_scale_factor=1, locale=LOCALES[lang], timezone_id="Asia/Baku")
-            ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)})}}catch(e){{}}")
+            ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)});if(!localStorage.getItem('ad.lab.history'))localStorage.setItem('ad.lab.history', {json.dumps(SEED or '[]')})}}catch(e){{}}")
             ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
             page = ctx.new_page()
             page.on("console", lambda m, l=lang: m.type == "error" and note(l, f"console: {m.text[:200]}"))
@@ -90,22 +117,27 @@ with sync_playwright() as pw:
                     page.keyboard.press('Escape')
             # Lab akışı
             page.goto(base + "lab.html#ETHUSDT"); page.wait_for_timeout(700)
-            page.select_option("#lab-preset", "intraday-15m"); page.fill("#lab-date", "2025-03-10")
-            page.click("#lab-start"); page.wait_for_timeout(1400)
-            if page.is_visible("#lab-session"):
-                page.click("#q-sl [data-slp='0.01']"); page.click("#q-tp [data-tpr='2']"); page.click("#btn-calc")
-                page.fill("#t-note", "test"); page.click("#btn-open"); page.wait_for_timeout(150)
-                for i in range(8):
-                    if not page.is_visible("#pos-card"): break
-                    page.click("#btn-step5"); page.wait_for_timeout(60)
-                if page.is_visible("#pos-card"): page.click("#btn-close")
-                page.click("#side-short"); page.fill("#t-size", "1500"); page.click("#btn-open")
-                for i in range(3): page.keyboard.press("ArrowRight")
-                page.wait_for_timeout(150)
+            if lab_session(page):
                 page_checks(page, lang, f'{vp_name}/lab-oturum', own)
                 if lang in SHOTS: page.screenshot(path=str(OUT / f"{lang}-{vp_name}-lab-oturum.png"), full_page=True)
+                # gösterge paneli
+                page.click("#lab-tools [data-act='ind']"); page.wait_for_timeout(300)
+                if not page.is_visible("#ind-sheet"): note(lang, f'{vp_name}: gösterge paneli açılmadı')
+                else:
+                    page_checks(page, lang, f'{vp_name}/gosterge-paneli', own)
+                    if lang in SHOTS and vp_name == 'mobil': page.screenshot(path=str(OUT / f"{lang}-mobil-gostergeler.png"))
+                    page.keyboard.press('Escape'); page.wait_for_timeout(200)
+                # tam ekran
+                page.click("#lab-tools [data-act='full']"); page.wait_for_timeout(400)
+                if not page.evaluate("document.getElementById('lab-card').classList.contains('is-full')"): note(lang, f'{vp_name}: tam ekran açılmadı')
+                else:
+                    page_checks(page, lang, f'{vp_name}/tam-ekran', own)
+                    if lang in SHOTS and vp_name == 'mobil': page.screenshot(path=str(OUT / f"{lang}-mobil-tamekran.png"))
+                    page.click("#lab-tools [data-act='full']"); page.wait_for_timeout(300)
                 page.click("#btn-finish"); page.click("#btn-finish"); page.wait_for_timeout(450)
                 if not page.is_visible("#lab-report"): note(lang, f'{vp_name}: Lab raporu görünmedi')
+                if not page.is_visible("#lab-report .ev-ring"): note(lang, f'{vp_name}: puan halkası görünmedi')
+                if page.locator("#lab-report .fit-list li").count() < 3: note(lang, f'{vp_name}: program türü listesi eksik')
                 page_checks(page, lang, f'{vp_name}/lab-rapor', own)
                 if lang in SHOTS: page.screenshot(path=str(OUT / f"{lang}-{vp_name}-lab-rapor.png"), full_page=True)
             else:

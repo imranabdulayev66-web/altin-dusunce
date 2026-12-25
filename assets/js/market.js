@@ -162,13 +162,13 @@
   }
 
   /* ---------- Grafik penceresi ---------- */
-  let dlgChart = null, dlgSym = null;
+  let dlgChart = null, dlgTools = null, dlgSym = null;
   async function loadChart(iv) {
     AD.$$('#mk-iv [data-iv]').forEach(b => b.classList.toggle('btn-glass', b.dataset.iv === iv));
-    dlgChart.setData([]);
+    dlgChart.setData([]); dlgChart.setTool(null); dlgChart.setDrawings([]);
     $('#mk-dialog-src').innerHTML = '';
     try {
-      const k = await AD.data.klines(dlgSym, iv, { limit: 150 });
+      const k = await AD.data.klines(dlgSym, iv, { limit: 300 });
       dlgChart.setData(k.rows); dlgChart.resetView();
       $('#mk-dialog-src').innerHTML = AD.sourceChip(k);
     } catch (e) { $('#mk-dialog-src').innerHTML = '<span class="chip chip-down">' + AD.esc(t('err.live')) + '</span>'; }
@@ -179,7 +179,11 @@
     $('#mk-dialog-title').textContent = AD.assetName(a) + ' · ' + a.b + '/USDT';
     $('#mk-to-lab').href = 'lab.html#' + s;
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
-    if (!dlgChart) dlgChart = new AD.Chart($('#mk-chart'), { space: 8 });
+    if (!dlgChart) {
+      dlgChart = new AD.Chart($('#mk-chart'), { space: 8 });
+      dlgTools = AD.chartTools(dlgChart, { bar: $('#mk-tools'), wrap: $('#mk-cv'), full: d });
+      d.addEventListener('close', () => { dlgTools.setFull(false); dlgChart.setTool(null); });
+    }
     loadChart('1h');
   }
 

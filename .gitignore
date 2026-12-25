@@ -3,3 +3,7 @@ node_modules/
 *.log
 __pycache__/
 *.pyc
+# gizli anahtarlar asla yüklenmez
+*.pem
+*.key
+private*

@@ -1,0 +1,19 @@
+{
+"pay.title": "Auswertung freischalten",
+"pay.desc": "Training und die Statistiken unten sind kostenlos. Die ausführliche Auswertung wird mit einem Auswertungs-Guthaben freigeschaltet.",
+"pay.f1": "Punktzahl 0–100, Stufe und Vergleich mit deinen früheren Versuchen",
+"pay.f2": "Arten von Funded-Programmen, die besser zu dir passen könnten (ohne Firmennamen)",
+"pay.f3": "Tipps für den nächsten Versuch und eine teilbare Ergebniskarte",
+"pay.buy": "Auswertungs-Guthaben holen · {p}",
+"pay.use": "Mit 1 Guthaben freischalten (übrig: {n})",
+"pay.left": "Verbleibende Auswertungen: {n}",
+"pay.have": "Ich habe einen Zugangscode",
+"pay.codeLabel": "Zugangscode",
+"pay.add": "Code hinzufügen und freischalten",
+"pay.eFormat": "Das sieht nicht wie ein Zugangscode aus. Füge den ganzen Code ein.",
+"pay.eSig": "Der Code konnte nicht bestätigt werden. Er ist vielleicht unvollständig oder falsch kopiert.",
+"pay.eExpired": "Dieser Code ist abgelaufen.",
+"pay.eDupe": "Dieser Code wurde auf diesem Gerät schon hinzugefügt.",
+"pay.eCrypto": "Dein Browser kann Codes nicht prüfen. Versuche es mit einem aktuellen Browser.",
+"pay.note": "Guthaben und freigeschaltete Auswertungen werden nur auf diesem Gerät gespeichert; wenn du die Browserdaten löschst, ist auch ungenutztes Guthaben weg."
+}

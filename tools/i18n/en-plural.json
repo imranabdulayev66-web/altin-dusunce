@@ -5,5 +5,6 @@
 "lab.vBad#one": "In this sample, {n} breach of the {s} rules occurred.",
 "lab.nAmb#one": "In one trade, both stop and target were hit within one candle; the worst case (stop first) was assumed.",
 "learn.count#one": "{n} term",
-"learn.found#one": "{n} term found"
+"learn.found#one": "{n} term found",
+"ev.toNext#one": "{n} point to {lvl}."
 }

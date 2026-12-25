@@ -1,0 +1,19 @@
+{
+"pay.title": "Débloquer ton évaluation",
+"pay.desc": "L’entraînement et les statistiques ci-dessous sont gratuits. L’évaluation détaillée s’ouvre avec un crédit d’évaluation.",
+"pay.f1": "Un score de 0 à 100, ton niveau et la comparaison avec tes essais précédents",
+"pay.f2": "Les types de programmes financés qui pourraient mieux te convenir (sans noms de sociétés)",
+"pay.f3": "Des conseils pour ton prochain essai et une carte de résultat à partager",
+"pay.buy": "Obtenir un crédit d’évaluation · {p}",
+"pay.use": "Débloquer avec 1 crédit (reste : {n})",
+"pay.left": "Crédits d’évaluation restants : {n}",
+"pay.have": "J’ai un code d’accès",
+"pay.codeLabel": "Code d’accès",
+"pay.add": "Ajouter le code et débloquer",
+"pay.eFormat": "Ceci ne ressemble pas à un code d’accès. Colle le code en entier.",
+"pay.eSig": "Le code n’a pas pu être vérifié. Il est peut-être incomplet ou mal copié.",
+"pay.eExpired": "Ce code a expiré.",
+"pay.eDupe": "Ce code a déjà été ajouté sur cet appareil.",
+"pay.eCrypto": "Ton navigateur ne peut pas vérifier les codes. Essaie avec un navigateur à jour.",
+"pay.note": "Tes crédits et tes évaluations débloquées sont enregistrés uniquement sur cet appareil ; si tu effaces les données du navigateur, les crédits inutilisés sont aussi supprimés."
+}

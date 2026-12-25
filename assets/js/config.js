@@ -20,6 +20,15 @@ window.AD_CONFIG = {
   // false: kullanıcıya hata + "Demo verilerle göster" düğmesi gösterilir.
   demoAuto: false,
 
+  // Ücretli değerlendirme (Challenge Lab raporundaki puan, seviye, program türü ve öneriler).
+  // KAPALI. Açmak için: README → "Ücretli değerlendirme". Gizli anahtar asla buraya ve GitHub'a konmaz.
+  pay: {
+    enabled: false,
+    price: "2 $",        // düğmede görünen fiyat
+    buyUrl: "",          // ödeme sayfası ya da satın alma yolunu anlatan sayfa (https:// ile başlamalı)
+    publicKey: ""        // node tools/codes.mjs keygen … komutunun verdiği genel anahtar
+  },
+
   // Piyasa ekranı yenileme süreleri (saniye)
   refreshTickers: 30,
   refreshDetails: 300
