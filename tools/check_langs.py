@@ -25,7 +25,7 @@ def load_dict(code):
     s = (SITE / 'assets' / 'i18n' / f'{code}.js').read_text(encoding='utf-8')
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 TR = load_dict('tr'); EN = load_dict('en')
-KEY_RE = re.compile(r'(?<![\w/@.-])(?:nav|c|foot|demo|err|btn|chart|fng|asset|home|mk|lab|preset|rules|rd|cond|chk|dur|learn|ab|cat|g|ev|fit|tip|ch|pay)\.[A-Za-z][\w-]*(?:\.[A-Za-z]\w*)?')
+KEY_RE = re.compile(r'(?<![\w/@.-])(?:nav|c|foot|demo|err|btn|chart|fng|asset|home|mk|lab|preset|rules|rd|cond|chk|dur|learn|ab|cat|g|ev|fit|tip|ch|pay|wl|tp|as|ix|gr)\.[A-Za-z][\w-]*(?:\.[A-Za-z]\w*)?')
 LOCALES = {'tr': 'tr-TR', 'az': 'az-AZ', 'en': 'en-US', 'ru': 'ru-RU', 'de': 'de-DE', 'fr': 'fr-FR', 'es': 'es-ES', 'pt': 'pt-BR',
            'ar': 'ar-SA', 'hi': 'hi-IN', 'zh': 'zh-CN', 'ja': 'ja-JP', 'ko': 'ko-KR', 'vi': 'vi-VN', 'id': 'id-ID'}
 
@@ -116,6 +116,22 @@ with sync_playwright() as pw:
                         page_checks(page, lang, f'{vp_name}/grafik-semboller', own)
                         page.keyboard.press('Escape'); page.wait_for_timeout(200)
                     if 'canvas' not in page.inner_html('#gr-cv'): note(lang, f'{vp_name}: grafik tuvali yok')
+                    # izleme listesi
+                    page.click('#gr-wl-btn'); page.wait_for_timeout(500)
+                    if not page.evaluate("document.getElementById('gr-wl').open"): note(lang, f'{vp_name}: izleme listesi açılmadı')
+                    else:
+                        page_checks(page, lang, f'{vp_name}/izleme-listesi', own)
+                        if lang in SHOTS and vp_name == 'mobil': page.screenshot(path=str(OUT / f"{lang}-mobil-izleme.png"))
+                        page.click('#gr-wl .sheet-close'); page.wait_for_timeout(250)
+                    # gösterge şablonları ve grafik ayarları
+                    page.click("#gr-tools [data-act='ind']"); page.wait_for_timeout(300)
+                    page.click('#ind-sheet .lib-tpl > summary'); page.wait_for_timeout(150)
+                    page_checks(page, lang, f'{vp_name}/sablonlar', own)
+                    if lang in SHOTS and vp_name == 'mobil': page.screenshot(path=str(OUT / f"{lang}-mobil-sablonlar.png"))
+                    page.keyboard.press('Escape'); page.wait_for_timeout(200)
+                    page.click("#gr-tools [data-act='set']"); page.wait_for_timeout(300)
+                    page_checks(page, lang, f'{vp_name}/ayarlar', own)
+                    page.keyboard.press('Escape'); page.wait_for_timeout(200)
                 if pg == 'piyasa.html':
                     # bir ? açıklamasını aç-kapat
                     q = page.locator('.qb').first

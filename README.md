@@ -44,7 +44,7 @@ data/news.json           Otomatik haber başlıkları (GitHub Actions yazar)
 data/news-sources.json   Haber kaynakları listesi
 scripts/fetch-news.mjs   Haber toplayıcı (Node 20+, bağımlılıksız)
 tests/                   Motor, gösterge kataloğu, kural, haber ayrıştırıcı ve dil dosyası testleri
-tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_term.py, check_pay.py, check_autopay.py), erişim kodu üretici (codes.mjs)
+tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_term.py, check_touch.py, check_pay.py, check_autopay.py), erişim kodu üretici (codes.mjs)
 ```
 
 ## Ücretsiz yayın (GitHub Pages)
@@ -82,14 +82,19 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 ## Grafik ve uygulama olarak kullanım
 
 - Grafik motoru (`assets/js/chart.js`) sıfırdan yazılmıştır; başka bir şirketin kodu, adı, logosu ya da tasarımı kullanılmaz.
-- Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Fiyat ekseni yukarı-aşağı sürüklenince dikey ölçek değişir; çift dokunuş ya da ↺ her şeyi sıfırlar.
+- Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Çift dokunuş ya da ↺ her şeyi sıfırlar.
+- **Dokunmatik ekranda:** grafiğin üstünde yukarı-aşağı kaydırmak sayfayı kaydırır (grafik bozulmaz); sağa-sola kaydırmak grafiği kaydırır. Fiyat ölçeğini değiştirmek için sağdaki fiyatlara basılı tutup sürüklenir (zaman ölçeği için alttaki saatlere); grafik alanında basılı tutup sürüklemek grafiği her yöne taşır. Fareyle ve tam ekranda eksenler hemen sürüklenir.
+- Elle ölçekte sağ üstte **Oto** düğmesi çıkar (ya da ölçeğe çift dokunulur): otomatik ölçeğe döner. Elle ölçekte mumların en az yarısı hep ekranda kalır, dikey ölçek aşırı büyüyüp küçülmez.
+- Telefon yan çevrilince grafik sayfası kendiliğinden tam ekran olur (üst çubuk tek satır, sağa kayar); dik tutunca geri döner. Tam ekrandan çıkış düğmesi her zaman görünür. Kısa grafikte gösterge satırları kendiliğinden daralır.
 - Uygulama olarak yükleme: Android/masaüstü Chrome'da grafik sayfasındaki "Uygulama olarak yükle" düğmesi; iPhone'da Safari → Paylaş → Ana Ekrana Ekle. `sw.js` yalnızca gerçek sitede (https) çalışır.
 - **Göstergeler (45):** ortalamalar (SMA, EMA, WMA, HMA, VWMA, SMMA, DEMA, TEMA, T3, OTT, MOST), bant ve kanallar (Bollinger, Keltner, Donchian, Zarf, VWAP), trend (Parabolic SAR, Supertrend, Ichimoku, Alligator, ZigZag, Pivot, Aroon, ADX/DMI), osilatörler (RSI, MACD, Stokastik, Stokastik RSI, CCI, MFI, Williams %R, Momentum, ROC, Awesome, Ultimate, Bollinger %B), hacim (hacim + hareketli ortalaması, hacim profili, OBV, CMF, A/D, hacim osilatörü, hacim faktörü), oynaklık (ATR, Bollinger bant genişliği).
   - **Göstergeler** düğmesi paneli açar: yazarak ara (ör. "hacim faktörü", "profil"), kategoriye göre süz, dokununca eklenir; aynı göstergeden birden fazla eklenebilir (ör. EMA 9, EMA 21, EMA 200). Alt pencere en fazla 6.
   - Grafiğin üstündeki satırlar her göstergenin değerini gösterir: göz düğmesi gizler/gösterir, adına dokununca ayarlar açılır (bilgisayarda dişli ve × de çıkar). Çizginin üstüne basılı tutmak, çift dokunmak ya da çift tıklamak da o göstergenin ayarlarını açar. Telefonda çok satır kendiliğinden daralır.
   - Ayar penceresi: girdiler (uzunluk, kaynak, ortalama türü, çarpan…), her çizginin rengi, kalınlığı ve açık/kapalı oluşu, seviyeler (ör. RSI 70/30). Değişiklik grafikte hemen görünür ve cihazda saklanır. Grafik sayfası ile Lab/piyasa penceresi ayrı listeler tutar.
   - Hesaplar yalnızca o ana kadarki mumlarla yapılır (testler bunu denetler); ZigZag'in son bacağı ve hacim profili görünen alana göre değişir, Lab'da bile yalnızca açılmış mumları kullanır. Formüller kamuya açık genel formüllerdir; OTT ve MOST yöntemi Anıl Özekşi'ye aittir ve panelde bu yazılır.
-- **Grafik ayarları** (araç çubuğundaki dişli): fiyat ölçeğinin boyutu (küçük / orta / büyük; genişlik fiyata göre kendiliğinden ayarlanır), son fiyat etiketi, mum kapanış sayacı, ızgara, son mumdan sonraki boşluk, yerel saat / UTC, yükselen ve düşen mum rengi, üstteki kayan fiyat şeridi. Cihazda saklanır; ölçek, ızgara ve renkler sitedeki bütün grafiklere uygulanır.
+- **Grafik ayarları** (araç çubuğundaki dişli): fiyat ölçeğinin boyutu (küçük / orta / büyük; genişlik fiyata göre kendiliğinden ayarlanır), ölçek türü (normal / logaritmik / yüzde — yüzde ölçekte sıfır, ekrandaki ilk mumdur), son fiyat etiketi, mum kapanış sayacı, ızgara, son mumdan sonraki boşluk, yerel saat / UTC, yükselen ve düşen mum rengi, üstteki kayan fiyat şeridi. Cihazda saklanır; ölçek, ızgara ve renkler sitedeki bütün grafiklere uygulanır.
+- **İzleme listesi** (sembolün yanındaki liste düğmesi): favori semboller, canlı fiyat ve 24 saatlik değişim; dokununca o grafiğe geçilir. Sembol seçiminde yıldızla eklenir, × ile çıkarılır. Geniş ekranda grafiğin yanında açık sütun olarak kalır (yenileyince hatırlanır), telefonda açılır pencere olur. Cihazda saklanır (`ad.wl`).
+- **Gösterge şablonları** (Göstergeler panelinde "Şablonlar"): şu anki göstergeler ve bütün ayarları bir adla kaydedilir, tek dokunuşla geri yüklenir (en fazla 20; silmek için iki dokunuş). Hazır şablonlar: Trend, Momentum, Oynaklık, Sade grafik. Uygulamadan sonra "Geri al" çıkar. Bütün grafiklerde ortaktır (`ad.ind.tpl`).
 - Geniş ekranda sembol, zaman dilimi, tür ve araçlar tek satırdadır; grafik ekranın kalanını doldurur. Grafik sayfasında kayan fiyat şeridi varsayılan olarak gizlidir (ayarlardan açılır).
 - Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
 
@@ -128,6 +133,16 @@ node --test tests/*.test.cjs tests/*.test.mjs
 
 Her `main` güncellemesinde `.github/workflows/test.yml` testleri otomatik çalıştırır.
 
+Tarayıcı denetimleri (Chrome + Playwright, Binance yanıtları taklit edilir):
+
+```
+python3 tools/check_term.py /tmp/term tr,ar,en      # grafik sayfası: veri, çizim, göstergeler, tam ekran
+python3 tools/check_touch.py /tmp/touch tr          # telefon dokunuşları, yan çevirme, log/% ölçek, izleme listesi, şablonlar
+python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
+python3 tools/check_pay.py /tmp/pay tr              # ödeme kodu ekranı
+python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (taklit sunucuyla)
+```
+
 ## Yol haritası
 
 | Sürüm | İçerik | Durum |
@@ -144,6 +159,7 @@ Her `main` güncellemesinde `.github/workflows/test.yml` testleri otomatik çal�
 | V4.3 | 45 gösterge: yazarak aranan panel, ekran üstünden aç/kapa, basılı tut / çift tıkla ile ayar, renk ve kalınlık | Hazır |
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
 | V4.4 | Grafik ayarları (fiyat ölçeği boyutu, renkler, ızgara, saat), tek satır üst çubuk, ekranı dolduran grafik | Hazır |
+| V4.5 | Telefonda kaydırma düzeltmesi, Oto düğmesi, yan çevirince tam ekran; log / yüzde ölçek, izleme listesi, gösterge şablonları | Hazır |
 | V5 | Ücretli değerlendirme: erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Hesaplar açılınca etkinleşir |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

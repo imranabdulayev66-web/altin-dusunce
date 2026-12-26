@@ -22,7 +22,7 @@
 "gr.all": "Llegaste a los datos más antiguos de este símbolo.",
 "gr.cap": "Se muestran como máximo {n} velas a la vez.",
 "gr.chg": "24 h",
-"gr.hint": "Arrastra para desplazarte; pellizca o usa la rueda del ratón para acercar. Arrastra la escala de precios arriba o abajo para estirarla en vertical; un doble toque restablece la vista. Al desplazarte a la izquierda se cargan velas antiguas.",
+"gr.hint": "Arrastra para desplazarte; pellizca o usa la rueda del ratón para acercar. En el móvil, deslizar arriba y abajo desplaza la página; para cambiar la escala de precio, mantén pulsados los precios de la derecha y arrastra (con el ratón, solo arrastra). El botón «Auto» o un doble toque en la escala vuelve a la escala automática. Gira el móvil para ver el gráfico a pantalla completa. Al desplazarte a la izquierda se cargan velas antiguas.",
 "gr.keys": "Teclado: ← → desplazar, + − zoom, Ctrl+Z deshacer, Esc soltar la herramienta.",
 "gr.note": "Datos: mercado spot de Binance; para el oro se usa el indicador PAXG. El gráfico es educativo y no es una recomendación de inversión. Tus ajustes y dibujos se guardan solo en este dispositivo.",
 "gr.soon": "Pronto en la versión de pago: alertas de precio, repetición del pasado vela a vela y varios gráficos a la vez.",

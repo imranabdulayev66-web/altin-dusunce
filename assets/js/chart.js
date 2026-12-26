@@ -22,20 +22,23 @@
     FONT_B = '600 ' + z[1] + 'px Montserrat, system-ui, sans-serif';
     FONT_S = z[1] + 'px Montserrat, system-ui, sans-serif';
   }
-  const PREF = { scale: 's', grid: true, lastTag: true, countdown: true };
+  const PREF = { scale: 's', grid: true, lastTag: true, countdown: true, ymode: 'lin' };
+  const YMODES = ['lin', 'log', 'pct'];                           // fiyat ölçeği: normal, logaritmik, yüzde
   const DEF_UP = '#40de9a', DEF_DN = '#ff6f6f';
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const ALL = new Set();                                          // açık grafikler: ayar değişince yeniden çizilir
-  /* Uygulama ayarlarını uygular: { scale:'s'|'m'|'l', grid, lastTag, countdown, up:'#rrggbb', down:'#rrggbb' } */
+  /* Uygulama ayarlarını uygular: { scale:'s'|'m'|'l', grid, lastTag, countdown, up:'#rrggbb', down:'#rrggbb', ymode:'lin'|'log'|'pct' } */
   AD.chartPrefs = function (p) {
     p = p || {};
     PREF.scale = SIZES[p.scale] ? p.scale : 's';
     PREF.grid = p.grid !== false; PREF.lastTag = p.lastTag !== false; PREF.countdown = p.countdown !== false;
+    const ym = YMODES.indexOf(p.ymode) >= 0 ? p.ymode : 'lin', ymChanged = ym !== PREF.ymode;
+    PREF.ymode = ym;
     setFonts(PREF.scale);
     C.up = HEX.test(p.up || '') ? p.up : DEF_UP; C.down = HEX.test(p.down || '') ? p.down : DEF_DN;
     C.volUp = hexA(C.up, 0.30); C.volDown = hexA(C.down, 0.30);
-    ALL.forEach(c => { c._aw = 0; c.req(); });
+    ALL.forEach(c => { c._aw = 0; if (ymChanged) c.autoScale(); else c.req(); });   // ölçek türü değişince elle ölçek sıfırlanır
     return Object.assign({}, PREF, { up: C.up, down: C.down });
   };
   setFonts('s');
@@ -63,6 +66,23 @@
     return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag;
   }
   function decFor(step) { return step >= 1 ? 0 : Math.min(8, Math.ceil(-Math.log10(step) - 1e-9)); }
+  const nice125 = raw => { const mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag; return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag; };
+  /* Logaritmik ölçek etiketleri: log uzayında eşit aralıklı noktalar, her biri o bölgeye uygun yuvarlak bir sayıya oturur */
+  function logTicks(lo, hi, count) {
+    const a = Math.log(lo), b = Math.log(hi), d = (b - a) / Math.max(1, count), out = [];
+    if (!(d > 0) || !isFinite(d)) return out;
+    for (let i = 0; i <= count + 1; i++) {
+      const v = Math.exp(a + d * i), s = nice125(v * (Math.exp(d) - 1));
+      const r = Math.round(v / s) * s;
+      if (r <= lo || r >= hi) continue;
+      if (out.length && Math.abs(Math.log(r) - Math.log(out[out.length - 1].v)) < d * 0.5) continue;   // çok sık olmasın
+      out.push({ v: r, s });
+    }
+    return out;
+  }
+  const PCT = (f, d) => (AD.fmt && AD.fmt.pct ? AD.fmt.pct(f, d) : (f > 0 ? '+' : '') + (f * 100).toFixed(d) + '%');
+  const YZ_MIN = 0.08, YZ_MAX = 12;                               // elle ölçekte sınır: mumlar ne çizgiye döner ne kaybolur
+  const HOLD_MS = 280;                                            // sayfadaki grafikte "basılı tut, sonra sürükle"
   const decAbs = v => { const a = Math.abs(v); return a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6; };
   let uidN = 0;
   const newId = () => 's' + Date.now().toString(36) + (uidN++).toString(36);
@@ -92,7 +112,8 @@
       this.ov = { lines: [], markers: [], vlines: [] };
       this.ptr = new Map();
       this.kin = 0; this.anim = 0; this.rq = 0; this.lp = 0; this.lpFired = false;
-      this._aw = 0; this._dec = null; this._hl = null; this._subW = 0;
+      this.full = false; this.hold = 0; this._holdFx = null; this._autoR = null;
+      this._aw = 0; this._dec = null; this._hl = null; this._subW = 0; this._lblW = 0;
       ALL.add(this);
       this.active = this.o.wheelZoom === true;
       this.needAt = -1; this.scrolled = null; this.manual = null;
@@ -181,6 +202,16 @@
     count() { return this.visible == null ? this.data.length : Math.min(this.visible, this.data.length); }
     resetView() { this.stopMotion(); this.offset = 0; this.space = this.o.space; this.autoY = true; this.fixY = null; this.yZoom = 1; this.yShift = 0; this.draw(); }
     autoScale() { this.autoY = true; this.fixY = null; this.yZoom = 1; this.yShift = 0; this.draw(); }
+    /* Tam ekranda bütün dokunuşlar grafiğindir; sayfanın içindeyken dikey kaydırma sayfayı kaydırır */
+    setFull(on) { this.full = !!on; this._touchAction(); this.draw(); }
+    _all() { return !!(this.o.touchAll || this.full); }
+    _touchAction() { this.cv.style.touchAction = this._all() ? 'none' : 'pan-y'; }
+    /* Elle ölçeğe geç: şu anki görünür aralık sabitlenir (ölçek türünün kendi biriminde) */
+    _fixNow(dg) {
+      const L = this.L; if (!L) return;
+      this.fixY = { hi: L.th, lo: L.tl, m: L.ym }; this.autoY = false; this.yZoom = 1; this.yShift = 0;
+      if (dg) { dg.yz = 1; dg.ys = 0; }
+    }
     zoom(f) { this.zoomAt(f, null); }
     /* x noktasının altındaki mum yerinde kalacak şekilde yakınlaştır (x yoksa sağ kenar sabit) */
     zoomAt(f, x) {
@@ -245,34 +276,50 @@
     /* ---------- dokunma, fare, tekerlek ---------- */
     _bind() {
       const cv = this.cv;
-      cv.style.touchAction = this.o.touchAll ? 'none' : 'pan-y';
+      this._touchAction();
       const local = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       const cancelLp = () => { if (this.lp) { clearTimeout(this.lp); this.lp = 0; } };
+      const cancelHold = () => { if (this.hold) { clearTimeout(this.hold); this.hold = 0; } };
+      const endFx = () => { if (this._holdFx) { this._holdFx = null; this.req(); } };
       cv.addEventListener('pointerdown', e => {
-        const p = local(e);
+        const p = local(e), touch = e.pointerType !== 'mouse', all = this._all();
         this.active = true;
         this.stopMotion();
         this.ptr.set(e.pointerId, p);
         this.lpFired = false;
-        cancelLp();
+        cancelLp(); cancelHold();
         const L = this.L;
         if (this.ptr.size === 1) {
+          const onAxis = !!(L && p.x > L.pw && p.y < L.mainH), onTime = !!(L && p.y > L.ph);
           let mode = 'pan';
-          if (L && !this.tool) { if (p.x > L.pw && p.y < L.mainH) mode = 'yaxis'; else if (p.y > L.ph) mode = 'xaxis'; }
-          this.drag = { x: p.x, y: p.y, off: this.offset, s: this.space, yz: this.yZoom, ys: this.yShift, moved: false, mode,
-            scrub: mode === 'pan' && e.pointerType !== 'mouse' && this.hover >= 0 && !this.tool, hist: [{ t: now(), off: this.offset }] };
+          // fare ya da tam ekran: eksenden sürükleyince hemen ölçekler. Sayfanın içindeki grafikte parmakla önce basılı tutmak gerekir,
+          // yoksa sayfayı kaydırmak isteyen başparmak fiyat ölçeğini bozar.
+          if (L && !this.tool && (!touch || all)) { if (onAxis) mode = 'yaxis'; else if (onTime) mode = 'xaxis'; }
+          const scrub = mode === 'pan' && touch && this.hover >= 0 && !this.tool && !onAxis;
+          this.drag = { x: p.x, y: p.y, off: this.offset, s: this.space, yz: this.yZoom, ys: this.yShift, moved: false, mode, touch, all,
+            held: false, block: scrub, axis: onAxis ? 'y' : onTime ? 'x' : null, scrub, hist: [{ t: now(), off: this.offset }] };
+          if (touch && !all && !this.tool && !scrub && L) {
+            this.hold = setTimeout(() => {
+              this.hold = 0;
+              const d = this.drag; if (!d || d.moved || this.ptr.size !== 1) return;
+              d.held = true; d.block = true;                              // artık sayfa kaymaz, parmak grafiği yönetir
+              if (d.axis === 'y') d.mode = 'yaxis'; else if (d.axis === 'x') d.mode = 'xaxis';
+              this._holdFx = d.mode; this.req();
+              if (this.o.onHold && d.axis) this.o.onHold(d.mode);         // eksende: ne sürükleneceğini kısaca söyle
+            }, HOLD_MS);
+          }
           // basılı tutunca: altında gösterge çizgisi varsa ayarlarını aç
-          if (e.pointerType !== 'mouse' && !this.tool && this.o.onStudyPick && mode === 'pan') {
+          if (touch && !this.tool && this.o.onStudyPick && mode === 'pan' && !onAxis && !onTime) {
             this.lp = setTimeout(() => {
               this.lp = 0;
               const d = this.drag; if (!d || d.moved || this.ptr.size !== 1) return;
               const id = this.pick(p.x, p.y);
-              if (id) { this.lpFired = true; this.hover = -1; this.draw(); this.o.onStudyPick(id); }
+              if (id) { this.lpFired = true; this.hover = -1; this._holdFx = null; this.draw(); this.o.onStudyPick(id); }
             }, 520);
           }
         }
         if (this.ptr.size === 2) {
-          cancelLp();
+          cancelLp(); cancelHold(); endFx();
           const a = [...this.ptr.values()], mx = (a[0].x + a[1].x) / 2;
           this.pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), s: this.space, fi: L ? this._fIdx(Math.min(mx, L.pw)) : null };
           this.drag = null;
@@ -296,16 +343,22 @@
         if (dg && this.ptr.size === 1) {
           const dx = p.x - dg.x, dy = p.y - dg.y;
           if (!dg.moved && Math.hypot(dx, dy) > 6) {
-            dg.moved = true; cancelLp();
-            if (dg.mode === 'yaxis' && this.autoY && this.L) { this.fixY = { hi: this.L.hi, lo: this.L.lo }; this.autoY = false; this.yZoom = dg.yz = 1; this.yShift = dg.ys = 0; }
+            dg.moved = true; cancelLp(); cancelHold();
+            // sayfadaki grafikte ilk hareket dikeyse bu bir sayfa kaydırmasıdır: tarayıcıya bırak (grafik hiç değişmez)
+            if (dg.touch && !dg.all && !dg.held && !dg.scrub && !this.tool && Math.abs(dy) > Math.abs(dx)) { dg.mode = 'none'; return; }
+            if (dg.mode === 'yaxis' && this.autoY && this.L) this._fixNow(dg);
           }
-          if (this.lpFired) return;
+          if (this.lpFired || dg.mode === 'none') return;
           if (dg.scrub) { this.hover = this._idxAt(p.x); this.hy = p.y; this.req(); return; }
           if (!dg.moved) return;
-          if (dg.mode === 'yaxis') { this.yZoom = clampN(dg.yz * Math.exp(dy * 0.006), 0.02, 50); this.req(); return; }
+          if (dg.mode === 'yaxis') { this.yZoom = clampN(dg.yz * Math.exp(dy * 0.006), YZ_MIN, YZ_MAX); this.req(); return; }
           if (dg.mode === 'xaxis') { this.space = clampN(dg.s * Math.exp(dx * 0.006), this.o.minSpace, this.o.maxSpace); this.req(); return; }
           this.offset = dg.off + dx / this.space;
-          if (!this.autoY && this.L) this.yShift = dg.ys + dy / this.L.priceH * (this.L.hi - this.L.lo);
+          // dikey taşıma: fare, tam ekran ya da basılı tutup sürükleme (sayfadaki grafikte parmağın dikey hareketi sayfanındır)
+          if (this.L && (!dg.touch || dg.all || dg.held)) {
+            if (!this.autoY) this.yShift = dg.ys + dy / this.L.priceH * (this.L.th - this.L.tl);
+            else if (dg.held && Math.abs(dy) > 14) { this._fixNow(dg); dg.y = p.y; }       // basılı tutup yukarı-aşağı: elle ölçeğe geçer
+          }
           if (e.pointerType === 'mouse') this.hover = -1;
           dg.hist.push({ t: now(), off: this.offset }); if (dg.hist.length > 8) dg.hist.shift();
           this.req();
@@ -320,18 +373,20 @@
       });
       const end = e => {
         const p = local(e), d = this.drag;
-        const wasTap = d && !d.moved && this.ptr.size === 1 && !this.lpFired;
-        cancelLp();
+        const wasTap = d && !d.moved && !(d.held && d.axis) && this.ptr.size === 1 && !this.lpFired;
+        cancelLp(); cancelHold();
         this.ptr.delete(e.pointerId);
         if (this.ptr.size < 2) this.pinch = null;
         if (this.ptr.size === 0) {
           if (wasTap) this._tap(p, e.pointerType);
           else if (d && d.moved && d.mode === 'pan' && !d.scrub && !this.lpFired) this._fling(d.hist);
-          this.drag = null;
+          this.drag = null; endFx();
         }
       };
       cv.addEventListener('pointerup', end);
-      cv.addEventListener('pointercancel', e => { cancelLp(); this.ptr.delete(e.pointerId); if (this.ptr.size < 2) this.pinch = null; if (!this.ptr.size) this.drag = null; });
+      cv.addEventListener('pointercancel', e => { cancelLp(); cancelHold(); this.ptr.delete(e.pointerId); if (this.ptr.size < 2) this.pinch = null; if (!this.ptr.size) { this.drag = null; endFx(); } });
+      // basılı tutup sürüklerken, imleçle gezerken ya da iki parmakla yakınlaştırırken sayfa kaymasın
+      cv.addEventListener('touchmove', e => { const d = this.drag; if (e.cancelable && ((d && (d.block || d.all)) || this.pinch)) e.preventDefault(); }, { passive: false });
       cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { this.hover = -1; this.pp = null; this.active = this.o.wheelZoom === true; this.req(); } });
       cv.addEventListener('contextmenu', e => { if (this.lpFired || this.lp) e.preventDefault(); });
       cv.addEventListener('wheel', e => {
@@ -373,6 +428,8 @@
       this.kin = raf(step);
     }
     _tap(p, type) {
+      const A = this._autoR;                                       // "Oto" düğmesi: elle ölçekten otomatiğe dön
+      if (A && !this.autoY && p.x >= A.x - 6 && p.x <= A.x + A.w + 6 && p.y >= A.y - 6 && p.y <= A.y + A.h + 6) { this.autoScale(); this.lastTap = null; return; }
       if (this.tool) { this._place(p); return; }
       const L = this.L;
       const t = Date.now(), lt = this.lastTap;
@@ -391,7 +448,7 @@
     _place(p) {
       const L = this.L; if (!L) return;
       if (p.x > L.pw || p.y < L.top || p.y > L.top + L.priceH) return;
-      const price = L.hi - (p.y - L.top) / L.priceH * (L.hi - L.lo);
+      const price = L.pOf(p.y);
       if (this.tool === 'h') { this.drawings.push({ type: 'h', p: price }); this._toolDone(); return; }
       if (!TWO[this.tool]) return;
       const pt = [Math.round(this._idxToT(this._fIdx(p.x))), price];
@@ -478,7 +535,7 @@
       const subSt = all.filter(a => a.m.pane === 'sub');
       const gap = 8, cnt = subSt.length;
       let subH = cnt ? clampN(Math.round(ph * (cnt === 1 ? 0.23 : cnt === 2 ? 0.19 : 0.16)), 40, 170) : 0;
-      const minMain = Math.max(150, ph * 0.4);
+      const minMain = ph < 320 ? ph * 0.6 : Math.max(150, ph * 0.4);   // kısa grafikte (yatay telefon) fiyat penceresi ezilmesin
       if (cnt && ph - cnt * (subH + gap) < minMain) subH = Math.max(30, Math.floor((ph - minMain) / cnt) - gap);
       const mainH = ph - cnt * (subH + gap);
 
@@ -497,6 +554,7 @@
         const a = hs ? hs.h[i] : lineT ? k.c : k.h, b = hs ? hs.l[i] : lineT ? k.c : k.l;
         if (a > hi) hi = a; if (b < lo) lo = b;
       }
+      const dHi = hi, dLo = lo;                                     // yalnızca mumlar: elle ölçekte bunlar ekranda kalmalı
       const spanK = (hi - lo) || hi * 0.01 || 1;
       for (const a of priceSt) {
         if (a.m.kind) continue;                                     // profil, pivot, ZigZag ölçeği değiştirmez
@@ -517,31 +575,80 @@
         if (ln.price < lo - span0 * 1.5 || ln.price > hi + span0 * 1.5) continue;
         if (ln.price > hi) hi = ln.price; if (ln.price < lo) lo = ln.price;
       }
-      const span = (hi - lo) || hi * 0.01 || 1;
-      hi += span * 0.07; lo -= span * 0.07;
+      // ölçek türü: normal (doğrusal), logaritmik (eşit yüzde = eşit mesafe), yüzde (ilk görünen muma göre değişim)
+      const ym = PREF.ymode === 'log' && lo > 0 ? 'log' : PREF.ymode === 'pct' ? 'pct' : 'lin';
+      const LOG = ym === 'log';
+      const tf = LOG ? v => Math.log(Math.max(v, 1e-12)) : v => v, itf = LOG ? Math.exp : v => v;
+      let tHi = tf(hi), tLo = tf(lo);
+      const tsp = (tHi - tLo) || Math.abs(tHi) * 0.01 || 1;
+      tHi += tsp * 0.07; tLo -= tsp * 0.07;
+      if (!this.autoY && this.fixY && this.fixY.m !== ym) { this.autoY = true; this.fixY = null; this.yZoom = 1; this.yShift = 0; }
       if (!this.autoY && this.fixY) {                                   // fiyat ekseni elle ölçeklendi
         const mid = (this.fixY.hi + this.fixY.lo) / 2 + this.yShift, half = (this.fixY.hi - this.fixY.lo) / 2 * this.yZoom;
-        hi = mid + half; lo = mid - half;
+        tHi = mid + half; tLo = mid - half;
+        // mumlar ekrandan çıkamaz: görünen mumların en az yarısı ekranda kalır (ya da ekranın en az yarısı mumla dolu olur);
+        // yoksa kullanıcı grafiği "kayboldu" sanıyor. Bu sınıra gelince yukarı-aşağı taşıma duvara dayanmış gibi durur.
+        const dh = tf(dHi), dl = tf(dLo), vs = tHi - tLo, ds = dh - dl;
+        if (isFinite(dh) && isFinite(dl) && !(dl <= tLo && dh >= tHi)) {
+          const need = Math.min(ds * 0.5, vs * 0.5), ov = Math.min(tHi, dh) - Math.max(tLo, dl);
+          if (ov < need) {
+            const d = (dh + dl) / 2 > (tHi + tLo) / 2 ? dl + need - tHi : dh - need - tLo;   // mumlar üstteyse yukarı, alttaysa aşağı
+            tHi += d; tLo += d; this.yShift += d;
+          }
+        }
       }
+      hi = itf(tHi); lo = itf(tLo);
       const volH = volSt ? Math.round(mainH * 0.17) : 0;
       const top = 8, priceH = mainH - volH - top - (volH ? 6 : 0);
-      const yOf = p => top + (hi - p) / (hi - lo) * priceH;
+      const yOf = p => top + (tHi - tf(p)) / (tHi - tLo) * priceH;
+      const pOf = y => itf(tHi - (y - top) / priceH * (tHi - tLo));
+      const base = ym === 'pct' ? (this.data[start] && this.data[start].c) || this.data[n - 1].c : null;   // yüzde ölçeğinin sıfırı
       const panes = subSt.map((a, j) => { const y0 = mainH + gap + j * (subH + gap); return { id: a.s.id, a, y0, y1: y0 + subH }; });
-      const L = this.L = { start, end, R, pw, ph, top, priceH, mainH, hi, lo, xOf, yOf, panes, volArea: volSt ? { id: volSt.s.id, y0: mainH - volH, y1: mainH } : null, vp: null };
+      const L = this.L = { start, end, R, pw, ph, top, priceH, mainH, hi, lo, th: tHi, tl: tLo, ym, base, xOf, yOf, pOf, panes, volArea: volSt ? { id: volSt.s.id, y0: mainH - volH, y1: mainH } : null, vp: null };
 
       // ızgara + fiyat ekseni
       const step = niceStep(hi - lo, Math.max(2, priceH / 48));
       const dec = this.o.dec != null ? this.o.dec : decFor(step);
       const pd = Math.max(dec, 2);
+      const pctTxt = PCT;
+      const axTxt = v => (ym === 'pct' ? pctTxt(v / base - 1, 2) : NF(pd).format(v));          // eksendeki etiketler (son fiyat, çizgiler, imleç)
       const lx = pw + (FS <= 11 ? 6 : 8), tagH = FS + 6;
-      ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.axis; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
-        const y = Math.round(yOf(v)) + 0.5;
-        if (y > top + priceH + 2) continue;
-        if (PREF.grid) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); }
-        ctx.fillText(NF(dec).format(v), lx, y);
+      // elle ölçekteyken sağ üstte "Oto" düğmesi (dokununca otomatik ölçeğe döner)
+      this._autoR = null;
+      if (!this.autoY) {
+        ctx.font = FONT_B;
+        const tx = T('ch.auto'), w = Math.ceil(ctx.measureText(tx).width) + 12, h = FS + 7;     // uzun dillerde grafiğe biraz taşabilir
+        this._autoR = { x: W - w - 2, y: 3, w, h };
+        ctx.font = FONT;
       }
-      if (!this.autoY) { ctx.fillStyle = C.gold; ctx.font = FONT_B; ctx.textAlign = 'right'; ctx.fillText('M', W - 4, 10); ctx.font = FONT; ctx.textAlign = 'left'; }
+      const ticks = [];
+      if (LOG) {
+        const lt = logTicks(lo, hi, Math.max(2, Math.round(priceH / 48)));
+        const ld = this.o.dec != null ? this.o.dec : lt.reduce((m, q) => Math.max(m, decFor(q.s)), 0);
+        for (const q of lt) ticks.push({ v: q.v, txt: NF(ld).format(q.v) });
+      } else if (ym === 'pct') {
+        const p0 = (lo / base - 1) * 100, p1 = (hi / base - 1) * 100;
+        const ps = niceStep(p1 - p0, Math.max(2, priceH / 48)), dp = Math.min(3, decFor(ps));
+        for (let i = Math.ceil(p0 / ps); i * ps <= p1 + 1e-9; i++) { const q = i * ps; ticks.push({ v: base * (1 + q / 100), txt: pctTxt(q / 100, dp), zero: i === 0 }); }
+      } else {
+        for (let i = Math.ceil(lo / step); i * step <= hi + 1e-12; i++) ticks.push({ v: i * step, txt: NF(dec).format(i * step) });
+      }
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.axis; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      let lblW = 0;
+      const A = this._autoR;
+      for (const tk of ticks) {
+        const y = Math.round(yOf(tk.v)) + 0.5;
+        if (y > top + priceH + 2 || y < 2) continue;
+        if (PREF.grid || tk.zero) { ctx.save(); if (tk.zero) ctx.strokeStyle = 'rgba(234,182,84,0.28)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); ctx.restore(); }
+        if (A && y > A.y - 6 && y < A.y + A.h + 6) continue;          // "Oto" düğmesinin altında kalmasın
+        lblW = Math.max(lblW, ctx.measureText(tk.txt).width);
+        ctx.fillText(tk.txt, lx, y);
+      }
+      if (LOG) { ctx.save(); ctx.font = FONT_S; ctx.fillStyle = C.axis; ctx.globalAlpha = 0.7; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('log', W - 4, top + priceH); ctx.restore(); }
+      // basılı tutunca hangi eksen yönetiliyor: hafif altın renkli zemin
+      if (this._holdFx === 'yaxis') { ctx.fillStyle = 'rgba(234,182,84,0.14)'; ctx.fillRect(pw, 0, aw, mainH); }
+      else if (this._holdFx === 'xaxis') { ctx.fillStyle = 'rgba(234,182,84,0.14)'; ctx.fillRect(0, ph, pw, th); }
+      else if (this._holdFx === 'pan') { ctx.strokeStyle = 'rgba(234,182,84,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, pw - 2, mainH - 2); ctx.lineWidth = 1; }
       // zaman ekseni: gün değişince tarih yazılır; dikey ızgara bütün pencerelerden geçer
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       const every = Math.max(1, Math.ceil(92 / sp));
@@ -751,7 +858,7 @@
           if (d.p >= lo && d.p <= hi) {
             const y = Math.round(yOf(d.p)) + 0.5;
             seg(0, y, pw, y, C.hline, 1.3);
-            drawTags.push({ y, color: C.hline, txt: NF(pd).format(d.p) });
+            drawTags.push({ y, color: C.hline, txt: axTxt(d.p) });
           }
         } else {
           const a = P(d.a, d.tm), b = P(d.b, d.tm);
@@ -787,7 +894,7 @@
       if (this.pend) {
         if (this.pp && TWO[this.tool] && this.pp.x <= pw) {
           const fi = R - ((pw - this.pp.x) / sp - rp - 0.5);
-          shape({ type: this.tool, a: this.pend, b: [this._idxToT(fi), hi - (this.pp.y - top) / priceH * (hi - lo)], tm: 1 }, true);
+          shape({ type: this.tool, a: this.pend, b: [this._idxToT(fi), pOf(this.pp.y)], tm: 1 }, true);
         }
         const q = P(this.pend, true);
         ctx.save(); ctx.fillStyle = C.tline; ctx.strokeStyle = '#0a0a0c'; ctx.lineWidth = 2;
@@ -810,7 +917,7 @@
           ctx.fillText(ln.label, 9, y - 10.5);
           ctx.font = FONT; ctx.textBaseline = 'alphabetic';
         }
-        axisTags.push({ y, color: ln.color || C.gold, txt: NF(pd).format(ln.price) });
+        axisTags.push({ y, color: ln.color || C.gold, txt: axTxt(ln.price) });
       }
       // işaretler
       for (const m of this.ov.markers) {
@@ -840,7 +947,8 @@
           ctx.fillStyle = lastK.c >= lastK.o ? C.up : C.down;
           ctx.fillRect(pw + 1, by, aw - 2, bh);
           ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(NF(pd).format(lastK.c), lx - 2, by + tagH / 2 + 0.5);
+          const lt = axTxt(lastK.c); lblW = Math.max(lblW, ctx.measureText(lt).width);
+          ctx.fillText(lt, lx - 2, by + tagH / 2 + 0.5);
           if (cd) { ctx.font = FONT_S; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(cd, lx - 2, by + tagH + FS / 2 - 1); ctx.font = FONT; }
           ctx.textBaseline = 'alphabetic';
         }
@@ -920,7 +1028,7 @@
         ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ph); ctx.stroke(); ctx.restore();
         const hy = this.hy;
         let txt = null;
-        if (hy != null && hy > top && hy < top + priceH) txt = NF(pd).format(hi - (hy - top) / priceH * (hi - lo));
+        if (hy != null && hy > top && hy < top + priceH) txt = axTxt(pOf(hy));
         else if (hy != null) for (const pn of panes) if (hy > pn.y0 && hy < pn.y1 && pn.inv) txt = pn.fmt(pn.inv(hy));
         if (txt != null) {
           const y = Math.round(hy) + 0.5;
@@ -939,6 +1047,16 @@
         ctx.fillText(tt, tx + 6, ph + th / 2); ctx.textBaseline = 'alphabetic';
       }
 
+      if (A) {                                                     // "Oto" düğmesi en üstte (son fiyat etiketi örtmesin)
+        ctx.save();
+        ctx.fillStyle = '#3b2b12'; ctx.strokeStyle = 'rgba(234,182,84,0.9)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(A.x + 0.5, A.y + 0.5, A.w - 1, A.h - 1, 6); else ctx.rect(A.x + 0.5, A.y + 0.5, A.w - 1, A.h - 1);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = C.goldHi; ctx.font = FONT_B; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(T('ch.auto'), A.x + A.w / 2, A.y + A.h / 2 + 0.5);
+        ctx.restore(); ctx.font = FONT;
+      }
       // açıklama satırları: değerler (HTML katmanı için) ya da tuvale çizim
       const k = this.data[at];
       const fP = v => NF(pd).format(v);
@@ -962,8 +1080,8 @@
       if (this.o.onFrame) this.o.onFrame(this.frame);
       else if (this.o.legend) this._canvasLegend(this.frame, pw);
       // fiyat ölçeği genişliği bir sonraki kare için: en uzun etiket sığsın
-      this._dec = pd; this._hl = [hi, lo]; this._subW = subW;
-      if (this.o.axisW === 'auto' && aw < 130 && Math.ceil(subW + (FS <= 11 ? 12 : 16)) > aw) this.req();
+      this._dec = pd; this._hl = [hi, lo]; this._subW = subW; this._lblW = lblW;
+      if (this.o.axisW === 'auto' && aw < 130 && Math.ceil(Math.max(subW, lblW) + (FS <= 11 ? 12 : 16)) > aw) this.req();
       // görünüm değişti mi (araç çubuğundaki "son muma git" düğmesi için)
       const scrolled = this.offset > 1.5, manual = !this.autoY;
       if (this.o.onView && (scrolled !== this.scrolled || manual !== this.manual)) { this.scrolled = scrolled; this.manual = manual; this.o.onView({ scrolled, manual }); }
@@ -976,7 +1094,8 @@
       ctx.font = FONT;
       const d = this._dec != null ? this._dec : Math.max(2, decAbs(k.c));
       const ref = this._hl ? Math.max(Math.abs(this._hl[0]), Math.abs(this._hl[1]), Math.abs(k.c)) : Math.abs(k.c) * 1.05;
-      let w = Math.max(ctx.measureText(NF(d).format(ref)).width, ctx.measureText(NF(d).format(-Math.abs(this._hl ? this._hl[1] : 0))).width * (this._hl && this._hl[1] < 0 ? 1 : 0), this._subW || 0);
+      let w = PREF.ymode === 'pct' ? Math.max(ctx.measureText(PCT(-0.1234, 2)).width, this._subW || 0, this._lblW || 0)
+        : Math.max(ctx.measureText(NF(d).format(ref)).width, ctx.measureText(NF(d).format(-Math.abs(this._hl ? this._hl[1] : 0))).width * (this._hl && this._hl[1] < 0 ? 1 : 0), this._subW || 0, this._lblW || 0);
       let aw = clampN(Math.ceil(w + (FS <= 11 ? 12 : 16)), 40, 130);
       if (this._aw && aw <= this._aw && aw > this._aw - 10) aw = this._aw;
       this._aw = aw;

@@ -22,7 +22,7 @@
 "gr.all": "Đã đến dữ liệu cũ nhất của mã này.",
 "gr.cap": "Mỗi lần hiển thị tối đa {n} nến.",
 "gr.chg": "24 giờ",
-"gr.hint": "Kéo để cuộn; chụm hai ngón hoặc dùng con lăn chuột để phóng to. Kéo trục giá lên hoặc xuống để giãn theo chiều dọc; chạm đúp để đặt lại khung nhìn. Khi cuộn sang trái, nến cũ hơn sẽ được tải.",
+"gr.hint": "Kéo để cuộn; chụm hai ngón hoặc dùng con lăn chuột để phóng to. Trên điện thoại, vuốt lên xuống sẽ cuộn trang; để đổi thang giá, nhấn giữ vùng giá bên phải rồi kéo (dùng chuột thì chỉ cần kéo). Nút “Tự động” hoặc chạm đúp vào thang sẽ quay lại thang tự động. Xoay ngang điện thoại để xem biểu đồ toàn màn hình. Khi cuộn sang trái, nến cũ hơn sẽ được tải.",
 "gr.keys": "Bàn phím: ← → cuộn, + − phóng to, Ctrl+Z hoàn tác, Esc bỏ công cụ.",
 "gr.note": "Dữ liệu: thị trường giao ngay của Binance; PAXG được dùng làm chỉ báo cho vàng. Biểu đồ nhằm mục đích giáo dục, không phải lời khuyên đầu tư. Cài đặt và hình vẽ của bạn chỉ được lưu trên thiết bị này.",
 "gr.soon": "Sắp có trong bản trả phí: cảnh báo giá, phát lại quá khứ từng nến và nhiều biểu đồ cùng lúc.",

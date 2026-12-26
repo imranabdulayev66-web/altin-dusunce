@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "5"
+V = "6"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -243,14 +243,17 @@ PIYASA = f"""<main id="ana" class="wrap">
 
 # ------------------------------------------------------------------ Grafik
 CARET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+WL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 11h8M3 16h6"/><path d="M17.5 10.5l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.5-.5z"/></svg>'
 GRAFIK = f"""<main id="ana" class="wrap term">
   {I('h1', 'gr.h1', 'class="sr"')}
+  <div class="term-row">
   <div class="card chart-card term-card" id="gr-card">
     <div class="term-top">
     <div class="term-head">
       <button type="button" class="sym-btn" id="gr-sym-btn" aria-haspopup="dialog" data-i18n-attr="aria-label:gr.sym" aria-label="{T('gr.sym')}"><span class="sym-t"><b id="gr-sym">BTC/USDT</b><span id="gr-name" class="small dim"></span></span>{CARET}</button>
       <div class="term-px"><b id="gr-price" class="num">—</b><span id="gr-chg" class="small"></span></div>
       <span id="gr-state" class="term-state" role="status"></span>
+      <button type="button" class="wl-btn" id="gr-wl-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="gr-wl" data-i18n-attr="aria-label:wl.title;title:wl.title" aria-label="{T('wl.title')}" title="{T('wl.title')}">{WL_ICON}<span class="wl-bl" data-i18n="wl.btn">{T('wl.btn')}</span></button>
     </div>
     <div class="term-bar">
       <div class="iv-row" id="gr-iv" role="group" data-i18n-attr="aria-label:gr.iv" aria-label="{T('gr.iv')}"></div>
@@ -261,6 +264,16 @@ GRAFIK = f"""<main id="ana" class="wrap term">
     <div id="gr-err"></div>
     <div class="cv-wrap term-cv" id="gr-cv"><canvas id="gr-chart" data-i18n-attr="aria-label:gr.h1" aria-label="{T('gr.h1')}"></canvas></div>
     <p class="small dim term-foot" id="gr-status" role="status"></p>
+  </div>
+  <dialog class="sheet side-r wl" id="gr-wl" aria-labelledby="gr-wl-title">
+    <div class="sheet-in">
+      <div class="sheet-head"><h3 id="gr-wl-title" data-i18n="wl.title">{T('wl.title')}</h3><button type="button" class="sheet-close" data-i18n-attr="aria-label:c.close" aria-label="{T('c.close')}">×</button></div>
+      <div class="wl-cur" id="gr-wl-cur"></div>
+      <div class="wl-list" id="gr-wl-list" role="list"></div>
+      <button type="button" class="btn btn-glass btn-sm wl-add" id="gr-wl-add"><span aria-hidden="true">+</span> <span data-i18n="wl.add">{T('wl.add')}</span></button>
+      {I('p', 'wl.note', 'class="small dim wl-note"')}
+    </div>
+  </dialog>
   </div>
   <div class="term-notes">
     {I('p', 'gr.hint', 'class="small dim"')}
@@ -278,6 +291,7 @@ GRAFIK = f"""<main id="ana" class="wrap term">
       <div class="sheet-head"><h3 id="gr-sym-title" data-i18n="gr.symTitle">{T('gr.symTitle')}</h3><button type="button" class="sheet-close" data-i18n-attr="aria-label:c.close" aria-label="{T('c.close')}">×</button></div>
       <label class="sr" for="gr-q" data-i18n="gr.search">{T('gr.search')}</label>
       <input id="gr-q" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-attr="placeholder:gr.searchPh" placeholder="{T('gr.searchPh')}">
+      {I('p', 'wl.pickTip', 'class="small dim sym-tip"')}
       <div class="sym-list" id="gr-sym-list"></div>
     </div>
   </dialog>

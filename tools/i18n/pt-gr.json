@@ -22,7 +22,7 @@
 "gr.all": "Você chegou aos dados mais antigos deste símbolo.",
 "gr.cap": "No máximo {n} candles aparecem de uma vez.",
 "gr.chg": "24 h",
-"gr.hint": "Arraste para rolar; use dois dedos ou a roda do mouse para dar zoom. Arraste a escala de preços para cima ou para baixo para esticar na vertical; um toque duplo redefine a visão. Candles mais antigos carregam quando você rola para a esquerda.",
+"gr.hint": "Arraste para rolar; use dois dedos ou a roda do mouse para dar zoom. No celular, deslizar para cima e para baixo rola a página; para mudar a escala de preço, mantenha o dedo nos preços à direita e arraste (com o mouse, basta arrastar). O botão “Auto” ou um toque duplo na escala volta à escala automática. Gire o celular para ver o gráfico em tela cheia. Candles mais antigos carregam quando você rola para a esquerda.",
 "gr.keys": "Teclado: ← → rolar, + − zoom, Ctrl+Z desfazer, Esc soltar a ferramenta.",
 "gr.note": "Dados: mercado à vista da Binance; para o ouro é usado o indicador PAXG. O gráfico é educativo e não é recomendação de investimento. Suas configurações e desenhos ficam salvos só neste dispositivo.",
 "gr.soon": "Em breve na versão paga: alertas de preço, replay do passado candle a candle e vários gráficos ao mesmo tempo.",

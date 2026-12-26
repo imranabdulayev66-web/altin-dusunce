@@ -22,7 +22,7 @@
 "gr.all": "Die ältesten Daten für dieses Symbol sind erreicht.",
 "gr.cap": "Es werden höchstens {n} Kerzen auf einmal gezeigt.",
 "gr.chg": "24 Std.",
-"gr.hint": "Ziehen zum Verschieben; mit zwei Fingern oder dem Mausrad zoomen. Die Preisskala nach oben oder unten ziehen, um vertikal zu skalieren; Doppeltippen setzt die Ansicht zurück. Beim Scrollen nach links laden ältere Kerzen.",
+"gr.hint": "Ziehen zum Verschieben; mit zwei Fingern oder dem Mausrad zoomen. Auf dem Handy scrollt Wischen nach oben oder unten die Seite; um die Preisskala zu ändern, die Preise rechts gedrückt halten und ziehen (mit der Maus einfach ziehen). Die Schaltfläche „Auto“ oder Doppeltippen auf die Skala stellt die automatische Skalierung wieder her. Handy quer drehen für den Vollbild-Chart. Beim Scrollen nach links laden ältere Kerzen.",
 "gr.keys": "Tastatur: ← → verschieben, + − zoomen, Strg+Z rückgängig, Esc Werkzeug ablegen.",
 "gr.note": "Daten: Binance-Spotmarkt; für Gold dient PAXG als Indikator. Der Chart dient der Bildung und ist keine Anlageberatung. Einstellungen und Zeichnungen werden nur auf diesem Gerät gespeichert.",
 "gr.soon": "Bald in der kostenpflichtigen Version: Preisalarme, Kerze-für-Kerze-Wiedergabe der Vergangenheit und mehrere Charts gleichzeitig.",

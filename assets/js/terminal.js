@@ -60,6 +60,7 @@
     el.textContent = chg == null ? '' : t('gr.chg') + ' ' + F.pct(chg);
     el.className = 'small ' + (chg == null ? '' : chg >= 0 ? 'up' : 'down');
     if (px != null) document.title = base(st.sym) + ' ' + F.price(px) + ' · ' + t('gr.h1') + ' · Altın Düşünce';
+    if (px != null && wlRows[st.sym]) { wlRows[st.sym].price = px; if (chg != null) wlRows[st.sym].chg = chg; wlCell(st.sym); }
   }
   function headSoon() { if (!headT) headT = setTimeout(() => { headT = 0; head(); }, 250); }
   async function ticker() {
@@ -73,7 +74,7 @@
     stopLive();
     noMore = false; loadingMore = false;
     lastTicker = null;
-    head();
+    head(); wlRender();
     setMode(AD.demoMode ? 'demo' : 'conn', '');
     $('#gr-err').innerHTML = '';
     chart.setDrawings([]);
@@ -174,8 +175,8 @@
     const byS = {}; (symRows || []).forEach(r => { byS[r.s] = r; });
     let html = rows.map(s => {
       const r = byS[s], a = AD.asset(s);
-      return '<button type="button" class="sym-row" data-s="' + s + '"' + (s === st.sym ? ' aria-current="true"' : '') + '><span class="sym-n"><b>' + AD.esc(pairLabel(s)) + '</b><span class="small dim">' + AD.esc(a.proxy ? t('asset.paxg') : AD.assets.some(x => x.s === s) ? a.name : '') + '</span></span>' +
-        (r ? '<span class="sym-p"><span class="num">' + AD.esc(F.price(r.price)) + '</span><span class="small ' + (r.chg >= 0 ? 'up' : 'down') + '">' + AD.esc(F.pct(r.chg)) + '</span></span>' : '') + '</button>';
+      return '<div class="sym-w"><button type="button" class="sym-row" data-s="' + s + '"' + (s === st.sym ? ' aria-current="true"' : '') + '><span class="sym-n"><b>' + AD.esc(pairLabel(s)) + '</b><span class="small dim">' + AD.esc(a.proxy ? t('asset.paxg') : AD.assets.some(x => x.s === s) ? a.name : '') + '</span></span>' +
+        (r ? '<span class="sym-p"><span class="num">' + AD.esc(F.price(r.price)) + '</span><span class="small ' + (r.chg >= 0 ? 'up' : 'down') + '">' + AD.esc(F.pct(r.chg)) + '</span></span>' : '') + '</button>' + starBtn(s) + '</div>';
     }).join('');
     const guess = Q && !/USDT$/.test(Q) ? Q + 'USDT' : Q;
     if (guess && validSym(guess) && LIST.indexOf(guess) < 0) html = '<button type="button" class="sym-row sym-try" data-s="' + guess + '"><span class="sym-n"><b>' + AD.esc(t('gr.try', { s: guess.replace(/USDT$/, '/USDT') })) + '</b></span></button>' + html;
@@ -193,10 +194,111 @@
   }
   function pickSym(s) {
     if (!validSym(s)) return;
+    wlBack = false;
     const d = $('#gr-sym-sheet'); if (d.open) d.close();
     if (s === st.sym && chart.data.length) return;
     chart.setTool(null);
     st.sym = s; load();                                            // yalnızca veri gelirse kaydedilir
+  }
+
+  /* ---------------- izleme listesi: favori semboller, canlı fiyat; geniş ekranda grafiğin yanında açık kalır ---------------- */
+  const WKEY = 'ad.wl', WOPEN = 'ad.wl.open', WL_MAX = 40;
+  const WL_DEF = ['BTCUSDT', 'ETHUSDT', 'PAXGUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT'];
+  const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>';
+  const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  let wl = (() => { const v = AD.store.get(WKEY, null); return Array.isArray(v) ? v.filter(validSym).filter((x, i, a) => a.indexOf(x) === i).slice(0, WL_MAX) : WL_DEF.slice(); })();
+  let wlRows = {}, wlT = 0, wlInline = false, wlAt = 0, wlBack = false;
+  const WIDE = window.matchMedia ? matchMedia('(min-width: 1100px)') : { matches: false };
+  const inWl = s => wl.indexOf(s) >= 0;
+  const wlDlg = () => $('#gr-wl');
+  const wlIsOpen = () => !!(wlDlg() && wlDlg().open);
+  function starBtn(s) {
+    const on = inWl(s);
+    return '<button type="button" class="sym-star" data-star="' + s + '" aria-pressed="' + on + '" aria-label="' + AD.esc(t(on ? 'wl.remove' : 'wl.star') + ': ' + pairLabel(s)) + '">' + STAR + '</button>';
+  }
+  function wlToggle(s) {
+    if (!validSym(s)) return;
+    if (inWl(s)) wl = wl.filter(x => x !== s); else if (wl.length < WL_MAX) wl.push(s);
+    AD.store.set(WKEY, wl);
+    document.querySelectorAll('[data-star="' + s + '"]').forEach(b => { const on = inWl(s); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'wl.remove' : 'wl.star') + ': ' + pairLabel(s)); });
+    wlRender();
+    if (inWl(s) && !wlRows[s]) wlFetch();
+  }
+  function wlRow(s) {
+    const r = wlRows[s], a = AD.asset(s), cur = s === st.sym;
+    const nm = a.proxy ? t('asset.paxg') : AD.assets.some(x => x.s === s) ? a.name : '';
+    return '<div class="wl-item' + (cur ? ' cur' : '') + '" role="listitem"><button type="button" class="wl-row" data-s="' + s + '"' + (cur ? ' aria-current="true"' : '') + '>' +
+      '<span class="wl-n"><b>' + AD.esc(pairLabel(s)) + '</b><span class="small dim">' + AD.esc(nm) + '</span></span>' +
+      '<span class="wl-p" data-p="' + s + '">' + wlPx(r) + '</span></button>' +
+      '<button type="button" class="ib wl-x" data-wlx="' + s + '" aria-label="' + AD.esc(t('wl.remove') + ': ' + pairLabel(s)) + '">' + XI + '</button></div>';
+  }
+  const wlPx = r => (r ? '<span class="num">' + AD.esc(F.price(r.price)) + '</span><span class="small ' + (r.chg >= 0 ? 'up' : 'down') + '">' + AD.esc(F.pct(r.chg)) + '</span>' : '<span class="small dim">—</span>');
+  function wlCell(s) { const el = document.querySelector('#gr-wl-list [data-p="' + s + '"]'); if (el) { const h = wlPx(wlRows[s]); if (el._h !== h) { el._h = h; el.innerHTML = h; } } }
+  function wlRender() {
+    if (!wlDlg() || !wlIsOpen()) return;
+    const on = inWl(st.sym);
+    $('#gr-wl-cur').innerHTML = '<span class="small dim">' + AD.esc(t('wl.cur')) + '</span> <b>' + AD.esc(pairLabel(st.sym)) + '</b>' +
+      '<button type="button" class="wl-star" data-star="' + st.sym + '" aria-pressed="' + on + '">' + STAR + '<span>' + AD.esc(t(on ? 'wl.inList' : 'wl.addCur')) + '</span></button>';
+    $('#gr-wl-list').innerHTML = wl.length ? wl.map(wlRow).join('') : '<p class="small muted wl-empty">' + AD.esc(t('wl.empty')) + '</p>';
+  }
+  async function wlFetch() {
+    if (!wl.length) return;
+    try {
+      const r = await AD.data.tickers(wl.slice()); r.rows.forEach(x => { wlRows[x.s] = x; }); wlAt = Date.now();
+      const d = chart && chart.data.length ? chart.data[chart.data.length - 1] : null;      // açık grafiğin satırı grafikle aynı fiyatı göstersin
+      if (d && wlRows[st.sym]) { wlRows[st.sym].price = d.c; if (lastTicker && lastTicker.chg != null) wlRows[st.sym].chg = lastTicker.chg; }
+      wl.forEach(wlCell);
+    }
+    catch (e) { /* fiyatlar bir sonraki denemede gelir */ }
+  }
+  function wlLoop() {
+    clearTimeout(wlT);
+    if (!wlIsOpen()) return;
+    wlT = setTimeout(async () => { if (!document.hidden) await wlFetch(); wlLoop(); }, 10000);
+  }
+  /* Geniş ekranda (tam ekran değilken) grafiğin yanında sütun; telefonda ve tam ekranda açılır pencere */
+  function wlShow(focus) {
+    const d = wlDlg(); if (!d) return;
+    const inline = WIDE.matches && !(tools && tools.isFull());
+    if (d.open) d.close();
+    wlInline = inline;
+    d.classList.toggle('inline', inline);
+    document.body.classList.toggle('wl-on', inline);
+    if (inline) d.show(); else if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    if (inline) AD.store.set(WOPEN, true);
+    $('#gr-wl-btn').setAttribute('aria-expanded', 'true');
+    wlRender();
+    if (Date.now() - wlAt > 8000) wlFetch();
+    wlLoop(); fitSoon();
+    if (focus && !inline) setTimeout(() => { const c = d.querySelector('.sheet-close'); if (c) c.focus(); }, 30);
+  }
+  function wlInit() {
+    const d = wlDlg(); if (!d) return;
+    $('#gr-wl-btn').addEventListener('click', () => { if (wlIsOpen()) { AD.store.set(WOPEN, false); d.close(); } else wlShow(true); });
+    d.querySelector('.sheet-close').addEventListener('click', () => { if (wlInline) AD.store.set(WOPEN, false); d.close(); });
+    d.addEventListener('click', e => {
+      if (e.target === d && !wlInline) { d.close(); return; }
+      const sb = e.target.closest('[data-star]'); if (sb) { wlToggle(sb.dataset.star); return; }
+      const x = e.target.closest('[data-wlx]'); if (x) { wlToggle(x.dataset.wlx); return; }
+      const r = e.target.closest('[data-s]');
+      if (r) { if (!wlInline) d.close(); pickSym(r.dataset.s); return; }
+    });
+    $('#gr-wl-add').addEventListener('click', () => { if (!wlInline) { d.close(); wlBack = true; } openSym(); });
+    $('#gr-sym-sheet').addEventListener('close', () => { if (wlBack) { wlBack = false; wlShow(false); } });   // yıldızlayıp kapatınca listeye dön
+    d.addEventListener('close', () => {
+      if (d.open) return;                                          // görünüm değişirken kapatılıp yeniden açıldı
+      document.body.classList.remove('wl-on'); d.classList.remove('inline');
+      $('#gr-wl-btn').setAttribute('aria-expanded', 'false');
+      clearTimeout(wlT); fitSoon();
+    });
+    const re = () => { if (wlIsOpen()) wlShow(false); else if (WIDE.matches && AD.store.get(WOPEN, false) && !tools.isFull()) wlShow(false); };
+    if (WIDE.addEventListener) WIDE.addEventListener('change', re); else if (WIDE.addListener) WIDE.addListener(re);
+    if (WIDE.matches && AD.store.get(WOPEN, false) && !tools.isFull()) wlShow(false);
+  }
+  /* tam ekrana girerken yandaki sütun kapanır (çıkınca geri gelir) */
+  function wlOnFull(on) {
+    if (on && wlIsOpen() && wlInline) { const d = wlDlg(); d.close(); }
+    else if (!on && WIDE.matches && AD.store.get(WOPEN, false) && !wlIsOpen()) setTimeout(() => wlShow(false), 0);
   }
 
   /* ---------------- ekran görüntüsü ---------------- */
@@ -242,10 +344,24 @@
     if (card.classList.contains('is-full')) { wrap.style.height = ''; return; }
     const top = wrap.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
     const foot = $('#gr-status') ? $('#gr-status').offsetHeight + 18 : 30;
-    const h = Math.max(window.innerWidth < 700 ? 340 : 380, Math.round(window.innerHeight - top - foot));
+    // alçak ekranda (yan çevrilmiş telefon) grafik en fazla bir ekran boyu olur; sayfa kaydırılınca tamamı görünür
+    const min = Math.min(window.innerWidth < 700 ? 340 : 380, window.innerHeight - 16);
+    const h = Math.max(min, Math.round(window.innerHeight - top - foot));
     if (Math.abs((parseFloat(wrap.style.height) || 0) - h) > 1) wrap.style.height = h + 'px';
   }
   const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fit, 60); };
+  /* Telefon yan çevrilince grafik kendiliğinden tam ekran olur (dik tutunca geri döner); elle çıkılırsa bir dahaki çevirmeye kadar zorlanmaz */
+  let autoFull = false;
+  const LAND = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)') : null;
+  function landscape() {
+    if (!LAND || !tools) return;
+    const apply = () => {
+      if (LAND.matches) { if (!tools.isFull()) { tools.setFull(true); autoFull = true; } }
+      else if (autoFull) { autoFull = false; if (tools.isFull()) tools.setFull(false); }
+    };
+    if (LAND.addEventListener) LAND.addEventListener('change', apply); else if (LAND.addListener) LAND.addListener(apply);
+    apply();
+  }
   function applyPrefs(v) {
     if (!chart) return;
     chart.o.rightPad = PAD[v.space] != null ? PAD[v.space] : PAD.m;
@@ -262,9 +378,11 @@
     if (!$('#gr-chart')) return;
     controls();
     const pf = AD.appSettings ? AD.appSettings.get() : {};
-    chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: PAD[pf.space] != null ? PAD[pf.space] : PAD.m, utc: !!pf.utc, wheelZoom: true, touchAll: true, countdown: true, type: st.type, onNeedMore: loadMore });
+    // dokunmatikte: sayfanın içindeyken dikey kaydırma sayfayı kaydırır, tam ekranda bütün dokunuşlar grafiğindir
+    chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: PAD[pf.space] != null ? PAD[pf.space] : PAD.m, utc: !!pf.utc, wheelZoom: true, touchAll: false, countdown: true, type: st.type, onNeedMore: loadMore });
     tools = AD.chartTools(chart, { bar: $('#gr-tools'), wrap: $('#gr-cv'), full: $('#gr-card'), tools: ['h', 't', 'ray', 'rect', 'fib'], undo: true, onSnap: snap, storeKey: 'ad.term.ind', onDraw: saveDraw,
-      onSettings: AD.appSettings ? () => AD.appSettings.open() : null, onFull: () => fit() });
+      onSettings: AD.appSettings ? () => AD.appSettings.open() : null, onFull: on => { if (!on) autoFull = false; wlOnFull(on); fit(); } });
+    landscape();
     document.addEventListener('ad:prefs', e => applyPrefs(e.detail || {}));
     fit();
     window.addEventListener('resize', fitSoon);
@@ -286,7 +404,11 @@
       const first = $('#gr-sym-list').querySelector('[data-s]');
       if (first) pickSym(first.dataset.s);
     });
-    $('#gr-sym-list').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) pickSym(b.dataset.s); });
+    $('#gr-sym-list').addEventListener('click', e => {
+      const sb = e.target.closest('[data-star]'); if (sb) { wlToggle(sb.dataset.star); return; }
+      const b = e.target.closest('[data-s]'); if (b) pickSym(b.dataset.s);
+    });
+    wlInit();
     const sh = $('#gr-sym-sheet');
     sh.querySelector('.sheet-close').addEventListener('click', () => sh.close());
     sh.addEventListener('click', e => { if (e.target === sh) sh.close(); });

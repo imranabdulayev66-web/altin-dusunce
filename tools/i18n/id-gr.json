@@ -22,7 +22,7 @@
 "gr.all": "Data tertua untuk simbol ini sudah tercapai.",
 "gr.cap": "Paling banyak {n} candle ditampilkan sekaligus.",
 "gr.chg": "24 jam",
-"gr.hint": "Seret untuk menggeser; cubit atau pakai roda mouse untuk memperbesar. Seret sumbu harga ke atas atau bawah untuk mengubah skala vertikal; ketuk dua kali untuk mengatur ulang tampilan. Candle lama dimuat saat kamu menggeser ke kiri.",
+"gr.hint": "Seret untuk menggeser; cubit atau pakai roda mouse untuk memperbesar. Di ponsel, usapan ke atas dan ke bawah menggulir halaman; untuk mengubah skala harga, tekan lama harga di kanan lalu seret (dengan mouse, cukup seret). Tombol “Oto” atau ketuk dua kali pada skala mengembalikan skala otomatis. Putar ponsel ke samping untuk grafik layar penuh. Candle lama dimuat saat kamu menggeser ke kiri.",
 "gr.keys": "Keyboard: ← → geser, + − perbesar, Ctrl+Z urungkan, Esc lepas alat.",
 "gr.note": "Data: pasar spot Binance; PAXG dipakai sebagai indikator emas. Grafik ini untuk edukasi, bukan saran investasi. Pengaturan dan gambarmu hanya disimpan di perangkat ini.",
 "gr.soon": "Segera di versi berbayar: peringatan harga, putar ulang masa lalu candle demi candle, dan beberapa grafik sekaligus.",

@@ -65,6 +65,7 @@
       '<label class="sr" for="ind-q">' + esc(T('ix.search')) + '</label><input id="ind-q" class="lib-q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(T('ix.searchPh')) + '">' +
       '<div class="lib-cats" role="group" aria-label="' + esc(T('ix.cats')) + '"></div>' +
       '<div class="lib-active"></div>' +
+      '<details class="lib-tpl"><summary><span class="tpl-h">' + esc(T('tp.title')) + '</span><span class="small dim tpl-n"></span></summary><div class="tpl-body"></div></details>' +
       '<h4 class="ind-group lib-all-h"></h4><div class="lib-list"></div>' +
       '<p class="small dim lib-note">' + esc(T('ix.tip')) + ' ' + esc(T('ch.indNote')) + '</p>' +
       '<div class="lib-toast" role="status" aria-live="polite"></div></div>';
@@ -74,17 +75,80 @@
       if (e.target === d) { d.close(); return; }
       const c = e.target.closest('[data-cat]'); if (c) { libCat = c.dataset.cat; renderLib(); return; }
       const add = e.target.closest('[data-add]'); if (add && owner) { owner.add(add.dataset.add); return; }
+      const tp = e.target.closest('[data-tact]'); if (tp && owner) { tplAction(tp); return; }
       const act = e.target.closest('[data-lact]'); if (act && owner) {
         const id = act.closest('[data-id]') && act.closest('[data-id]').dataset.id, a = act.dataset.lact;
         if (a === 'eye') owner.toggle(id); else if (a === 'set') owner.openSettings(id); else if (a === 'del') owner.remove(id); else if (a === 'reset') owner.reset();
       }
     });
     d.querySelector('#ind-q').addEventListener('input', () => renderLib());
+    d.addEventListener('submit', e => {                              // şablon kaydet
+      const f = e.target.closest('.tpl-save'); if (!f || !owner) return;
+      e.preventDefault();
+      const inp = f.querySelector('input'), list = tplGet();
+      if (list.length >= TPL_MAX) { toast(T('tp.full')); return; }
+      const cur = owner.list();
+      if (!cur.length) { toast(T('ix.none')); return; }
+      const name = (inp.value || '').trim().slice(0, 40) || T('tp.def', { n: list.length + 1 });
+      list.push({ id: newId(), name, list: cur.map(tplStrip) });
+      tplPut(list); inp.value = ''; tplUndo = null;
+      renderTpl(); toast(T('tp.saved', { name }));
+    });
     lib = d;
     return d;
   }
+  /* ---------------- gösterge şablonları: göstergeleri ve ayarlarını bir adla kaydet, tek dokunuşla geri yükle ----------------
+     Bütün grafiklerde ortak; bu cihazda saklanır (ad.ind.tpl). Hazır şablonlar da var. */
+  const TPL_KEY = 'ad.ind.tpl', TPL_MAX = 20;
+  const READY = {
+    trend: [{ type: 'vol', p: {} }, { type: 'ema', p: { len: 20 } }, { type: 'ema', p: { len: 50 } }, { type: 'ema', p: { len: 200 } }],
+    mom: [{ type: 'vol', p: {} }, { type: 'ema', p: { len: 21 } }, { type: 'rsi', p: {} }, { type: 'macd', p: {} }],
+    volat: [{ type: 'vol', p: {} }, { type: 'bb', p: {} }, { type: 'atr', p: {} }],
+    clean: [{ type: 'vol', p: {} }]
+  };
+  let tplUndo = null, tplSure = null, tplSureT = 0;
+  const tplStrip = x => { const o = { type: x.type, p: clone(x.p || {}) }; if (x.st && Object.keys(x.st).length) o.st = clone(x.st); if (Array.isArray(x.lv)) o.lv = x.lv.slice(); if (x.hide) o.hide = true; return o; };
+  function tplGet() {
+    const v = AD.store ? AD.store.get(TPL_KEY, []) : [];
+    return (Array.isArray(v) ? v : []).filter(t => t && typeof t.name === 'string' && Array.isArray(t.list)).slice(0, TPL_MAX);
+  }
+  const tplPut = list => { if (AD.store) AD.store.set(TPL_KEY, list.slice(0, TPL_MAX)); };
+  function renderTpl() {
+    if (!lib) return;
+    const mine = tplGet(), I = IND();
+    lib.querySelector('.tpl-n').textContent = mine.length ? ' (' + mine.length + ')' : '';
+    const names = l => l.filter(x => I.CAT[x.type]).map(x => I.shortLabel(x.type, I.params(x.type, x.p || {}))).join(' · ');
+    const old = lib.querySelector('#tpl-name'), typed = old ? old.value : '';
+    lib.querySelector('.tpl-body').innerHTML =
+      (tplUndo ? '<div class="tpl-undo" role="status"><span>' + esc(T('tp.applied', { name: tplUndo.name })) + '</span><button type="button" class="link-btn" data-tact="undo">' + esc(T('ch.undo')) + '</button></div>' : '') +
+      '<div class="tpl-ready"><span class="small dim">' + esc(T('tp.ready')) + '</span>' +
+      Object.keys(READY).map(k => '<button type="button" class="tpl-chip" data-tact="apply" data-tid="b:' + k + '" title="' + esc(names(READY[k])) + '">' + esc(T('tp.' + k)) + '</button>').join('') + '</div>' +
+      '<div class="tpl-mine">' + (mine.length ? mine.map(t => '<div class="tpl-row" data-tid="' + esc(t.id) + '"><button type="button" class="tpl-name" data-tact="apply" data-tid="' + esc(t.id) + '"><b>' + esc(t.name) + '</b><span class="small dim">' + esc(names(t.list)) + '</span></button>' +
+        '<button type="button" class="ib tpl-del' + (tplSure === t.id ? ' sure' : '') + '" data-tact="del" data-tid="' + esc(t.id) + '" aria-label="' + esc(T('tp.del') + ': ' + t.name) + '">' + (tplSure === t.id ? '<span>' + esc(T('tp.delSure')) + '</span>' : svg('x')) + '</button></div>').join('')
+        : '<p class="small muted" style="margin:2px 0 0">' + esc(T('tp.none')) + '</p>') + '</div>' +
+      '<form class="tpl-save"><label class="sr" for="tpl-name">' + esc(T('tp.name')) + '</label><input id="tpl-name" type="text" maxlength="40" autocomplete="off" placeholder="' + esc(T('tp.namePh')) + '"><button type="submit" class="btn btn-sm">' + esc(T('tp.save')) + '</button></form>';
+    if (typed) lib.querySelector('#tpl-name').value = typed;
+  }
+  function tplAction(b) {
+    const a = b.dataset.tact, id = b.dataset.tid;
+    if (a === 'undo') { if (tplUndo) { owner.setList(tplUndo.list); tplUndo = null; renderTpl(); } return; }
+    if (a === 'apply') {
+      const t = id && id.indexOf('b:') === 0 ? { name: T('tp.' + id.slice(2)), list: READY[id.slice(2)] } : tplGet().find(x => x.id === id);
+      if (!t) return;
+      tplUndo = { name: t.name, list: owner.list().map(clone) };
+      owner.setList(t.list);
+      renderTpl();                                                 // "uygulandı · geri al" satırı şablon bölümünde görünür
+      return;
+    }
+    if (a === 'del') {
+      clearTimeout(tplSureT);
+      if (tplSure !== id) { tplSure = id; renderTpl(); tplSureT = setTimeout(() => { tplSure = null; renderTpl(); }, 3000); return; }   // ikinci dokunuşta siler
+      tplSure = null; tplPut(tplGet().filter(x => x.id !== id)); renderTpl();
+    }
+  }
   function renderLib() {
     if (!lib || !owner) return;
+    if (!lib.querySelector('.tpl-save input:focus')) renderTpl();
     const I = IND(), list = owner.list();
     const cats = ['all'].concat(I.CATS);
     lib.querySelector('.lib-cats').innerHTML = cats.map(c => '<button type="button" data-cat="' + c + '" aria-pressed="' + (c === libCat) + '">' + esc(c === 'all' ? T('ix.all') : T('ixc.' + c)) + '</button>').join('');
@@ -210,8 +274,12 @@
     box.className = 'ch-legend'; box.setAttribute('dir', 'ltr');
     wrap.appendChild(box);
     // çok gösterge varsa satırlar daraltılabilir; telefonda (dar ekranda) kendiliğinden daralmış başlar
-    let sig = '', colPref = AD.store ? AD.store.get('ad.lg.col', null) : null;
-    const isCol = () => (colPref == null ? wrap.clientWidth < 600 : !!colPref);
+    let sig = '', colPref = AD.store ? AD.store.get('ad.lg.col', null) : null, room = 1e9;
+    // kısa grafikte (yatay telefon) satırlar fiyatların üstünü kapatmasın: sığmıyorsa kendiliğinden daralır
+    const ROW = 24;
+    const tight = n => room < (n + 2) * ROW, cramped = n => room < (n + 1) * ROW + 10;
+    let openNow = false;                                            // bu oturumda elle açıldıysa sıkışık grafikte de açık kalsın
+    const isCol = n => (n != null && cramped(n) && !openNow) || (colPref == null ? wrap.clientWidth < 600 || (n != null && tight(n)) : !!colPref);
     const row = it => '<div class="lg-row' + (it.hide ? ' off' : '') + '" data-id="' + it.id + '"><button type="button" class="lg-name" data-gact="set" aria-label="' + esc(it.label + ' · ' + T('ix.settings')) + '">' + esc(it.label) + '</button>' +
       '<span class="lg-vals"></span><span class="lg-acts">' +
       '<button type="button" data-gact="eye" aria-label="' + esc(T(it.hide ? 'ix.show' : 'ix.hide')) + '">' + svg(it.hide ? 'eyeOff' : 'eye') + '</button>' +
@@ -219,19 +287,22 @@
       '<button type="button" class="hv" data-gact="del" aria-label="' + esc(T('ix.remove')) + '">' + svg('x') + '</button></span></div>';
     function build(f) {
       const main = f.items.filter(it => it.pane !== 'sub');
-      const many = main.length > 3, collapsed = isCol();
+      room = f.panes[0] ? f.panes[0].y1 : 1e9;
+      const many = main.length > 3 || tight(main.length), collapsed = many && isCol(main.length);
       let html = '<div class="lg-pane lg-main" style="top:4px"><div class="lg-ohlc"><span class="lg-when"></span> <span class="lg-chg"></span> <span class="lg-o"></span></div>' +
         (collapsed && many ? '' : main.map(row).join('')) +
         (many ? '<button type="button" class="lg-more" data-gact="col" aria-expanded="' + !collapsed + '">' + svg(collapsed ? 'chevD' : 'chevU') + '<span>' + esc(collapsed ? T('ix.more', { n: main.length }) : T('ix.less')) + '</span></button>' : '') + '</div>';
       for (const pn of f.panes.slice(1)) {
-        const it = f.items.find(x => x.id === pn.id); if (!it) continue;
+        const it = f.items.find(x => x.id === pn.id); if (!it || pn.y1 - pn.y0 < 22) continue;
         html += '<div class="lg-pane" style="top:' + (pn.y0 + 2) + 'px">' + row(it) + '</div>';
       }
       box.innerHTML = html;
     }
     chart.o.onFrame = f => {
       if (!f) { box.innerHTML = ''; sig = ''; return; }
-      const s = f.items.map(it => it.id + ':' + it.label + ':' + it.hide + ':' + it.vals.length).join('|') + '#' + f.panes.map(p => Math.round(p.y0)).join(',') + '#' + isCol() + '#' + AD.lang;
+      room = f.panes[0] ? f.panes[0].y1 : 1e9;
+      const nMain = f.items.filter(it => it.pane !== 'sub').length;
+      const s = f.items.map(it => it.id + ':' + it.label + ':' + it.hide + ':' + it.vals.length).join('|') + '#' + f.panes.map(p => Math.round(p.y0) + '-' + Math.round(p.y1)).join(',') + '#' + isCol(nMain) + tight(nMain) + '#' + AD.lang;
       if (s !== sig) { sig = s; build(f); }
       const set = (sel, txt) => { const el = box.querySelector(sel); if (el && el.textContent !== txt) el.textContent = txt; };
       set('.lg-when', f.when);
@@ -248,7 +319,7 @@
       const b = e.target.closest('[data-gact]'); if (!b) return;
       e.stopPropagation();
       const a = b.dataset.gact;
-      if (a === 'col') { colPref = !isCol(); if (AD.store) AD.store.set('ad.lg.col', colPref); sig = ''; chart.draw(); return; }
+      if (a === 'col') { const f = chart.frame, n = f ? f.items.filter(it => it.pane !== 'sub').length : null; colPref = !isCol(n); openNow = !colPref; if (AD.store) AD.store.set('ad.lg.col', colPref); sig = ''; chart.draw(); return; }
       const id = b.closest('[data-id]') && b.closest('[data-id]').dataset.id; if (!id) return;
       if (a === 'set') ow.openSettings(id); else if (a === 'eye') ow.toggle(id); else if (a === 'del') ow.remove(id);
     });
@@ -258,7 +329,7 @@
   /* ---------------- Uygulama ayarları: fiyat ölçeği, ızgara, renkler, saat, kayan şerit ----------------
      Bu cihazda saklanır (ad.app.set); grafik görünümüyle ilgili olanlar bütün grafiklere uygulanır. */
   const AS_KEY = 'ad.app.set';
-  const AS_DEF = { scale: 's', lastTag: true, countdown: true, grid: true, space: 'm', utc: false, up: '#40de9a', down: '#ff6f6f', ticker: false };
+  const AS_DEF = { scale: 's', ymode: 'lin', lastTag: true, countdown: true, grid: true, space: 'm', utc: false, up: '#40de9a', down: '#ff6f6f', ticker: false };
   const UP_SW = ['#40de9a', '#26a69a', '#4da3ff', '#eab654', '#f2f2f2'];
   const DN_SW = ['#ff6f6f', '#ef5350', '#ff9f43', '#c084fc', '#8d8d96'];
   const AS_HEX = /^#[0-9a-fA-F]{6}$/;
@@ -266,6 +337,7 @@
     const v = Object.assign({}, AS_DEF, (AD.store && AD.store.get(AS_KEY, {})) || {});
     if (['s', 'm', 'l'].indexOf(v.scale) < 0) v.scale = AS_DEF.scale;
     if (['s', 'm', 'l'].indexOf(v.space) < 0) v.space = AS_DEF.space;
+    if (['lin', 'log', 'pct'].indexOf(v.ymode) < 0) v.ymode = AS_DEF.ymode;
     if (!AS_HEX.test(v.up)) v.up = AS_DEF.up;
     if (!AS_HEX.test(v.down)) v.down = AS_DEF.down;
     ['lastTag', 'countdown', 'grid', 'utc', 'ticker'].forEach(k => { v[k] = !!v[k]; });
@@ -288,6 +360,8 @@
       '<div class="sheet-head"><h3 id="as-title">' + esc(T('as.title')) + '</h3><button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
       '<h4 class="as-h">' + esc(T('as.scale')) + '</h4>' +
       '<div class="st-row"><span>' + esc(T('as.size')) + '</span>' + seg('scale', [['s', 'as.s'], ['m', 'as.m'], ['l', 'as.l']], T('as.size')) + '</div>' +
+      '<div class="st-row"><span>' + esc(T('as.ymode')) + '</span>' + seg('ymode', [['lin', 'as.lin'], ['log', 'as.log'], ['pct', 'as.pct']], T('as.ymode')) + '</div>' +
+      '<p class="small dim as-tip">' + esc(T('as.ymodeTip')) + '</p>' +
       tgl('lastTag', 'as.lastTag') + tgl('countdown', 'as.cd') +
       '<h4 class="as-h">' + esc(T('as.chart')) + '</h4>' +
       tgl('grid', 'as.grid') +
@@ -400,6 +474,12 @@
       toastEl.textContent = T('ch.wheelHint'); toastEl.classList.add('show');
       clearTimeout(toastT2); toastT2 = setTimeout(() => toastEl.classList.remove('show'), 1800);
     };
+    // basılı tutunca: şimdi ne sürükleneceğini kısaca söyle
+    chart.o.onHold = mode => {
+      if (!toastEl) return;
+      toastEl.textContent = T(mode === 'yaxis' ? 'ch.holdY' : mode === 'xaxis' ? 'ch.holdX' : 'ch.holdPan'); toastEl.classList.add('show');
+      clearTimeout(toastT2); toastT2 = setTimeout(() => toastEl.classList.remove('show'), 1500);
+    };
     function sync() {
       $b('ind').querySelector('.cnt').textContent = studies.length ? String(studies.length) : '';
       if (o.wrap) o.wrap.style.setProperty('--subs', String(studies.filter(isSub).length));
@@ -417,6 +497,7 @@
       if (o.full) o.full.classList.toggle('is-full', on);
       document.documentElement.classList.toggle('ch-full', on);
       chart.o.wheelZoom = on || wheel0;
+      if (chart.setFull) chart.setFull(on);                        // tam ekranda bütün dokunuşlar grafiğin
       const fb = $b('full');
       fb.setAttribute('aria-pressed', String(on));
       fb.setAttribute('title', T(on ? 'ch.exitFull' : 'ch.full')); fb.setAttribute('aria-label', T(on ? 'ch.exitFull' : 'ch.full'));
@@ -463,6 +544,11 @@
       remove(id) { const s = find(id); if (!s) return; studies = studies.filter(x => x.id !== id); apply(); save(); toast(T('ix.removed', { name: fullName(s.type) })); },
       resetOne(id) { const s = find(id); if (!s) return; s.p = I.params(s.type, {}); s.st = {}; delete s.lv; s.hide = false; apply(); save(); },
       reset() { studies = I.DEFAULT_LIST.map(clone).map(norm1); apply(); save(); },
+      setList(list) {                                              // şablon uygula: göstergelerin hepsi değişir (alt pencere sınırı korunur)
+        let subs = 0;
+        studies = (list || []).filter(x => x && I.CAT[x.type]).filter(x => !isSub(x) || ++subs <= MAX_SUB).map(x => norm1(clone(Object.assign({}, x, { id: null }))));
+        apply(); save();
+      },
       save,
       openSettings(id) { openSettings(api, id); },
       openLibrary() {
