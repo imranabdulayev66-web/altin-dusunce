@@ -1,0 +1,18 @@
+{
+"pay.crypto": "Mit USDT zahlen · {n} Auswertungen · {p}",
+"pay.cryptoNote": "Keine Zusatzgebühr. Sende USDT von Binance oder einer beliebigen Krypto-Wallet; die Auswertungen werden hier automatisch gutgeschrieben, sobald die Zahlung eingeht.",
+"pay.card": "Mit Karte zahlen",
+"pay.cardNote": "Bei Kartenzahlung kommt dein Zugangscode per E-Mail.",
+"pay.wait": "Warte auf Zahlung… Die Zahlungsseite wurde in einem neuen Tab geöffnet. Komm nach dem Bezahlen hierher zurück.",
+"pay.check": "Prüfen",
+"pay.reopen": "Zahlungsseite öffnen",
+"pay.cancel": "Abbrechen",
+"pay.paying": "Zahlung erkannt, warte auf Netzwerkbestätigung…",
+"pay.under": "Eine Teilzahlung ist eingegangen. Den Rest kannst du auf derselben Zahlungsseite zahlen.",
+"pay.amountErr": "Keine Auswertungen gutgeschrieben, da der Betrag zu niedrig erscheint.",
+"pay.netErr": "Verbindungsproblem, neuer Versuch…",
+"pay.expired": "Die Zahlungszeit ist abgelaufen oder die Bestellung wurde nicht gefunden. Du kannst es erneut versuchen.",
+"pay.err": "Zahlung konnte nicht gestartet werden. Bitte gleich noch einmal versuchen.",
+"pay.popup": "Dein Browser hat den neuen Tab blockiert. Tippe auf „Zahlungsseite öffnen“.",
+"pay.paidOk": "Zahlung erhalten: {n} Auswertungen gutgeschrieben."
+}

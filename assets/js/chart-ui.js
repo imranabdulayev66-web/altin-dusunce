@@ -32,6 +32,7 @@
     chevU: '<path d="M6 15l6-6 6 6"/>',
     chevD: '<path d="M6 9l6 6 6-6"/>'
   };
+  ICON.set = ICON.gear;
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
   AD.chartIcon = svg;
   const TOOL_KEY = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', fib: 'ch.fib' };
@@ -254,6 +255,82 @@
     return { refresh() { sig = ''; chart.draw(); } };
   }
 
+  /* ---------------- Uygulama ayarları: fiyat ölçeği, ızgara, renkler, saat, kayan şerit ----------------
+     Bu cihazda saklanır (ad.app.set); grafik görünümüyle ilgili olanlar bütün grafiklere uygulanır. */
+  const AS_KEY = 'ad.app.set';
+  const AS_DEF = { scale: 's', lastTag: true, countdown: true, grid: true, space: 'm', utc: false, up: '#40de9a', down: '#ff6f6f', ticker: false };
+  const UP_SW = ['#40de9a', '#26a69a', '#4da3ff', '#eab654', '#f2f2f2'];
+  const DN_SW = ['#ff6f6f', '#ef5350', '#ff9f43', '#c084fc', '#8d8d96'];
+  const AS_HEX = /^#[0-9a-fA-F]{6}$/;
+  function asGet() {
+    const v = Object.assign({}, AS_DEF, (AD.store && AD.store.get(AS_KEY, {})) || {});
+    if (['s', 'm', 'l'].indexOf(v.scale) < 0) v.scale = AS_DEF.scale;
+    if (['s', 'm', 'l'].indexOf(v.space) < 0) v.space = AS_DEF.space;
+    if (!AS_HEX.test(v.up)) v.up = AS_DEF.up;
+    if (!AS_HEX.test(v.down)) v.down = AS_DEF.down;
+    ['lastTag', 'countdown', 'grid', 'utc', 'ticker'].forEach(k => { v[k] = !!v[k]; });
+    return v;
+  }
+  function asApply(v) {
+    if (AD.chartPrefs) AD.chartPrefs(v);
+    if (document.body) document.body.classList.toggle('show-tick', !!v.ticker);
+    try { document.dispatchEvent(new CustomEvent('ad:prefs', { detail: v })); } catch (e) { /* eski tarayıcı */ }
+  }
+  let asDlg = null;
+  const seg = (k, opts, label) => '<div class="seg" role="group" aria-label="' + esc(label) + '">' + opts.map(([v, key]) => '<button type="button" data-k="' + k + '" data-v="' + v + '">' + esc(T(key)) + '</button>').join('') + '</div>';
+  const tgl = (k, key) => '<label class="st-row"><span>' + esc(T(key)) + '</span><input type="checkbox" class="tg" data-k="' + k + '"></label>';
+  const sws = (k, list, label) => '<div class="sws" role="group" aria-label="' + esc(label) + '">' + list.map(c => '<button type="button" data-k="' + k + '" data-v="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') + '</div>';
+  function asSheet() {
+    if (asDlg) return asDlg;
+    asDlg = document.createElement('dialog');
+    asDlg.className = 'sheet side app-set'; asDlg.id = 'app-sheet'; asDlg.setAttribute('aria-labelledby', 'as-title');
+    asDlg.innerHTML = '<div class="sheet-in">' +
+      '<div class="sheet-head"><h3 id="as-title">' + esc(T('as.title')) + '</h3><button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
+      '<h4 class="as-h">' + esc(T('as.scale')) + '</h4>' +
+      '<div class="st-row"><span>' + esc(T('as.size')) + '</span>' + seg('scale', [['s', 'as.s'], ['m', 'as.m'], ['l', 'as.l']], T('as.size')) + '</div>' +
+      tgl('lastTag', 'as.lastTag') + tgl('countdown', 'as.cd') +
+      '<h4 class="as-h">' + esc(T('as.chart')) + '</h4>' +
+      tgl('grid', 'as.grid') +
+      '<div class="st-row"><span>' + esc(T('as.space')) + '</span>' + seg('space', [['s', 'as.sp1'], ['m', 'as.sp2'], ['l', 'as.sp3']], T('as.space')) + '</div>' +
+      '<div class="st-row"><span>' + esc(T('as.time')) + '</span>' + seg('utc', [['0', 'as.local'], ['1', 'as.utc']], T('as.time')) + '</div>' +
+      '<div class="st-row"><span>' + esc(T('as.up')) + '</span>' + sws('up', UP_SW, T('as.up')) + '</div>' +
+      '<div class="st-row"><span>' + esc(T('as.down')) + '</span>' + sws('down', DN_SW, T('as.down')) + '</div>' +
+      '<h4 class="as-h">' + esc(T('as.app')) + '</h4>' +
+      tgl('ticker', 'as.ticker') +
+      '<p class="small dim as-note">' + esc(T('as.note')) + '</p>' +
+      '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-as="reset">' + esc(T('ix.defaults')) + '</button><span class="grow"></span><button type="button" class="btn btn-sm" data-as="done">' + esc(T('ix.done')) + '</button></div>' +
+      '</div>';
+    document.body.appendChild(asDlg);
+    const close = () => asDlg.close();
+    asDlg.querySelector('.sheet-close').addEventListener('click', close);
+    asDlg.addEventListener('click', e => {
+      if (e.target === asDlg) { close(); return; }
+      const b = e.target.closest('button[data-k]');
+      if (b) { const k = b.dataset.k, v = b.dataset.v; AD.appSettings.set({ [k]: k === 'utc' ? v === '1' : v }); return; }
+      const a = e.target.closest('[data-as]');
+      if (a && a.dataset.as === 'reset') AD.appSettings.reset();
+      else if (a && a.dataset.as === 'done') close();
+    });
+    asDlg.addEventListener('change', e => { const i = e.target.closest('input[data-k]'); if (i) AD.appSettings.set({ [i.dataset.k]: i.checked }); });
+    return asDlg;
+  }
+  function asRender() {
+    if (!asDlg) return;
+    const v = asGet();
+    asDlg.querySelectorAll('button[data-k]').forEach(b => {
+      const k = b.dataset.k, cur = k === 'utc' ? (v.utc ? '1' : '0') : String(v[k]);
+      b.setAttribute('aria-pressed', String(cur.toLowerCase() === String(b.dataset.v).toLowerCase()));
+    });
+    asDlg.querySelectorAll('input[data-k]').forEach(i => { i.checked = !!v[i.dataset.k]; });
+  }
+  AD.appSettings = {
+    get: asGet,
+    set(patch) { const v = Object.assign(asGet(), patch || {}); if (AD.store) AD.store.set(AS_KEY, v); const n = asGet(); asApply(n); asRender(); return n; },
+    reset() { if (AD.store) AD.store.del(AS_KEY); const n = asGet(); asApply(n); asRender(); return n; },
+    open() { const d = asSheet(); asRender(); if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); } }
+  };
+  if (document.body) document.body.classList.toggle('show-tick', !!asGet().ticker);
+
   /* ---------------- araç çubuğu + hepsini bağlayan nesne ----------------
      AD.chartTools(chart, { bar, wrap, full, onFull, onDraw, tools, undo, onSnap, storeKey }) */
   AD.chartTools = function (chart, o) {
@@ -289,6 +366,7 @@
       tb('clear', 'ch.clear') +
       '<span class="grow"></span>' +
       (o.onSnap ? tb('snap', 'ch.snap') : '') +
+      (o.onSettings ? tb('set', 'as.btn', false, ' aria-haspopup="dialog"') : '') +
       '<button type="button" class="tb" data-act="full" aria-pressed="false" title="' + esc(T('ch.full')) + '" aria-label="' + esc(T('ch.full')) + '">' + svg('full') + '<span class="tl fl">' + esc(T('ch.full')) + '</span></button>';
     const hint = document.createElement('div');
     hint.className = 'ch-hint'; hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite');
@@ -363,6 +441,7 @@
       else if (a === 'undo') chart.undo();
       else if (a === 'clear') { chart.setTool(null); chart.clearDrawings(); }
       else if (a === 'snap') o.onSnap();
+      else if (a === 'set') o.onSettings();
       else if (a === 'full') setFull(!isFull);
     });
 

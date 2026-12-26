@@ -1,0 +1,18 @@
+{
+"pay.crypto": "USDT ilə ödə · {n} haqq · {p}",
+"pay.cryptoNote": "Əlavə ödəniş yoxdur. Binance-dən və ya istənilən kripto cüzdanından USDT göndərə bilərsən; ödəniş gələndə haqlar burada özü əlavə olunur.",
+"pay.card": "Kartla ödə",
+"pay.cardNote": "Kartla ödənişdə giriş kodun e-poçtuna gəlir.",
+"pay.wait": "Ödəniş gözlənilir… Ödəniş səhifəsi yeni vərəqdə açıldı. Ödəyəndən sonra bu səhifəyə qayıt; haqlar özü əlavə olunacaq.",
+"pay.check": "Yoxla",
+"pay.reopen": "Ödəniş səhifəsini aç",
+"pay.cancel": "İmtina et",
+"pay.paying": "Ödənişin görüldü, şəbəkə təsdiqi gözlənilir…",
+"pay.under": "Natamam ödəniş gəldi. Qalanını həmin ödəniş səhifəsindən tamamlaya bilərsən.",
+"pay.amountErr": "Ödəniş məbləği əskik göründüyü üçün haqq əlavə olunmadı.",
+"pay.netErr": "Bağlantı problemi, yenidən cəhd edilir…",
+"pay.expired": "Ödəniş vaxtı bitdi və ya sifariş tapılmadı. Yenidən cəhd edə bilərsən.",
+"pay.err": "Ödənişi başlatmaq olmadı. Bir az sonra yenidən cəhd et.",
+"pay.popup": "Brauzer yeni vərəqi blokladı. “Ödəniş səhifəsini aç” düyməsinə bas.",
+"pay.paidOk": "Ödəniş alındı: {n} qiymətləndirmə haqqı əlavə olundu."
+}

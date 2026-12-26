@@ -26,8 +26,14 @@ window.AD_CONFIG = {
     enabled: false,
     price: "5 $",        // düğmede görünen fiyat
     credits: 3,          // bir satın almada verilen değerlendirme hakkı (kodu da bu sayıda hakla üret)
-    buyUrl: "",          // ödeme sayfası ya da satın alma yolunu anlatan sayfa (https:// ile başlamalı)
-    publicKey: ""        // node tools/codes.mjs keygen … komutunun verdiği genel anahtar
+    buyUrl: "",          // (elle kod gönderiliyorsa) ödeme sayfası ya da satın alma yolunu anlatan sayfa (https://)
+    publicKey: "",       // node tools/codes.mjs keygen … komutunun verdiği genel anahtar
+    // Otomatik ödeme (USDT): worker/pay-worker.js kurulunca adresini yaz. Ödeme gelince haklar kendiliğinden eklenir.
+    api: "",             // ör. https://altin-dusunce-pay.<kullanici>.workers.dev
+    packs: [             // satılan paketler (sunucudaki PACKS ile aynı olmalı)
+      { id: "p3", credits: 3, price: "5 $" }
+    ],
+    cardUrl: ""          // isteğe bağlı: kartla ödeme sayfası (https://); kod e-postayla gönderilir
   },
 
   // Piyasa ekranı yenileme süreleri (saniye)

@@ -1,0 +1,12 @@
+# Otomatik ödeme sunucusu — kurulum: worker/README.md
+name = "altin-dusunce-pay"
+main = "pay-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce"
+# SANDBOX = "1"
+
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "BURAYA_KV_KIMLIGI"

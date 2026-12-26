@@ -246,6 +246,7 @@ CARET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 GRAFIK = f"""<main id="ana" class="wrap term">
   {I('h1', 'gr.h1', 'class="sr"')}
   <div class="card chart-card term-card" id="gr-card">
+    <div class="term-top">
     <div class="term-head">
       <button type="button" class="sym-btn" id="gr-sym-btn" aria-haspopup="dialog" data-i18n-attr="aria-label:gr.sym" aria-label="{T('gr.sym')}"><span class="sym-t"><b id="gr-sym">BTC/USDT</b><span id="gr-name" class="small dim"></span></span>{CARET}</button>
       <div class="term-px"><b id="gr-price" class="num">—</b><span id="gr-chg" class="small"></span></div>
@@ -256,6 +257,7 @@ GRAFIK = f"""<main id="ana" class="wrap term">
       <select id="gr-type" class="type-sel" data-i18n-attr="aria-label:ch.type" aria-label="{T('ch.type')}"></select>
     </div>
     <div id="gr-tools"></div>
+    </div>
     <div id="gr-err"></div>
     <div class="cv-wrap term-cv" id="gr-cv"><canvas id="gr-chart" data-i18n-attr="aria-label:gr.h1" aria-label="{T('gr.h1')}"></canvas></div>
     <p class="small dim term-foot" id="gr-status" role="status"></p>

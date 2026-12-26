@@ -29,7 +29,8 @@ assets/js/chart.js       Bağımlılıksız mum grafiği: gösterge pencereleri,
 assets/js/chart-ui.js    Araç çubuğu, ekran üstü gösterge satırları, gösterge paneli (arama), ayar penceresi
 assets/js/indicators.js  45 göstergelik katalog: girdiler, çizgiler, hesaplar (geçmiş mumlarla; geleceği görmez)
 assets/js/evaluate.js    Değerlendirme: puan, seviye, program türü uyumu, öneriler
-assets/js/pay.js         Ücretli değerlendirme için erişim kodları (varsayılan kapalı)
+assets/js/pay.js         Ücretli değerlendirme: erişim kodları, otomatik ödeme siparişi (varsayılan kapalı)
+worker/pay-worker.js     Otomatik ödeme sunucusu (Cloudflare Worker + OxaPay; kurulum: worker/README.md)
 assets/js/terminal.js    Grafik sayfası: veri, canlı akış, sembol seçimi, ayarlar
 sw.js                    Servis çalışanı: sayfa kabuğu çevrimdışı açılır (pages.py üretir; piyasa verisi önbelleğe alınmaz)
 manifest.webmanifest     Uygulama olarak yükleme: ad, simgeler, kısayollar (Grafik, Lab, Piyasa)
@@ -43,7 +44,7 @@ data/news.json           Otomatik haber başlıkları (GitHub Actions yazar)
 data/news-sources.json   Haber kaynakları listesi
 scripts/fetch-news.mjs   Haber toplayıcı (Node 20+, bağımlılıksız)
 tests/                   Motor, gösterge kataloğu, kural, haber ayrıştırıcı ve dil dosyası testleri
-tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_term.py, check_pay.py), erişim kodu üretici (codes.mjs)
+tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_term.py, check_pay.py, check_autopay.py), erişim kodu üretici (codes.mjs)
 ```
 
 ## Ücretsiz yayın (GitHub Pages)
@@ -88,6 +89,8 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
   - Grafiğin üstündeki satırlar her göstergenin değerini gösterir: göz düğmesi gizler/gösterir, adına dokununca ayarlar açılır (bilgisayarda dişli ve × de çıkar). Çizginin üstüne basılı tutmak, çift dokunmak ya da çift tıklamak da o göstergenin ayarlarını açar. Telefonda çok satır kendiliğinden daralır.
   - Ayar penceresi: girdiler (uzunluk, kaynak, ortalama türü, çarpan…), her çizginin rengi, kalınlığı ve açık/kapalı oluşu, seviyeler (ör. RSI 70/30). Değişiklik grafikte hemen görünür ve cihazda saklanır. Grafik sayfası ile Lab/piyasa penceresi ayrı listeler tutar.
   - Hesaplar yalnızca o ana kadarki mumlarla yapılır (testler bunu denetler); ZigZag'in son bacağı ve hacim profili görünen alana göre değişir, Lab'da bile yalnızca açılmış mumları kullanır. Formüller kamuya açık genel formüllerdir; OTT ve MOST yöntemi Anıl Özekşi'ye aittir ve panelde bu yazılır.
+- **Grafik ayarları** (araç çubuğundaki dişli): fiyat ölçeğinin boyutu (küçük / orta / büyük; genişlik fiyata göre kendiliğinden ayarlanır), son fiyat etiketi, mum kapanış sayacı, ızgara, son mumdan sonraki boşluk, yerel saat / UTC, yükselen ve düşen mum rengi, üstteki kayan fiyat şeridi. Cihazda saklanır; ölçek, ızgara ve renkler sitedeki bütün grafiklere uygulanır.
+- Geniş ekranda sembol, zaman dilimi, tür ve araçlar tek satırdadır; grafik ekranın kalanını doldurur. Grafik sayfasında kayan fiyat şeridi varsayılan olarak gizlidir (ayarlardan açılır).
 - Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
 
 ## Ücretli değerlendirme (kapalı)
@@ -102,7 +105,9 @@ Sunucu yoktur: satıcı kodları kendi bilgisayarında **gizli anahtarla imzalar
 2. `pay.buyUrl` alanına satın alma sayfasının adresini (https://…) yaz, `pay.enabled` değerini `true` yap.
 3. Her satışta (3 hak · 5 $) kod üret: `node tools/codes.mjs make ~/altin-dusunce-anahtar/private.pem 1 3` → 1 kod, 3 hak, süresiz. `… make <pem> 5 3 365` → 5 kod, 3'er hak, 365 gün geçerli.
 
-Sınırlar: Haklar alıcının cihazında tutulur; bir kod başka bir cihazda da eklenebilir. 2 $'lık bir ürün için yeterli bir korumadır; daha sıkı kontrol için ileride ödeme sağlayıcısının webhook'u + küçük bir sunucu (ör. ücretsiz Cloudflare Worker) eklenebilir.
+**Otomatik ödeme (USDT):** `worker/pay-worker.js` ücretsiz bir Cloudflare Worker'dır. Ziyaretçi "USDT ile öde"ye basınca OxaPay'de ödeme sayfası açılır; ödeme gelince OxaPay imzalı bir bildirim gönderir, sunucu kodu imzalar ve site hakları kendiliğinden ekler (sayfa kapanmış olsa da, geri dönünce). OxaPay parayı kayıtlı adrese (ör. Binance USDT adresi) kendiliğinden aktarır. Kurulum: `worker/README.md`; sonra `config.js` → `pay.api` alanına worker adresini yaz. Kartla ödeme için `pay.cardUrl` alanına bir ödeme sayfası yazılabilir (kod şimdilik e-postayla gönderilir). Deneme: `python3 tools/check_autopay.py /tmp/apay tr,ar`.
+
+Sınırlar: Haklar alıcının cihazında tutulur; bir kod başka bir cihazda da eklenebilir. Küçük tutarlı bir ürün için yeterli bir korumadır.
 
 Açmadan önce: satış ve iade koşulları, iletişim adresi ve vergi kaydı (ülkedeki kurallara göre) hazır olmalı. Deneme: `python3 tools/check_pay.py /tmp/pay tr,ar` (ayarları değiştirmeden geçici anahtarla akışı dener).
 
@@ -138,7 +143,8 @@ Her `main` güncellemesinde `.github/workflows/test.yml` testleri otomatik çal�
 | V4.2 | Grafik sayfası (ücretsiz), akıcı yakınlaştırma/kaydırma, uygulama olarak yükleme | Hazır |
 | V4.3 | 45 gösterge: yazarak aranan panel, ekran üstünden aç/kapa, basılı tut / çift tıkla ile ayar, renk ve kalınlık | Hazır |
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
-| V5 | Ücretli değerlendirme (erişim kodları hazır, kapalı); hesap, sunucudan mum açma | Ödeme yöntemi seçimi bekleniyor |
+| V4.4 | Grafik ayarları (fiyat ölçeği boyutu, renkler, ızgara, saat), tek satır üst çubuk, ekranı dolduran grafik | Hazır |
+| V5 | Ücretli değerlendirme: erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Hesaplar açılınca etkinleşir |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 
 Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir.

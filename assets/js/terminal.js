@@ -9,6 +9,7 @@
   const EXTRA = ['TON', 'SHIB', 'BCH', 'NEAR', 'UNI', 'ATOM', 'XLM', 'ETC', 'FIL', 'APT', 'ARB', 'OP', 'SUI', 'PEPE', 'INJ', 'AAVE'].map(b => b + 'USDT');
   const LIST = AD.assets.map(a => a.s).concat(EXTRA);
   const PAGE = 1000, MAX_BARS = 6000, POLL_MS = 5000;
+  const PAD = { s: 2, m: 6, l: 12 };                                // ayarlar: son mumdan sonra boşluk
   const WS_BASES = ['wss://data-stream.binance.vision/ws/', 'wss://stream.binance.com:9443/ws/'];
   const validIv = v => IVS.some(x => x[0] === v);
   const validSym = s => /^[A-Z0-9]{2,15}USDT$/.test(s || '');
@@ -40,7 +41,7 @@
     mode = m;
     const box = $('#gr-state');
     const txt = { live: t('gr.live'), conn: t('gr.conn'), poll: t('gr.poll'), off: t('gr.off'), demo: t('demo.chip') }[m] || '';
-    box.className = 'term-state is-' + m;
+    box.className = 'term-state is-' + m; box.title = txt;
     box.innerHTML = '<span class="live-dot' + (m === 'demo' ? ' demo' : m === 'live' ? '' : ' idle') + '"></span><span>' + AD.esc(txt) + '</span>';
     if (extra !== undefined) $('#gr-status').textContent = extra;
   }
@@ -233,6 +234,25 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installUI(); });
   window.addEventListener('appinstalled', () => { installEvt = null; installUI(); });
 
+  /* ---------------- grafik ekranı doldursun (tam ekranda CSS yeter) ---------------- */
+  let fitT = 0;
+  function fit() {
+    const wrap = $('#gr-cv'), card = $('#gr-card');
+    if (!wrap || !card) return;
+    if (card.classList.contains('is-full')) { wrap.style.height = ''; return; }
+    const top = wrap.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+    const foot = $('#gr-status') ? $('#gr-status').offsetHeight + 18 : 30;
+    const h = Math.max(window.innerWidth < 700 ? 340 : 380, Math.round(window.innerHeight - top - foot));
+    if (Math.abs((parseFloat(wrap.style.height) || 0) - h) > 1) wrap.style.height = h + 'px';
+  }
+  const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fit, 60); };
+  function applyPrefs(v) {
+    if (!chart) return;
+    chart.o.rightPad = PAD[v.space] != null ? PAD[v.space] : PAD.m;
+    chart.o.utc = !!v.utc;
+    fitSoon(); chart.req();
+  }
+
   /* ---------------- kurulum ---------------- */
   function controls() {
     $('#gr-iv').innerHTML = IVS.map(([v, k]) => '<button type="button" data-iv="' + v + '" aria-pressed="' + (v === st.iv) + '">' + AD.esc(t(k)) + '</button>').join('');
@@ -241,8 +261,16 @@
   AD.ready(() => {
     if (!$('#gr-chart')) return;
     controls();
-    chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: 6, wheelZoom: true, touchAll: true, countdown: true, type: st.type, onNeedMore: loadMore });
-    tools = AD.chartTools(chart, { bar: $('#gr-tools'), wrap: $('#gr-cv'), full: $('#gr-card'), tools: ['h', 't', 'ray', 'rect', 'fib'], undo: true, onSnap: snap, storeKey: 'ad.term.ind', onDraw: saveDraw });
+    const pf = AD.appSettings ? AD.appSettings.get() : {};
+    chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: PAD[pf.space] != null ? PAD[pf.space] : PAD.m, utc: !!pf.utc, wheelZoom: true, touchAll: true, countdown: true, type: st.type, onNeedMore: loadMore });
+    tools = AD.chartTools(chart, { bar: $('#gr-tools'), wrap: $('#gr-cv'), full: $('#gr-card'), tools: ['h', 't', 'ray', 'rect', 'fib'], undo: true, onSnap: snap, storeKey: 'ad.term.ind', onDraw: saveDraw,
+      onSettings: AD.appSettings ? () => AD.appSettings.open() : null, onFull: () => fit() });
+    document.addEventListener('ad:prefs', e => applyPrefs(e.detail || {}));
+    fit();
+    window.addEventListener('resize', fitSoon);
+    window.addEventListener('orientationchange', fitSoon);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); [$('.hd'), $('.term-top'), $('#gr-err')].forEach(el => { if (el) ro.observe(el); }); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
     $('#gr-iv').addEventListener('click', e => {
       const b = e.target.closest('[data-iv]'); if (!b || b.dataset.iv === st.iv) return;
       st.iv = b.dataset.iv; save();

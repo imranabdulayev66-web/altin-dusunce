@@ -101,5 +101,62 @@
     return store.set(w);
   }
 
-  return { enabled, parse, verify, redeem, left, unlock, isUnlocked, _store: store, _today: today };
+  /* ---------------- Otomatik ödeme (config.pay.api) ----------------
+     Sipariş sunucuda açılır, ödeme sayfası yeni sekmede açılır; ödeme gelince sunucunun imzaladığı kod
+     bu tarayıcıya verilir ve haklara eklenir. Bekleyen sipariş bu cihazda saklanır (sayfa kapansa da sürer). */
+  const OKEY = 'ad.pay.order';
+  const ostore = {
+    get() { try { const v = root.localStorage ? root.localStorage.getItem(OKEY) : mem[OKEY]; return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+    set(v) { try { const s = JSON.stringify(v); if (root.localStorage) root.localStorage.setItem(OKEY, s); else mem[OKEY] = s; } catch (e) { /* dolu */ } },
+    del() { try { if (root.localStorage) root.localStorage.removeItem(OKEY); else delete mem[OKEY]; } catch (e) { /* yok */ } }
+  };
+  function apiBase() { const u = String(cfg().api || '').trim(); return /^https:\/\/[^\s"'<>]+$/.test(u) ? u.replace(/\/+$/, '') : ''; }
+  function autoOn() { return enabled() && !!apiBase(); }
+  function cardUrl() { const u = String(cfg().cardUrl || '').trim(); return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; }
+  function packs() {
+    const c = cfg();
+    const list = Array.isArray(c.packs) ? c.packs.filter(p => p && /^[a-z0-9_-]{1,20}$/i.test(p.id) && +p.credits > 0) : [];
+    return list.length ? list : [{ id: 'p3', credits: c.credits || 3, price: c.price || '5 $' }];
+  }
+  function pending() {
+    const o = ostore.get();
+    if (!o || !o.id || !o.k) return null;
+    if (Date.now() - (o.at || 0) > 3 * 86400000) { ostore.del(); return null; }   // çok eski sipariş unutulur
+    return o;
+  }
+  /* Sipariş açar: {id, k, url, exp, credits} (hata: Error) */
+  async function order(packId) {
+    const base = apiBase();
+    if (!base) throw new Error('not_configured');
+    const r = await root.fetch(base + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: packId }) });
+    let j = {};
+    try { j = await r.json(); } catch (e) { /* boş */ }
+    if (!r.ok || !j.id || !j.k || !/^https:\/\//.test(j.url || '')) throw new Error(j.error || 'order');
+    const o = { id: j.id, k: j.k, url: j.url, exp: +j.exp || 0, credits: +j.credits || 0, at: Date.now() };
+    ostore.set(o);
+    return o;
+  }
+  /* Bekleyen siparişi sorar: {st:'none'|'unknown'|'new'|'waiting'|'paying'|'underpaid'|'expired'|'amount'|'paid'|'error', left?, added?} */
+  async function check() {
+    const o = pending(), base = apiBase();
+    if (!o || !base) return { st: 'none' };
+    let r, j = {};
+    try {
+      r = await root.fetch(base + '/order/' + encodeURIComponent(o.id) + '?k=' + encodeURIComponent(o.k), { cache: 'no-store' });
+      try { j = await r.json(); } catch (e) { /* boş */ }
+    } catch (e) { return { st: 'error' }; }
+    if (r.status === 404 || r.status === 403) { ostore.del(); return { st: 'unknown' }; }
+    if (!r.ok) return { st: 'error' };
+    if (j.st === 'paid' && j.code) {
+      const red = await redeem(j.code);
+      if (red.ok || red.reason === 'dupe') { ostore.del(); return { st: 'paid', left: left(), added: verifyCredits(j.code) || o.credits }; }   // dupe: başka sekme ekledi
+      return { st: 'error', reason: red.reason };
+    }
+    if (j.st === 'expired' || (o.exp && Date.now() > o.exp + 10 * 60000 && j.st !== 'paying')) { ostore.del(); return { st: 'expired' }; }
+    return { st: j.st || 'new' };
+  }
+  function verifyCredits(code) { const p = parse(code); return p ? p.credits : 0; }
+  function cancel() { ostore.del(); }
+
+  return { enabled, parse, verify, redeem, left, unlock, isUnlocked, autoOn, cardUrl, packs, order, check, pending, cancel, _store: store, _ostore: ostore, _today: today };
 });

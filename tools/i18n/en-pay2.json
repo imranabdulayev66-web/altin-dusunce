@@ -1,0 +1,18 @@
+{
+"pay.crypto": "Pay with USDT · {n} credits · {p}",
+"pay.cryptoNote": "No extra fee. Send USDT from Binance or any crypto wallet; your credits are added here automatically once the payment arrives.",
+"pay.card": "Pay by card",
+"pay.cardNote": "With card payment, your access code arrives by email.",
+"pay.wait": "Waiting for payment… The payment page opened in a new tab. Come back here after paying; credits are added automatically.",
+"pay.check": "Check",
+"pay.reopen": "Open payment page",
+"pay.cancel": "Cancel",
+"pay.paying": "Payment seen, waiting for network confirmation…",
+"pay.under": "A partial payment arrived. You can pay the rest on the same payment page.",
+"pay.amountErr": "No credits were added because the amount looks short.",
+"pay.netErr": "Connection problem, retrying…",
+"pay.expired": "The payment time ran out or the order wasn't found. You can try again.",
+"pay.err": "Couldn't start the payment. Please try again shortly.",
+"pay.popup": "Your browser blocked the new tab. Tap “Open payment page”.",
+"pay.paidOk": "Payment received: {n} evaluation credits added."
+}

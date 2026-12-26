@@ -455,13 +455,23 @@
   function payHTML() {
     const c = (window.AD_CONFIG || {}).pay || {}, n = Pay.left();
     const buy = c.buyUrl && /^https:\/\//.test(c.buyUrl) ? c.buyUrl : '';
+    const auto = !!(Pay.autoOn && Pay.autoOn()), card = auto && Pay.cardUrl ? Pay.cardUrl() : '';
+    let btns = '';
+    if (n > 0) btns = '<button type="button" class="btn" id="pay-use">' + AD.esc(t('pay.use', { n })) + '</button>';
+    else if (auto) btns = Pay.packs().map(p => '<button type="button" class="btn" data-pack="' + AD.esc(p.id) + '">' + AD.esc(t('pay.crypto', { n: +p.credits, p: p.price || '' })) + '</button>').join('') +
+      (card ? '<a class="btn btn-glass" id="pay-card" href="' + AD.esc(card) + '" target="_blank" rel="noopener">' + AD.esc(t('pay.card')) + '</a>' : '');
+    else if (buy) btns = '<a class="btn" id="pay-buy" href="' + AD.esc(buy) + '" target="_blank" rel="noopener">' + AD.esc(t('pay.buy', { n: c.credits || 3, p: c.price || '5 $' })) + '</a>';
     return '<div class="card pay"><div class="label">' + AD.esc(t('ev.title')) + '</div>' +
       '<h3 style="margin:4px 0 6px">' + AD.esc(t('pay.title')) + '</h3>' +
       '<p class="small muted" style="margin:0">' + AD.esc(t('pay.desc')) + '</p>' +
       '<ul class="pay-list small">' + ['pay.f1', 'pay.f2', 'pay.f3'].map(k => '<li>' + AD.esc(t(k)) + '</li>').join('') + '</ul>' +
-      '<div class="row">' + (n > 0 ? '<button type="button" class="btn" id="pay-use">' + AD.esc(t('pay.use', { n })) + '</button>'
-        : buy ? '<a class="btn" id="pay-buy" href="' + AD.esc(buy) + '" target="_blank" rel="noopener">' + AD.esc(t('pay.buy', { n: c.credits || 3, p: c.price || '5 $' })) + '</a>' : '') + '</div>' +
-      '<details class="pay-code"' + (n > 0 ? '' : ' open') + '><summary>' + AD.esc(t('pay.have')) + '</summary>' +
+      '<div class="row">' + btns + '</div>' +
+      (auto && n <= 0 ? '<p class="small dim pay-how">' + AD.esc(t('pay.cryptoNote')) + (card ? ' ' + AD.esc(t('pay.cardNote')) : '') + '</p>' : '') +
+      (auto ? '<div id="pay-wait" class="pay-wait" hidden><span class="spin" aria-hidden="true"></span><span class="pay-wait-t">' + AD.esc(t('pay.wait')) + '</span>' +
+        '<span class="row"><button type="button" class="btn btn-sm" id="pay-check">' + AD.esc(t('pay.check')) + '</button>' +
+        '<a class="btn btn-glass btn-sm" id="pay-reopen" href="#" target="_blank" rel="noopener">' + AD.esc(t('pay.reopen')) + '</a>' +
+        '<button type="button" class="link-btn" id="pay-cancel">' + AD.esc(t('pay.cancel')) + '</button></span></div>' : '') +
+      '<details class="pay-code"' + (n > 0 || auto ? '' : ' open') + '><summary>' + AD.esc(t('pay.have')) + '</summary>' +
       '<div class="field"><label for="pay-code">' + AD.esc(t('pay.codeLabel')) + '</label><textarea id="pay-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AD1.…"></textarea></div>' +
       '<button type="button" class="btn btn-glass btn-sm" id="pay-add">' + AD.esc(t('pay.add')) + '</button></details>' +
       '<p id="pay-msg" class="small" role="status"></p>' +
@@ -470,6 +480,11 @@
   function bindPay() {
     const use = $('#pay-use');
     if (use) use.addEventListener('click', () => { if (Pay.unlock(lastHistId)) showReport(); });
+    AD.$$('#lab-report [data-pack]').forEach(b => b.addEventListener('click', () => buyPack(b.dataset.pack, b)));
+    if ($('#pay-check')) $('#pay-check').addEventListener('click', () => payPoll(true));
+    if ($('#pay-cancel')) $('#pay-cancel').addEventListener('click', () => { Pay.cancel(); clearTimeout(payT); payWaitUI(); $('#pay-msg').textContent = ''; });
+    payWaitUI();
+    if (Pay.pending && Pay.pending()) payPoll(true);
     $('#pay-add').addEventListener('click', async () => {
       const b = $('#pay-add'), msg = $('#pay-msg');
       b.disabled = true; msg.textContent = '';
@@ -480,6 +495,65 @@
       msg.textContent = t({ format: 'pay.eFormat', expired: 'pay.eExpired', dupe: 'pay.eDupe', crypto: 'pay.eCrypto' }[r.reason] || 'pay.eSig');
     });
   }
+
+  /* ---------------- Otomatik ödeme: sipariş aç, ödeme sayfasını aç, hakları kendiliğinden ekle ---------------- */
+  let payT = 0, payBusy = false;
+  const autoPay = () => payOn() && !!(Pay.autoOn && Pay.autoOn());
+  function payToast(msg, ok) {
+    let el = $('#pay-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'pay-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.className = 'pay-toast show' + (ok ? ' ok' : '');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 7000);
+  }
+  function payWaitUI() {
+    const box = $('#pay-wait'); if (!box) return;
+    const o = Pay.pending ? Pay.pending() : null;
+    box.hidden = !o;
+    const a = $('#pay-reopen'); if (a && o) a.href = o.url;
+    AD.$$('#lab-report [data-pack]').forEach(b => { b.disabled = !!o; });
+  }
+  async function buyPack(id, btn) {
+    const msg = $('#pay-msg');
+    msg.className = 'small'; msg.textContent = ''; btn.disabled = true;
+    let w = null;
+    try { w = window.open('', '_blank'); if (w) w.opener = null; } catch (e) { w = null; }   // önce aç: yoksa engellenir
+    try {
+      const o = await Pay.order(id);
+      if (w && !w.closed) w.location.href = o.url;
+      else msg.textContent = t('pay.popup');
+      payWaitUI();
+      payT = setTimeout(payPoll, 5000);
+    } catch (e) {
+      if (w && !w.closed) w.close();
+      msg.className = 'small down'; msg.textContent = t('pay.err');
+      btn.disabled = false;
+    }
+  }
+  async function payPoll(now) {
+    clearTimeout(payT); payT = 0;
+    if (!autoPay() || !Pay.pending()) { payWaitUI(); return; }
+    if (document.hidden && now !== true) { payT = setTimeout(payPoll, 5000); return; }
+    if (payBusy) return;
+    payBusy = true;
+    let r;
+    try { r = await Pay.check(); } catch (e) { r = { st: 'error' }; } finally { payBusy = false; }
+    const msg = $('#pay-msg');
+    if (r.st === 'paid') {
+      payToast(t('pay.paidOk', { n: r.added || 0 }), true);
+      if ($('#pay-wait') && lastHistId != null && Pay.unlock(lastHistId)) showReport();
+      payWaitUI();
+      return;
+    }
+    if (r.st === 'expired' || r.st === 'unknown' || r.st === 'none') {
+      if (msg && r.st !== 'none') { msg.className = 'small down'; msg.textContent = t('pay.expired'); }
+      payWaitUI();
+      return;
+    }
+    if (r.st === 'amount') { if (msg) { msg.className = 'small down'; msg.textContent = t('pay.amountErr'); } Pay.cancel(); payWaitUI(); return; }
+    if (msg) { msg.className = 'small'; msg.textContent = r.st === 'paying' ? t('pay.paying') : r.st === 'underpaid' ? t('pay.under') : r.st === 'error' ? t('pay.netErr') : ''; }
+    payT = setTimeout(payPoll, r.st === 'error' ? 10000 : 5000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && autoPay() && Pay.pending()) payPoll(true); });
 
   /* ---------------- Değerlendirme: puan, seviye, program türü uyumu ---------------- */
   function sessMetrics(sel) {
@@ -685,6 +759,8 @@
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
       e.preventDefault(); step(1);
     });
+    if (autoPay() && (Pay.pending() || /#paid=/.test(location.hash || ''))) payPoll(true);   // ödeme sayfasından dönüş
+    if (/#paid=/.test(location.hash || '')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* çerçevede izin yok */ } }
     const saved = data && data.p && data.log ? data : AD.store.get(KEY_CUR, null);
     if (saved && saved.p && saved.log && saved.log.length) {
       if (data && data.p) { start(saved.p, saved.log, false, saved.draw); return; }

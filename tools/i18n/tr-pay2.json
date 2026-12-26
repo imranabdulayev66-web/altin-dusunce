@@ -1,0 +1,18 @@
+{
+"pay.crypto": "USDT ile öde · {n} hak · {p}",
+"pay.cryptoNote": "Ek ücret yok. Binance'ten ya da herhangi bir kripto cüzdanından USDT gönderebilirsin; ödeme gelince haklar burada kendiliğinden eklenir.",
+"pay.card": "Kartla öde",
+"pay.cardNote": "Kartla ödemede erişim kodun e-postana gelir.",
+"pay.wait": "Ödeme bekleniyor… Ödeme sayfası yeni sekmede açıldı. Ödeyince bu sayfaya dön; haklar kendiliğinden eklenir.",
+"pay.check": "Kontrol et",
+"pay.reopen": "Ödeme sayfasını aç",
+"pay.cancel": "Vazgeç",
+"pay.paying": "Ödemen görüldü, ağ onayı bekleniyor…",
+"pay.under": "Eksik ödeme geldi. Kalanı aynı ödeme sayfasından tamamlayabilirsin.",
+"pay.amountErr": "Ödeme tutarı eksik göründüğü için hak eklenmedi.",
+"pay.netErr": "Bağlantı sorunu, tekrar deneniyor…",
+"pay.expired": "Ödeme süresi doldu ya da sipariş bulunamadı. Yeniden deneyebilirsin.",
+"pay.err": "Ödeme başlatılamadı. Biraz sonra tekrar dene.",
+"pay.popup": "Tarayıcı yeni sekmeyi engelledi. “Ödeme sayfasını aç” düğmesine bas.",
+"pay.paidOk": "Ödeme alındı: {n} değerlendirme hakkı eklendi."
+}

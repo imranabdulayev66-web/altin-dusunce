@@ -1,0 +1,18 @@
+{
+"pay.crypto": "Thanh toán bằng USDT · {n} lượt · {p}",
+"pay.cryptoNote": "Không thêm phí. Gửi USDT từ Binance hoặc ví tiền mã hóa bất kỳ; lượt đánh giá được cộng tự động ở đây khi tiền đến.",
+"pay.card": "Thanh toán bằng thẻ",
+"pay.cardNote": "Khi trả bằng thẻ, mã truy cập được gửi qua email.",
+"pay.wait": "Đang chờ thanh toán… Trang thanh toán đã mở ở thẻ mới. Trả xong hãy quay lại đây.",
+"pay.check": "Kiểm tra",
+"pay.reopen": "Mở trang thanh toán",
+"pay.cancel": "Hủy",
+"pay.paying": "Đã thấy thanh toán, đang chờ mạng xác nhận…",
+"pay.under": "Đã nhận một phần tiền. Bạn có thể trả phần còn lại trên cùng trang thanh toán.",
+"pay.amountErr": "Chưa cộng lượt vì số tiền có vẻ thiếu.",
+"pay.netErr": "Lỗi kết nối, đang thử lại…",
+"pay.expired": "Hết thời gian thanh toán hoặc không tìm thấy đơn. Bạn có thể thử lại.",
+"pay.err": "Không thể bắt đầu thanh toán. Hãy thử lại sau ít phút.",
+"pay.popup": "Trình duyệt đã chặn thẻ mới. Hãy bấm “Mở trang thanh toán”.",
+"pay.paidOk": "Đã nhận thanh toán: cộng {n} lượt đánh giá."
+}

@@ -1,0 +1,18 @@
+{
+"pay.crypto": "Payer en USDT · {n} évaluations · {p}",
+"pay.cryptoNote": "Aucun frais en plus. Envoie des USDT depuis Binance ou n’importe quel portefeuille crypto ; les évaluations s’ajoutent ici automatiquement dès réception.",
+"pay.card": "Payer par carte",
+"pay.cardNote": "Avec le paiement par carte, ton code d’accès arrive par e-mail.",
+"pay.wait": "Paiement en attente… La page de paiement s’est ouverte dans un nouvel onglet. Reviens ici après avoir payé.",
+"pay.check": "Vérifier",
+"pay.reopen": "Ouvrir la page de paiement",
+"pay.cancel": "Annuler",
+"pay.paying": "Paiement vu, en attente de confirmation du réseau…",
+"pay.under": "Un paiement partiel est arrivé. Tu peux payer le reste sur la même page.",
+"pay.amountErr": "Aucune évaluation ajoutée : le montant semble insuffisant.",
+"pay.netErr": "Problème de connexion, nouvel essai…",
+"pay.expired": "Le délai de paiement est dépassé ou la commande est introuvable. Tu peux réessayer.",
+"pay.err": "Impossible de lancer le paiement. Réessaie dans un instant.",
+"pay.popup": "Ton navigateur a bloqué le nouvel onglet. Touche « Ouvrir la page de paiement ».",
+"pay.paidOk": "Paiement reçu : {n} évaluations ajoutées."
+}

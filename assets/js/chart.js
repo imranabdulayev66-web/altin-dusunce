@@ -13,9 +13,33 @@
     gold: '#eab654', goldHi: '#ffe39b', cross: 'rgba(245,226,162,0.55)', volUp: 'rgba(64,222,154,0.30)', volDown: 'rgba(255,111,111,0.30)',
     sep: 'rgba(255,236,200,0.12)', hline: '#8fd3ff', tline: '#ffd166', ray: '#c9a7ff', rect: '#8fd3ff', fib: '#eab654', line: '#f3c766', tag: '#2a2a31'
   };
-  const FONT = '12px Montserrat, system-ui, sans-serif';
-  const FONT_B = '600 11px Montserrat, system-ui, sans-serif';
-  const FONT_S = '11px Montserrat, system-ui, sans-serif';
+  /* Fiyat ölçeği ve eksen yazıları: küçük / orta / büyük (uygulama ayarı, bütün grafiklerde geçerli) */
+  const SIZES = { s: [11, 10], m: [12, 11], l: [13, 12] };
+  let FONT, FONT_B, FONT_S, FS = 12;
+  function setFonts(sz) {
+    const z = SIZES[sz] || SIZES.s; FS = z[0];
+    FONT = z[0] + 'px Montserrat, system-ui, sans-serif';
+    FONT_B = '600 ' + z[1] + 'px Montserrat, system-ui, sans-serif';
+    FONT_S = z[1] + 'px Montserrat, system-ui, sans-serif';
+  }
+  const PREF = { scale: 's', grid: true, lastTag: true, countdown: true };
+  const DEF_UP = '#40de9a', DEF_DN = '#ff6f6f';
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  const ALL = new Set();                                          // açık grafikler: ayar değişince yeniden çizilir
+  /* Uygulama ayarlarını uygular: { scale:'s'|'m'|'l', grid, lastTag, countdown, up:'#rrggbb', down:'#rrggbb' } */
+  AD.chartPrefs = function (p) {
+    p = p || {};
+    PREF.scale = SIZES[p.scale] ? p.scale : 's';
+    PREF.grid = p.grid !== false; PREF.lastTag = p.lastTag !== false; PREF.countdown = p.countdown !== false;
+    setFonts(PREF.scale);
+    C.up = HEX.test(p.up || '') ? p.up : DEF_UP; C.down = HEX.test(p.down || '') ? p.down : DEF_DN;
+    C.volUp = hexA(C.up, 0.30); C.volDown = hexA(C.down, 0.30);
+    ALL.forEach(c => { c._aw = 0; c.req(); });
+    return Object.assign({}, PREF, { up: C.up, down: C.down });
+  };
+  setFonts('s');
+  try { AD.chartPrefs(JSON.parse(localStorage.getItem('ad.app.set') || '{}') || {}); } catch (e) { /* varsayılanlar */ }
   const TWO = { t: 1, ray: 1, rect: 1, fib: 1 };                  // iki noktayla çizilen araçlar
   const TYPES = ['candle', 'heikin', 'bars', 'line', 'area'];
   const DAY = 8.64e7;
@@ -51,7 +75,7 @@
       this.cv = canvas;
       canvas.setAttribute('dir', 'ltr');
       this.ctx = canvas.getContext('2d');
-      this.o = Object.assign({ volume: true, interactive: true, axisW: 70, timeH: 22, minSpace: 2, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
+      this.o = Object.assign({ volume: true, interactive: true, axisW: 'auto', timeH: 22, minSpace: 2, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
         wheelZoom: false, touchAll: false, countdown: false, type: 'candle',
         onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null }, opt || {});
       this.type = TYPES.indexOf(this.o.type) >= 0 ? this.o.type : 'candle';
@@ -68,6 +92,8 @@
       this.ov = { lines: [], markers: [], vlines: [] };
       this.ptr = new Map();
       this.kin = 0; this.anim = 0; this.rq = 0; this.lp = 0; this.lpFired = false;
+      this._aw = 0; this._dec = null; this._hl = null; this._subW = 0;
+      ALL.add(this);
       this.active = this.o.wheelZoom === true;
       this.needAt = -1; this.scrolled = null; this.manual = null;
       const host = canvas.parentElement || canvas;
@@ -424,7 +450,7 @@
       ctx.clearRect(0, 0, W, H);
       ctx.font = FONT;
       const n = this.count();
-      const aw = this.o.axisW, th = this.o.timeH;
+      const aw = this._axisW(ctx, n), th = this.o.timeH;
       const pw = W - aw, ph = H - th;
       if (!n) {
         ctx.fillStyle = C.axis; ctx.textAlign = 'center';
@@ -507,12 +533,13 @@
       const step = niceStep(hi - lo, Math.max(2, priceH / 48));
       const dec = this.o.dec != null ? this.o.dec : decFor(step);
       const pd = Math.max(dec, 2);
+      const lx = pw + (FS <= 11 ? 6 : 8), tagH = FS + 6;
       ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.axis; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
         const y = Math.round(yOf(v)) + 0.5;
         if (y > top + priceH + 2) continue;
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
-        ctx.fillText(NF(dec).format(v), pw + 8, y);
+        if (PREF.grid) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); }
+        ctx.fillText(NF(dec).format(v), lx, y);
       }
       if (!this.autoY) { ctx.fillStyle = C.gold; ctx.font = FONT_B; ctx.textAlign = 'right'; ctx.fillText('M', W - 4, 10); ctx.font = FONT; ctx.textAlign = 'left'; }
       // zaman ekseni: gün değişince tarih yazılır; dikey ızgara bütün pencerelerden geçer
@@ -527,7 +554,7 @@
         if ((i % every) !== 0) continue;
         const x = xOf(i); if (x < 24 || x > pw - 24) continue;
         const t = this.data[i].t, dk = dayKey(t);
-        ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, top); ctx.lineTo(Math.round(x) + 0.5, ph); ctx.stroke();
+        if (PREF.grid) { ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, top); ctx.lineTo(Math.round(x) + 0.5, ph); ctx.stroke(); }
         const newDay = iv < DAY && prevDay !== null && dk !== prevDay;
         ctx.fillStyle = newDay ? C.text : C.axis;
         ctx.fillText(newDay ? dLabel(t) : tLabel(t), x, H - 6);
@@ -801,32 +828,33 @@
       const lastK = this.data[n - 1];
       {
         const yr = yOf(lastK.c), y = Math.round(yr) + 0.5, inView = yr >= top && yr <= top + priceH;
-        if (inView) {
+        if (inView && PREF.lastTag) {
           ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(245,226,162,0.35)';
           ctx.beginPath(); ctx.moveTo(Math.max(0, Math.min(pw, xOf(n - 1))), y); ctx.lineTo(pw, y); ctx.stroke(); ctx.restore();
           let cd = '';
-          if (this.o.countdown && iv < 7 * DAY) {
+          if (this.o.countdown && PREF.countdown && iv < 7 * DAY) {
             const left = lastK.t + iv - Date.now();
             if (left > 0 && left <= iv) { const s = Math.floor(left / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60); cd = (hh ? hh + ':' + pad2(mm) : pad2(mm)) + ':' + pad2(s % 60); }
           }
-          const bh = cd ? 32 : 18, by = clampN(y - 9, 0, H - bh);
+          const bh = cd ? tagH + FS + 1 : tagH, by = clampN(y - tagH / 2, 0, H - bh);
           ctx.fillStyle = lastK.c >= lastK.o ? C.up : C.down;
-          ctx.fillRect(pw + 2, by, aw - 4, bh);
+          ctx.fillRect(pw + 1, by, aw - 2, bh);
           ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(NF(pd).format(lastK.c), pw + 6, by + 9.5);
-          if (cd) { ctx.font = FONT_S; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(cd, pw + 6, by + 24); ctx.font = FONT; }
+          ctx.fillText(NF(pd).format(lastK.c), lx - 2, by + tagH / 2 + 0.5);
+          if (cd) { ctx.font = FONT_S; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(cd, lx - 2, by + tagH + FS / 2 - 1); ctx.font = FONT; }
           ctx.textBaseline = 'alphabetic';
         }
       }
       for (const tg of drawTags.concat(axisTags)) {
-        ctx.fillStyle = tg.color; ctx.fillRect(pw + 2, tg.y - 9, aw - 4, 18);
+        ctx.fillStyle = tg.color; ctx.fillRect(pw + 1, tg.y - tagH / 2, aw - 2, tagH);
         ctx.fillStyle = '#0a0a0c'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.font = FONT_B;
-        ctx.fillText(tg.txt, pw + 6, tg.y + 0.5);
+        ctx.fillText(tg.txt, lx - 2, tg.y + 0.5);
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
       }
 
       // alt pencereler
+      let subW = 0;
       const hv = this.hover >= start && this.hover <= end ? this.hover : -1;
       const at = hv >= 0 ? hv : n - 1;
       for (const pn of panes) {
@@ -880,7 +908,7 @@
         ctx.fillStyle = C.axis; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = FONT_S;
         const fmtS = v => (a.m.fmt === 'vol' ? compact(v) : NF(decAbs(Math.max(Math.abs(mx), Math.abs(mn)))).format(v));
         const marks = lvls.length ? lvls : [mx - (mx - mn) * 0.1, mn + (mx - mn) * 0.1];
-        marks.forEach(v => { const y = yf(v); if (y > y0 + 6 && y < y1 - 6) ctx.fillText(fmtS(v), pw + 8, y); });
+        marks.forEach(v => { const y = yf(v); if (y > y0 + 6 && y < y1 - 6) { const tx = fmtS(v); subW = Math.max(subW, ctx.measureText(tx).width); ctx.fillText(tx, lx, y); } });
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
         pn.fmt = fmtS;
       }
@@ -898,9 +926,9 @@
           const y = Math.round(hy) + 0.5;
           ctx.save(); ctx.strokeStyle = C.cross; ctx.setLineDash([3, 3]);
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); ctx.restore();
-          ctx.fillStyle = C.tag; ctx.fillRect(pw + 2, y - 9, aw - 4, 18);
+          ctx.fillStyle = C.tag; ctx.fillRect(pw + 1, y - tagH / 2, aw - 2, tagH);
           ctx.fillStyle = C.goldHi; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(txt, pw + 6, y + 0.5); ctx.textBaseline = 'alphabetic';
+          ctx.fillText(txt, lx - 2, y + 0.5); ctx.textBaseline = 'alphabetic';
         }
         const tt = iv >= DAY ? tLabel(this.data[hv].t)
           : AD.fixDate(new Date(this.data[hv].t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz }));
@@ -933,9 +961,26 @@
       this.frame = { at, k, chg, when, o: fP(k.o), h: fP(k.h), l: fP(k.l), c: fP(k.c), items, panes: [{ id: 'price', y0: 0, y1: mainH }].concat(panes.map(p => ({ id: p.id, y0: p.y0, y1: p.y1 }))) };
       if (this.o.onFrame) this.o.onFrame(this.frame);
       else if (this.o.legend) this._canvasLegend(this.frame, pw);
+      // fiyat ölçeği genişliği bir sonraki kare için: en uzun etiket sığsın
+      this._dec = pd; this._hl = [hi, lo]; this._subW = subW;
+      if (this.o.axisW === 'auto' && aw < 130 && Math.ceil(subW + (FS <= 11 ? 12 : 16)) > aw) this.req();
       // görünüm değişti mi (araç çubuğundaki "son muma git" düğmesi için)
       const scrolled = this.offset > 1.5, manual = !this.autoY;
       if (this.o.onView && (scrolled !== this.scrolled || manual !== this.manual)) { this.scrolled = scrolled; this.manual = manual; this.o.onView({ scrolled, manual }); }
+    }
+    /* Fiyat ölçeğinin genişliği: sabit sayı ya da 'auto' (en uzun fiyat etiketi + boşluk; küçük değişimlerde titremez) */
+    _axisW(ctx, n) {
+      if (this.o.axisW !== 'auto') return this.o.axisW;
+      const k = this.data[n - 1];
+      if (!k) return this._aw || 56;
+      ctx.font = FONT;
+      const d = this._dec != null ? this._dec : Math.max(2, decAbs(k.c));
+      const ref = this._hl ? Math.max(Math.abs(this._hl[0]), Math.abs(this._hl[1]), Math.abs(k.c)) : Math.abs(k.c) * 1.05;
+      let w = Math.max(ctx.measureText(NF(d).format(ref)).width, ctx.measureText(NF(d).format(-Math.abs(this._hl ? this._hl[1] : 0))).width * (this._hl && this._hl[1] < 0 ? 1 : 0), this._subW || 0);
+      let aw = clampN(Math.ceil(w + (FS <= 11 ? 12 : 16)), 40, 130);
+      if (this._aw && aw <= this._aw && aw > this._aw - 10) aw = this._aw;
+      this._aw = aw;
+      return aw;
     }
     /* HTML katmanı olmayan grafikler (ana sayfa) için tuvale açıklama */
     _canvasLegend(f, pw) {
@@ -967,7 +1012,7 @@
       x.fillStyle = '#eab654'; x.textAlign = 'right'; x.fillText('Altın Düşünce', c.width - Math.round(10 * s), h + foot / 2);
       return c;
     }
-    destroy() { if (this.ro) this.ro.disconnect(); this.stopMotion(); }
+    destroy() { if (this.ro) this.ro.disconnect(); this.stopMotion(); ALL.delete(this); }
   }
   AD.Chart = Chart;
 

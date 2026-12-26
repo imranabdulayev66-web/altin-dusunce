@@ -33,6 +33,7 @@
 <main id="ana" class="wrap term">
   <h1 data-i18n="gr.h1" class="sr">Grafik</h1>
   <div class="card chart-card term-card" id="gr-card">
+    <div class="term-top">
     <div class="term-head">
       <button type="button" class="sym-btn" id="gr-sym-btn" aria-haspopup="dialog" data-i18n-attr="aria-label:gr.sym" aria-label="Sembol seç"><span class="sym-t"><b id="gr-sym">BTC/USDT</b><span id="gr-name" class="small dim"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="term-px"><b id="gr-price" class="num">—</b><span id="gr-chg" class="small"></span></div>
@@ -43,6 +44,7 @@
       <select id="gr-type" class="type-sel" data-i18n-attr="aria-label:ch.type" aria-label="Grafik türü"></select>
     </div>
     <div id="gr-tools"></div>
+    </div>
     <div id="gr-err"></div>
     <div class="cv-wrap term-cv" id="gr-cv"><canvas id="gr-chart" data-i18n-attr="aria-label:gr.h1" aria-label="Grafik"></canvas></div>
     <p class="small dim term-foot" id="gr-status" role="status"></p>

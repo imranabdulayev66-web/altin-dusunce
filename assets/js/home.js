@@ -89,7 +89,7 @@
 
   /* ---------- Canlı piyasa ---------- */
   async function btc() {
-    const chart = new AD.Chart($('#home-chart'), { space: 7, rightPad: 2, axisW: 76 });
+    const chart = new AD.Chart($('#home-chart'), { space: 7, rightPad: 2 });
     try {
       const k = await AD.data.klines('BTCUSDT', '1h', { limit: 72 });
       chart.setData(k.rows);
