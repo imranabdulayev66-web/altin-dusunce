@@ -36,7 +36,7 @@
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
   AD.chartIcon = svg;
   const TOOL_KEY = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', fib: 'ch.fib' };
-  const PALETTE = ['#eab654', '#ffd166', '#ff9f5a', '#ff6f6f', '#ff7ac0', '#c38bff', '#8fb8ff', '#5ab8ff', '#7fe3b5', '#40de9a', '#e2d3b4', '#ffffff'];
+  const PALETTE = ['#eab654', '#ffd166', '#ff9f5a', '#ff6f6f', '#ff7ac0', '#c38bff', '#8fb8ff', '#5ab8ff', '#7fe3b5', '#40de9a', '#c7d0e0', '#ffffff'];
   const MAX_SUB = 6;
   const norm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
   const tr = (key, fb) => { const v = T(key); return v === key ? fb : v; };

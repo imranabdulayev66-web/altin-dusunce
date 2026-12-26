@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "8"
+V = "9"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -40,7 +40,7 @@ def head(tk, dk, search):
 <meta name="claude:search" content="{html.escape(search, quote=True)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{T(dk)}" data-i18n-attr="content:{dk}">
-<meta name="theme-color" content="#0d0905">
+<meta name="theme-color" content="#0a0e16">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Altın Düşünce">
 <meta property="og:title" content="{T(tk)}">
@@ -143,8 +143,8 @@ INDEX = f"""<main id="ana">
   <div class="wrap">
     {I('h2', 'home.featTitle', '')}
     <div class="feat-grid">
-      <a class="card feat" href="piyasa.html"><div class="ico">{ICON['market']}</div>{I('h3', 'home.f1t')}{I('p', 'home.f1d')}</a>
-      <a class="card feat" href="ogren.html"><div class="ico">{ICON['learn']}</div>{I('h3', 'home.f2t')}{I('p', 'home.f2d')}</a>
+      <a class="card feat f-sky" href="piyasa.html"><div class="ico">{ICON['market']}</div>{I('h3', 'home.f1t')}{I('p', 'home.f1d')}</a>
+      <a class="card feat f-teal" href="ogren.html"><div class="ico">{ICON['learn']}</div>{I('h3', 'home.f2t')}{I('p', 'home.f2d')}</a>
       <a class="card feat" href="lab.html"><div class="ico">{ICON['lab']}</div>{I('h3', 'home.f3t')}{I('p', 'home.f3d')}</a>
     </div>
   </div>
@@ -540,9 +540,9 @@ NF = {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 50% -10%,rgba(255,196,92,.22),transparent 60%),#0d0905;color:#fdf7ea;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 50% -10%,rgba(255,196,92,.16),transparent 60%),#0a0e16;color:#f1f4fa;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px}
 h1{font-size:clamp(28px,6vw,44px);margin:0 0 10px}
-p{color:#e2d3b4;margin:0 0 22px}
+p{color:#c7d0e0;margin:0 0 22px}
 a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;margin:4px;border-radius:999px;font-weight:700;text-decoration:none}
 .a1{background:linear-gradient(100deg,#b27b25,#eebf57 22%,#fff0c2 48%,#f1c25a 72%,#b27b25);color:#1d1405}
 .a2{border:1px solid rgba(246,206,120,.3);color:#ffe39b}

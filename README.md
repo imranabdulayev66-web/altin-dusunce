@@ -1,6 +1,8 @@
 # Altın Düşünce
 
-Kripto paralar, altın ve gümüş piyasalarını yeni başlayanlara sade dille anlatan, geçmiş veriyle işlem pratiği yaptıran eğitim platformu. Marka yönü: sıcak siyah zemin, parlak metalik altın, İmran Abdullayev · Altın Düşünce kanal logosu.
+Kripto paralar, altın ve gümüş piyasalarını yeni başlayanlara sade dille anlatan, geçmiş veriyle işlem pratiği yaptıran eğitim platformu. Marka yönü: hafif mavi alt tonlu "gece siyahı" zemin, parlak metalik altın, İmran Abdullayev · Altın Düşünce kanal logosu.
+
+**Renkler (Aralık 2026):** Zemin kahverengiye çalan siyah yerine hafif mavi alt tonlu gece siyahıdır (`--bg: #0a0e16`): logo ve marka siyah-altın kalır, ama göz daha az yorulur, altın daha parlak görünür. Mavi/lacivert güven, sakinlik ve odak; altın değer ve başarı hissi verir; turkuaz ve gök mavisi ferahlık ve çeşitlilik katar (ana sayfa bölüm simgeleri: Piyasa mavi, Öğrenme turkuaz, Lab altın). Altın yalnızca önemli düğme ve vurgularda kullanılır ki değerini korusun. Yazılar saf beyaz değil, yumuşak beyaz ve gri-mavidir (`--ink`, `--ink2`, `--ink3`). Bütün renkler `assets/css/site.css` başındaki değişkenlerden ve grafik için `assets/js/chart.js` içindeki `C` nesnesinden gelir.
 
 Site 15 dilde açılır: Türkçe, Azərbaycanca, English, Русский, Deutsch, Français, Español, Português, العربية (sağdan sola), हिन्दी, 中文, 日本語, 한국어, Tiếng Việt, Bahasa Indonesia.
 
@@ -86,6 +88,7 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 
 - Grafik motoru (`assets/js/chart.js`) sıfırdan yazılmıştır; başka bir şirketin kodu, adı, logosu ya da tasarımı kullanılmaz.
 - Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Çift dokunuş ya da ↺ her şeyi sıfırlar.
+- **İki parmak:** parmakların ortasındaki mum parmakların altında kalır (TradingView gibi); en son mum ekrandayken sağ kenar sabit kalır (küçültünce sağda boşluk açılmaz). İki parmakla birlikte kaydırmak grafiği birebir kaydırır; parmaklardan biri kalkınca kalan parmakla kaydırma sıçramadan sürer. İki parmak fiyat ölçeğinin üstündeyse fiyat ölçeği yakınlaşır. Grafiğin ve üstündeki yazıların üstünde tarayıcının kendi sayfa büyütmesi (iPhone Safari dahil) çalışmaz. Fare tekerleği de imlecin altındaki mumu yerinde tutar. Telefonda en fazla yaklaşık 280 mum görünecek kadar uzaklaşılır.
 - **Dokunmatik ekranda:** grafiğin üstünde yukarı-aşağı kaydırmak sayfayı kaydırır (grafik bozulmaz); sağa-sola kaydırmak grafiği kaydırır. Fiyat ölçeğini değiştirmek için sağdaki fiyatlara basılı tutup sürüklenir (zaman ölçeği için alttaki saatlere); grafik alanında basılı tutup sürüklemek grafiği her yöne taşır. Fareyle ve tam ekranda eksenler hemen sürüklenir.
 - Elle ölçekte sağ üstte **Oto** düğmesi çıkar (ya da ölçeğe çift dokunulur): otomatik ölçeğe döner. Elle ölçekte mumların en az yarısı hep ekranda kalır, dikey ölçek aşırı büyüyüp küçülmez.
 - Telefon yan çevrilince grafik sayfası kendiliğinden tam ekran olur (üst çubuk tek satır, sağa kayar); dik tutunca geri döner. Tam ekrandan çıkış düğmesi her zaman görünür. Kısa grafikte gösterge satırları fiyat alanının %42'sinden fazlasını kaplayacaksa kendiliğinden gizli başlar.
@@ -147,6 +150,7 @@ python3 tools/check_term.py /tmp/term tr,ar,en      # grafik sayfası: veri, çi
 python3 tools/check_touch.py /tmp/touch tr          # telefon dokunuşları, yan çevirme, log/% ölçek, izleme listesi, şablonlar
 python3 tools/check_hours.py /tmp/hours tr,ar,en    # piyasa saatleri: seanslar, hafta sonu, UTC, yarım saatlik dilim, piyasa şeridi
 python3 tools/check_seans.py /tmp/seans tr,ar,en    # grafikte gösterge satırlarını gizleme oku ve seans şeritleri
+python3 tools/check_pinch.py                        # iki parmakla yakınlaştırma / kaydırma ve fare tekerleği (gerçek dokunma olaylarıyla)
 python3 tools/check_nav.py                          # üst menü 15 dilde 861–1280 px genişlikte tek satıra sığıyor mu
 python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
@@ -173,6 +177,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.5 | Telefonda kaydırma düzeltmesi, Oto düğmesi, yan çevirince tam ekran; log / yüzde ölçek, izleme listesi, gösterge şablonları | Hazır |
 | V4.6 | Piyasa saatleri: seanslar senin saatinle, kesişimler, kriptoda en yoğun saatler (gerçek veriden), yoğunluk haritası; piyasa sayfasında seans şeridi | Hazır |
 | V4.7 | Gösterge satırlarını gizleme oku (alt pencere adlarıyla birlikte, seçim saklanır), yatay telefonda kendiliğinden gizli; grafikte seans şeritleri (ince şerit ya da arka plan, seans seans aç/kapa) | Hazır |
+| V4.8 | İki parmakla yakınlaştırma düzeltmesi (yakınlaştırma noktası hatası, kaybolan dokunuş kayıtları, biri kalkınca devam, canlı uçta sağ kenar sabit, fiyat ölçeğinde iki parmak, iPhone sayfa büyütmesi engeli); yeni renkler: gece siyahı + altın, mavi ve turkuaz vurgular | Hazır |
 | V5 | Ücretli değerlendirme: erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Hesaplar açılınca etkinleşir |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

@@ -9,9 +9,9 @@
   'use strict';
   const AD = window.AD = window.AD || {};
   const C = {
-    up: '#40de9a', down: '#ff6f6f', grid: 'rgba(255,236,200,0.06)', axis: '#ad9a7a', text: '#e2d3b4',
+    up: '#40de9a', down: '#ff6f6f', grid: 'rgba(170,190,235,0.065)', axis: '#8d99af', text: '#c7d0e0',
     gold: '#eab654', goldHi: '#ffe39b', cross: 'rgba(245,226,162,0.55)', volUp: 'rgba(64,222,154,0.30)', volDown: 'rgba(255,111,111,0.30)',
-    sep: 'rgba(255,236,200,0.12)', hline: '#8fd3ff', tline: '#ffd166', ray: '#c9a7ff', rect: '#8fd3ff', fib: '#eab654', line: '#f3c766', tag: '#2a2a31'
+    sep: 'rgba(170,190,235,0.13)', hline: '#8fd3ff', tline: '#ffd166', ray: '#c9a7ff', rect: '#8fd3ff', fib: '#eab654', line: '#f3c766', tag: '#1d2536'
   };
   /* Fiyat ölçeği ve eksen yazıları: küçük / orta / büyük (uygulama ayarı, bütün grafiklerde geçerli) */
   const SIZES = { s: [11, 10], m: [12, 11], l: [13, 12] };
@@ -95,7 +95,7 @@
       this.cv = canvas;
       canvas.setAttribute('dir', 'ltr');
       this.ctx = canvas.getContext('2d');
-      this.o = Object.assign({ volume: true, interactive: true, axisW: 'auto', timeH: 22, minSpace: 2, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
+      this.o = Object.assign({ volume: true, interactive: true, axisW: 'auto', timeH: 22, minSpace: 1, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
         wheelZoom: false, touchAll: false, countdown: false, type: 'candle',
         onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null }, opt || {});
       this.type = TYPES.indexOf(this.o.type) >= 0 ? this.o.type : 'candle';
@@ -221,10 +221,18 @@
       if (fi != null) this._anchor(fi, x);
       this.req();
     }
+    /* fi. mum x noktasında dursun: xOf(fi) = pw - (rp + .5 + R - fi) * space = x  →  R = fi - rp - .5 + (pw - x) / space */
     _anchor(fi, x) {
       const L = this.L; if (!L) return;
-      const R = fi + this.o.rightPad + 0.5 - (L.pw - x) / this.space;   // x = pw - (rp + .5 + R - fi) * space
+      const R = fi - this.o.rightPad - 0.5 + (L.pw - x) / this.space;
       this.offset = this.count() - 1 - R;
+    }
+    /* iki parmaktan biri kalkınca kalan parmakla kaydırma sıçramadan sürer */
+    _resume() {
+      const q = [...this.ptr.values()][0]; if (!q) return;
+      if (this._minOff != null) this.offset = clampN(this.offset, this._minOff, this._maxOff);
+      this.drag = { x: q.x, y: q.y, off: this.offset, s: this.space, yz: this.yZoom, ys: this.yShift, moved: true, mode: 'pan', touch: true, all: this._all(),
+        held: false, block: true, axis: null, scrub: false, hist: [{ t: now(), off: this.offset }] };
     }
     scrollToLatest() {
       this.stopMotion();
@@ -285,6 +293,8 @@
         const p = local(e), touch = e.pointerType !== 'mouse', all = this._all();
         this.active = true;
         this.stopMotion();
+        // yeni bir dokunuşun ilk parmağı: önceki dokunuşlardan kalmış (kalkışı kaçmış) kayıtlar silinir; yoksa tek parmak "iki parmak" sanılıp grafik fırlar
+        if (e.isPrimary) { this.ptr.clear(); this.pinch = null; this._scrolled = false; }
         this.ptr.set(e.pointerId, p);
         this.lpFired = false;
         cancelLp(); cancelHold();
@@ -320,9 +330,17 @@
         }
         if (this.ptr.size === 2) {
           cancelLp(); cancelHold(); endFx();
-          const a = [...this.ptr.values()], mx = (a[0].x + a[1].x) / 2;
-          this.pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), s: this.space, fi: L ? this._fIdx(Math.min(mx, L.pw)) : null };
-          this.drag = null;
+          // tarayıcı sayfayı gerçekten kaydırmaya başladıysa (dokunuş artık iptal edilemiyor) karışma; başlamadıysa iki parmak grafiğindir
+          if (!(this.drag && this.drag.mode === 'none' && this._scrolled)) {
+            const a = [...this.ptr.values()], mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+            const onY = !!(L && mx > L.pw && my < L.mainH);           // iki parmak fiyat ölçeğinin üstünde: fiyat ölçeği yakınlaşır
+            if (onY && this.autoY) this._fixNow(null);
+            // en son mum ekrandaysa (canlı uç) sağ kenar sabit kalır: küçültünce sağda boşluk açılmaz, büyütünce son mum kaybolmaz
+            const pin = !onY && this.offset <= 0.5 && this.offset >= -0.5;
+            this.pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), dy: Math.abs(a[0].y - a[1].y), mx0: mx, s: this.space, yz: this.yZoom, off: this.offset,
+              mode: onY ? 'y' : 'x', pin, fi: L ? this._fIdx(Math.min(mx, L.pw)) : null, live: false };
+            this.drag = null; this.hover = -1;
+          }
         }
         try { cv.setPointerCapture(e.pointerId); } catch (err) { /* yok */ }
       });
@@ -330,13 +348,17 @@
         const p = local(e);
         if (this.ptr.has(e.pointerId)) this.ptr.set(e.pointerId, p);
         if (this.pinch && this.ptr.size === 2) {
-          const a = [...this.ptr.values()];
+          const P = this.pinch, a = [...this.ptr.values()];
           const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2;
-          if (this.pinch.d > 10) {
-            this.space = clampN(this.pinch.s * d / this.pinch.d, this.o.minSpace, this.o.maxSpace);
-            if (this.pinch.fi != null && this.L) this._anchor(this.pinch.fi, Math.min(mx, this.L.pw));   // iki parmağın ortası yerinde kalır
-            this.req();
+          if (!P.live) { if (Math.abs(d - P.d) < 3 && Math.abs(mx - P.mx0) < 3) return; P.live = true; }   // parmak titremesi yakınlaştırmasın
+          if (P.mode === 'y') {
+            this.yZoom = clampN(P.yz * Math.max(24, P.dy) / Math.max(24, Math.abs(a[0].y - a[1].y)), YZ_MIN, YZ_MAX);
+          } else if (P.d > 10) {
+            this.space = clampN(P.s * d / P.d, this.o.minSpace, this.o.maxSpace);
+            if (P.pin) this.offset = Math.max(P.off, P.off + (mx - P.mx0) / this.space);   // sağ kenar sabit; iki parmakla sağa çekince geçmişe kayar
+            else if (P.fi != null && this.L) this._anchor(P.fi, Math.min(mx, this.L.pw));   // parmakların ortasındaki mum parmakların altında kalır
           }
+          this.req();
           return;
         }
         const dg = this.drag;
@@ -375,8 +397,10 @@
         const p = local(e), d = this.drag;
         const wasTap = d && !d.moved && !(d.held && d.axis) && this.ptr.size === 1 && !this.lpFired;
         cancelLp(); cancelHold();
+        const hadPinch = !!this.pinch;
         this.ptr.delete(e.pointerId);
         if (this.ptr.size < 2) this.pinch = null;
+        if (hadPinch && this.ptr.size === 1) this._resume();
         if (this.ptr.size === 0) {
           if (wasTap) this._tap(p, e.pointerType);
           else if (d && d.moved && d.mode === 'pan' && !d.scrub && !this.lpFired) this._fling(d.hist);
@@ -384,9 +408,26 @@
         }
       };
       cv.addEventListener('pointerup', end);
-      cv.addEventListener('pointercancel', e => { cancelLp(); cancelHold(); this.ptr.delete(e.pointerId); if (this.ptr.size < 2) this.pinch = null; if (!this.ptr.size) { this.drag = null; endFx(); } });
-      // basılı tutup sürüklerken, imleçle gezerken ya da iki parmakla yakınlaştırırken sayfa kaymasın
-      cv.addEventListener('touchmove', e => { const d = this.drag; if (e.cancelable && ((d && (d.block || d.all)) || this.pinch)) e.preventDefault(); }, { passive: false });
+      const cancel = e => {
+        if (!this.ptr.has(e.pointerId)) return;
+        cancelLp(); cancelHold();
+        const hadPinch = !!this.pinch;
+        this.ptr.delete(e.pointerId); if (this.ptr.size < 2) this.pinch = null;
+        if (hadPinch && this.ptr.size === 1) this._resume();
+        if (!this.ptr.size) { this.drag = null; endFx(); }
+      };
+      cv.addEventListener('pointercancel', cancel);
+      cv.addEventListener('lostpointercapture', e => { if (e.pointerType !== 'mouse') cancel(e); });
+      // basılı tutup sürüklerken, imleçle gezerken ya da iki parmakla yakınlaştırırken sayfa kaymasın, sayfa büyümesin
+      cv.addEventListener('touchmove', e => {
+        if (!e.cancelable) { this._scrolled = true; return; }        // tarayıcı kaydırmaya başlamış
+        const d = this.drag; if ((d && (d.block || d.all)) || this.pinch || e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      cv.addEventListener('touchstart', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+      // iPhone Safari'nin kendi sayfa büyütme hareketi (gesture*) grafiğin ve üstündeki yazıların üstünde çalışmasın
+      const host = cv.parentElement || cv;
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => host.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+      if (host !== cv) host.addEventListener('touchstart', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
       cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { this.hover = -1; this.pp = null; this.active = this.o.wheelZoom === true; this.req(); } });
       cv.addEventListener('contextmenu', e => { if (this.lpFired || this.lp) e.preventDefault(); });
       cv.addEventListener('wheel', e => {
@@ -953,7 +994,7 @@
         if (ln.label) {
           ctx.font = FONT_B;
           const tw = ctx.measureText(ln.label).width + 10;
-          ctx.fillStyle = 'rgba(7,7,8,0.78)'; ctx.fillRect(4, y - 19, tw, 16);
+          ctx.fillStyle = 'rgba(7,10,17,0.78)'; ctx.fillRect(4, y - 19, tw, 16);
           ctx.fillStyle = ln.color || C.gold; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           ctx.fillText(ln.label, 9, y - 10.5);
           ctx.font = FONT; ctx.textBaseline = 'alphabetic';
@@ -1030,7 +1071,7 @@
         pn.yf = yf; pn.inv = y => mx - (y - y0 - 4) / (h - 8) * (mx - mn); pn.mn = mn; pn.mx = mx;
         ctx.save(); ctx.beginPath(); ctx.rect(0, y0, pw, h); ctx.clip();
         if (a.m.zone && lvls.length >= 2) { ctx.fillStyle = 'rgba(195,139,255,0.06)'; const ya = yf(Math.max(lvls[0], lvls[1])), yb = yf(Math.min(lvls[0], lvls[1])); ctx.fillRect(0, ya, pw, yb - ya); }
-        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,236,200,0.22)';
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(170,190,235,0.24)';
         lvls.forEach(v => { const y = Math.round(yf(v)) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); });
         ctx.restore();
         if (!a.s.hide) {
@@ -1159,7 +1200,7 @@
       let text = [line1 + '   ' + parts.join('  ')];
       if (ctx.measureText(text[0]).width > room) { text = [line1, parts.join('  ')]; if (ctx.measureText(text[1]).width > room) text = [line1, parts.slice(0, 2).join('  '), parts.slice(2).join('  ')]; }
       let maxw = 0; for (const tx of text) maxw = Math.max(maxw, ctx.measureText(tx).width);
-      ctx.fillStyle = 'rgba(7,7,8,0.62)'; ctx.fillRect(4, 4, Math.min(pw - 8, maxw + 12), text.length * 16 + 6);
+      ctx.fillStyle = 'rgba(7,10,17,0.62)'; ctx.fillRect(4, 4, Math.min(pw - 8, maxw + 12), text.length * 16 + 6);
       text.forEach((tx, j) => { ctx.fillStyle = text.length > 1 && j === 0 ? (f.chg >= 0 ? '#7fe3b5' : '#ff9aa3') : C.text; ctx.fillText(tx, 10, 8 + j * 16); });
       ctx.textBaseline = 'alphabetic';
     }
@@ -1171,11 +1212,11 @@
       const c = document.createElement('canvas');
       c.width = w; c.height = h + foot;
       const x = c.getContext('2d');
-      x.fillStyle = '#0d0905'; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = '#0a0e16'; x.fillRect(0, 0, c.width, c.height);
       x.drawImage(this.cv, 0, 0);
-      x.fillStyle = 'rgba(255,236,200,0.08)'; x.fillRect(0, h, c.width, 1);
+      x.fillStyle = 'rgba(170,190,235,0.1)'; x.fillRect(0, h, c.width, 1);
       x.font = '600 ' + Math.round(13 * s) + 'px Montserrat, system-ui, sans-serif'; x.textBaseline = 'middle';
-      x.fillStyle = '#e2d3b4'; x.textAlign = 'left'; x.fillText(label || '', Math.round(10 * s), h + foot / 2);
+      x.fillStyle = '#c7d0e0'; x.textAlign = 'left'; x.fillText(label || '', Math.round(10 * s), h + foot / 2);
       x.fillStyle = '#eab654'; x.textAlign = 'right'; x.fillText('Altın Düşünce', c.width - Math.round(10 * s), h + foot / 2);
       return c;
     }

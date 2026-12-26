@@ -613,23 +613,23 @@
     cv.width = W; cv.height = Hh;
     const c = cv.getContext('2d'), sc = ev.sc, dirT = AD.rtl ? 'rtl' : 'ltr';
     c.direction = 'ltr';
-    const g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#2a1a0a'); g.addColorStop(1, '#0d0905');
+    const g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#16203a'); g.addColorStop(1, '#0a0e16');
     c.fillStyle = g; c.fillRect(0, 0, W, Hh);
     const rg = c.createRadialGradient(W * 0.5, 380, 40, W * 0.5, 380, 520); rg.addColorStop(0, 'rgba(255,196,92,0.22)'); rg.addColorStop(1, 'rgba(255,196,92,0)');
     c.fillStyle = rg; c.fillRect(0, 0, W, Hh);
     const gold = c.createLinearGradient(0, 0, W, 0); gold.addColorStop(0, '#b8862f'); gold.addColorStop(0.5, '#ffe39b'); gold.addColorStop(1, '#c9953a');
     c.textAlign = 'center'; c.fillStyle = gold; c.font = '800 64px Montserrat, system-ui, sans-serif';
     c.fillText('ALTIN DÜŞÜNCE', W / 2, 140);
-    c.fillStyle = '#e2d3b4'; c.font = '600 36px Montserrat, system-ui, sans-serif'; c.fillText('Challenge Lab', W / 2, 200);
+    c.fillStyle = '#c7d0e0'; c.font = '600 36px Montserrat, system-ui, sans-serif'; c.fillText('Challenge Lab', W / 2, 200);
     // halka
     const cx = W / 2, cy = 470, R = 190;
-    c.lineWidth = 34; c.strokeStyle = 'rgba(255,240,210,0.10)'; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 34; c.strokeStyle = 'rgba(170,190,235,0.12)'; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
     c.strokeStyle = gold; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sc.total / 100); c.stroke();
     c.fillStyle = '#fff6dc'; c.font = '800 150px Montserrat, system-ui, sans-serif'; c.fillText(String(sc.total), cx, cy + 50);
-    c.fillStyle = '#ad9a7a'; c.font = '600 40px Montserrat, system-ui, sans-serif'; c.fillText('/ 100', cx, cy + 110);
+    c.fillStyle = '#8d99af'; c.font = '600 40px Montserrat, system-ui, sans-serif'; c.fillText('/ 100', cx, cy + 110);
     c.direction = dirT;
     c.fillStyle = gold; c.font = '800 58px Montserrat, system-ui, sans-serif'; c.fillText(t('ev.lvl.' + sc.id).toLocaleUpperCase(AD.locale), W / 2, 760);
-    c.fillStyle = '#e2d3b4'; c.font = '600 34px Montserrat, system-ui, sans-serif';
+    c.fillStyle = '#c7d0e0'; c.font = '600 34px Montserrat, system-ui, sans-serif';
     c.fillText(AD.asset(P.symbol).b + ' · ' + F.date(utcDay(P.date), true) + ' · ' + ruleName(P.rules), W / 2, 830);
     if (ev.fit.ok) {
       c.font = '600 30px Montserrat, system-ui, sans-serif'; c.fillStyle = '#ffd98a';
@@ -639,7 +639,7 @@
         c.fillText(s2, W / 2, 920 + i * 52);
       });
     }
-    c.fillStyle = '#ad9a7a'; c.font = '500 26px Montserrat, system-ui, sans-serif';
+    c.fillStyle = '#8d99af'; c.font = '500 26px Montserrat, system-ui, sans-serif';
     c.fillText(t('ev.cardNote'), W / 2, Hh - 110);
     c.direction = 'ltr'; c.fillStyle = gold; c.font = '700 30px Montserrat, system-ui, sans-serif';
     c.fillText('imranabdulayev66-web.github.io/altin-dusunce', W / 2, Hh - 60);

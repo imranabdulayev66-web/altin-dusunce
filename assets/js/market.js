@@ -123,7 +123,7 @@
     };
     const n = pt(ang(v), r - 22);
     return '<svg class="gauge" viewBox="0 0 260 140" role="img" aria-label="' + v + '/100" dir="ltr">' +
-      arc(1, 23.5, '#e04747') + arc(26.5, 43.5, '#ff9a3d') + arc(46.5, 53.5, '#ad9a7a') + arc(56.5, 73.5, '#9fe0a8') + arc(76.5, 99, '#40de9a') +
+      arc(1, 23.5, '#e04747') + arc(26.5, 43.5, '#ff9a3d') + arc(46.5, 53.5, '#8d99af') + arc(56.5, 73.5, '#9fe0a8') + arc(76.5, 99, '#40de9a') +
       '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0].toFixed(1) + '" y2="' + n[1].toFixed(1) + '" stroke="#ffe39b" stroke-width="3" stroke-linecap="round"/>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#ffe39b"/></svg>';
   }
