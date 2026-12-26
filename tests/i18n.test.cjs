@@ -25,7 +25,7 @@ const tr = dicts.tr;
 for (const code of LANGS) {
   test('dil dosyası tam ve tutarlı: ' + code, () => {
     const d = dicts[code];
-    const need = Object.keys(tr).filter(k => CORE.includes(code) || !/^(g|cat)\./.test(k));
+    const need = Object.keys(tr).filter(k => CORE.includes(code) || !/^(g|cat|ixn)\./.test(k));
     const missing = need.filter(k => !(k in d));
     assert.deepStrictEqual(missing, [], code + ': eksik anahtarlar');
     for (const [k, v] of Object.entries(d)) {

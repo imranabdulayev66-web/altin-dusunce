@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "4"
+V = "5"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -423,16 +423,16 @@ HAKKINDA = f"""<main id="ana" class="wrap ab">
 
 page("index.html", "", "home.title", "home.desc",
      "Altın Düşünce ana sayfası: kripto, altın ve gümüş piyasalarını sade dille anlatan, siyah ve parlak altın renkli bir trading eğitim sitesi. Hareketli altın dalgalı kapakta AD kalkan logosu, canlı Bitcoin grafiği, piyasa kartları, Challenge Lab tanıtımı ve kanal bölümü vardır; 15 dil desteklenir.",
-     INDEX, ["chart", "home"])
+     INDEX, ["indicators", "chart", "home"])
 page("piyasa.html", "piyasa", "mk.title", "mk.desc",
      "Canlı kripto piyasa ekranı: fiyat, 24 saatlik değişim, hacim, oynaklık, normale göre aktivite ve alıcı payı, her birinin yanında sade açıklama. Korku ve açgözlülük göstergesi, sıralama çubukları, altın göstergesi ve haber akışı vardır. Kripto takip paneli, market dashboard.",
-     PIYASA, ["indicators", "chart", "glossary", "market"])
+     PIYASA, ["indicators", "chart", "chart-ui", "glossary", "market"])
 page("grafik.html", "grafik", "gr.title", "gr.desc",
      "Altın Düşünce grafik sayfası: canlı kripto ve altın göstergesi grafiği. Sembol arama, 1 dakikadan 1 haftaya zaman dilimleri, mum, Heikin Ashi, çubuk, çizgi ve alan grafik türleri; EMA, SMA, Bollinger, VWAP, RSI, MACD göstergeleri; yatay çizgi, trend çizgisi, ışın, dikdörtgen ve Fibonacci çizimleri; yakınlaştırma, tam ekran ve ekran görüntüsü. Uygulama olarak yüklenebilir. Online chart, canlı grafik.",
-     GRAFIK, ["indicators", "chart", "glossary", "terminal"])
+     GRAFIK, ["indicators", "chart", "chart-ui", "glossary", "terminal"])
 page("lab.html", "lab", "lab.title", "lab.desc",
      "Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda rapor ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü.",
-     LAB, ["indicators", "chart", "glossary", "sim", "rules", "evaluate", "pay", "lab"])
+     LAB, ["indicators", "chart", "chart-ui", "glossary", "sim", "rules", "evaluate", "pay", "lab"])
 page("ogren.html", "ogren", "learn.title", "learn.desc",
      "Öğrenme merkezi: hacim, volatilite, spread, likidite, drawdown, win rate, risk/ödül gibi trading terimlerinin sade açıklamalı sözlüğü. Arama kutusu ve kategori düğmeleri vardır; her göstergenin neyi ölçtüğü ve neyi ölçmediği anlatılır. Trading sözlüğü.",
      OGREN, ["glossary", "learn"])
@@ -488,7 +488,7 @@ SW = """/* Altın Düşünce — servis çalışanı: sayfa kabuğu çevrimdış
 const V = 'ad-""" + V + """';
 const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
   'assets/css/site.css?v=""" + V + """', 'assets/js/config.js?v=""" + V + """', 'assets/js/i18n.js?v=""" + V + """', 'assets/js/core.js?v=""" + V + """',
-  'assets/js/indicators.js?v=""" + V + """', 'assets/js/chart.js?v=""" + V + """', 'assets/js/glossary.js?v=""" + V + """', 'assets/js/terminal.js?v=""" + V + """',
+  'assets/js/indicators.js?v=""" + V + """', 'assets/js/chart.js?v=""" + V + """', 'assets/js/chart-ui.js?v=""" + V + """', 'assets/js/glossary.js?v=""" + V + """', 'assets/js/terminal.js?v=""" + V + """',
   'assets/img/logo-shield.png', 'assets/img/wordmark-main.png', 'assets/img/favicon-64.png', 'assets/fonts/montserrat-latin.woff'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -1,0 +1,402 @@
+/* Altın Düşünce — grafik araçları
+   Araç çubuğu (göstergeler, çizimler, geri al, ekran görüntüsü, tam ekran), grafik üstü yakınlaştırma düğmeleri,
+   ekran üstü gösterge satırları (değer, göster/gizle, ayar, kaldır), yazarak aranan gösterge paneli,
+   gösterge ayar penceresi (girdiler, renk, kalınlık, seviyeler). Seçimler cihazda saklanır. */
+(function () {
+  'use strict';
+  const AD = window.AD;
+  const T = (k, p) => (AD.t ? AD.t(k, p) : k);
+  const IND = () => window.ADInd;
+  const esc = s => AD.esc(String(s == null ? '' : s));
+  const ICON = {
+    ind: '<path d="M3 17l5-6 4 3 6-8 3 3"/><path d="M3 21h18" opacity=".45"/>',
+    h: '<path d="M3 12h18"/><circle cx="7" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+    t: '<path d="M4.5 18.5L19.5 5.5"/><circle cx="4.5" cy="18.5" r="2.2" fill="currentColor" stroke="none"/><circle cx="19.5" cy="5.5" r="2.2" fill="currentColor" stroke="none"/>',
+    ray: '<path d="M4.5 18.5L21 4"/><circle cx="4.5" cy="18.5" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+    rect: '<rect x="4" y="6" width="16" height="12" rx="1.5"/>',
+    fib: '<path d="M3 5h18M3 9.5h18M3 13h18M3 19h18" /><path d="M5 19L19 5" stroke-dasharray="2 2.5" opacity=".6"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
+    clear: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    snap: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    exit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+    zin: '<path d="M12 5v14M5 12h14"/>',
+    zout: '<path d="M5 12h14"/>',
+    reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>',
+    latest: '<path d="M6 6l6 6-6 6M13 6l6 6-6 6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    chevU: '<path d="M6 15l6-6 6 6"/>',
+    chevD: '<path d="M6 9l6 6 6-6"/>'
+  };
+  const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
+  AD.chartIcon = svg;
+  const TOOL_KEY = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', fib: 'ch.fib' };
+  const PALETTE = ['#eab654', '#ffd166', '#ff9f5a', '#ff6f6f', '#ff7ac0', '#c38bff', '#8fb8ff', '#5ab8ff', '#7fe3b5', '#40de9a', '#e2d3b4', '#ffffff'];
+  const MAX_SUB = 6;
+  const norm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  const tr = (key, fb) => { const v = T(key); return v === key ? fb : v; };
+  const fullName = id => tr('ixn.' + id, IND().CAT[id].abbr);
+  const plotLabel = pl => (pl.lab && /^(pl|in)\./.test(pl.lab) ? T(pl.lab) : pl.lab || pl.k);
+  const optLabel = (inp, v) => (inp.lab === 'src' ? T('src.' + v) : inp.lab === 'anc' ? T('anc.' + v) : v);
+  const plotStyle = (st, pl) => { const s = (st.st && st.st[pl.k]) || {}; return { c: s.c || pl.c, w: s.w || pl.w || 1.5, on: s.on !== false }; };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let seq = 0;
+  const newId = () => 's' + Date.now().toString(36) + (seq++).toString(36);
+  const isSub = s => IND().CAT[s.type] && IND().CAT[s.type].pane === 'sub';
+
+  /* ---------------- gösterge paneli (tek, paylaşılan) ---------------- */
+  let lib = null, owner = null, libCat = 'all', toastT = 0;
+  function toast(msg) {
+    const el = lib && lib.querySelector('.lib-toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+  function libSheet() {
+    if (lib) return lib;
+    const d = document.createElement('dialog');
+    d.className = 'sheet side ind-lib'; d.id = 'ind-sheet'; d.setAttribute('aria-labelledby', 'ind-title');
+    d.innerHTML = '<div class="sheet-in">' +
+      '<div class="sheet-head"><h3 id="ind-title">' + esc(T('ch.ind')) + '</h3><button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
+      '<label class="sr" for="ind-q">' + esc(T('ix.search')) + '</label><input id="ind-q" class="lib-q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(T('ix.searchPh')) + '">' +
+      '<div class="lib-cats" role="group" aria-label="' + esc(T('ix.cats')) + '"></div>' +
+      '<div class="lib-active"></div>' +
+      '<h4 class="ind-group lib-all-h"></h4><div class="lib-list"></div>' +
+      '<p class="small dim lib-note">' + esc(T('ix.tip')) + ' ' + esc(T('ch.indNote')) + '</p>' +
+      '<div class="lib-toast" role="status" aria-live="polite"></div></div>';
+    document.body.appendChild(d);
+    d.querySelector('.sheet-close').addEventListener('click', () => d.close());
+    d.addEventListener('click', e => {
+      if (e.target === d) { d.close(); return; }
+      const c = e.target.closest('[data-cat]'); if (c) { libCat = c.dataset.cat; renderLib(); return; }
+      const add = e.target.closest('[data-add]'); if (add && owner) { owner.add(add.dataset.add); return; }
+      const act = e.target.closest('[data-lact]'); if (act && owner) {
+        const id = act.closest('[data-id]') && act.closest('[data-id]').dataset.id, a = act.dataset.lact;
+        if (a === 'eye') owner.toggle(id); else if (a === 'set') owner.openSettings(id); else if (a === 'del') owner.remove(id); else if (a === 'reset') owner.reset();
+      }
+    });
+    d.querySelector('#ind-q').addEventListener('input', () => renderLib());
+    lib = d;
+    return d;
+  }
+  function renderLib() {
+    if (!lib || !owner) return;
+    const I = IND(), list = owner.list();
+    const cats = ['all'].concat(I.CATS);
+    lib.querySelector('.lib-cats').innerHTML = cats.map(c => '<button type="button" data-cat="' + c + '" aria-pressed="' + (c === libCat) + '">' + esc(c === 'all' ? T('ix.all') : T('ixc.' + c)) + '</button>').join('');
+    lib.querySelector('.lib-active').innerHTML = '<div class="lib-ah"><h4 class="ind-group">' + esc(T('ix.active')) + ' (' + list.length + ')</h4><button type="button" class="link-btn" data-lact="reset">' + esc(T('ix.reset')) + '</button></div>' +
+      (list.length ? '<div class="lib-on">' + list.map(s => {
+        const m = I.CAT[s.type], c = plotStyle(s, m.plots[0]).c;
+        return '<div class="lib-on-row' + (s.hide ? ' off' : '') + '" data-id="' + s.id + '"><span class="sw" style="background:' + c + '"></span><button type="button" class="lib-on-name" data-lact="set"><b>' + esc(I.shortLabel(s.type, s.p)) + '</b><span class="small dim">' + esc(fullName(s.type)) + '</span></button>' +
+          '<button type="button" class="ib" data-lact="eye" aria-pressed="' + !s.hide + '" aria-label="' + esc(T(s.hide ? 'ix.show' : 'ix.hide')) + '">' + svg(s.hide ? 'eyeOff' : 'eye') + '</button>' +
+          '<button type="button" class="ib" data-lact="set" aria-label="' + esc(T('ix.settings')) + '">' + svg('gear') + '</button>' +
+          '<button type="button" class="ib" data-lact="del" aria-label="' + esc(T('ix.remove')) + '">' + svg('x') + '</button></div>';
+      }).join('') + '</div>' : '<p class="small muted" style="margin:4px 0 0">' + esc(T('ix.none')) + '</p>');
+    const q = norm(lib.querySelector('#ind-q').value.trim());
+    const counts = {}; list.forEach(s => { counts[s.type] = (counts[s.type] || 0) + 1; });
+    const ids = Object.keys(I.CAT).filter(id => {
+      const m = I.CAT[id];
+      if (libCat !== 'all' && m.cat !== libCat) return false;
+      if (!q) return true;
+      const hay = norm(m.abbr + ' ' + fullName(id) + ' ' + tr('ixn.' + id, '') + ' ' + T('ixc.' + m.cat) + ' ' + id);
+      return q.split(/\s+/).every(w => hay.indexOf(w) >= 0);
+    });
+    lib.querySelector('.lib-all-h').textContent = T('ix.list') + ' (' + ids.length + ')';
+    lib.querySelector('.lib-list').innerHTML = ids.length ? ids.map(id => {
+      const m = I.CAT[id];
+      return '<button type="button" class="lib-row" data-add="' + id + '"><span class="lib-abbr">' + esc(m.abbr) + '</span><span class="lib-name">' + esc(fullName(id)) +
+        (m.by ? '<span class="small dim"> · ' + esc(m.by) + '</span>' : '') + '</span>' + (counts[id] ? '<span class="lib-cnt">×' + counts[id] + '</span>' : '') + '<span class="lib-plus">' + svg('plus') + '</span></button>';
+    }).join('') : '<p class="muted small" style="padding:10px 4px">' + esc(T('ix.empty')) + '</p>';
+  }
+
+  /* ---------------- ayar penceresi (tek, paylaşılan) ---------------- */
+  let setD = null, setCtx = null;
+  function setSheet() {
+    if (setD) return setD;
+    const d = document.createElement('dialog');
+    d.className = 'sheet st-sheet'; d.id = 'st-sheet'; d.setAttribute('aria-labelledby', 'st-title');
+    document.body.appendChild(d);
+    d.addEventListener('click', e => {
+      if (e.target === d) { d.close(); return; }
+      if (!setCtx) return;
+      const { ow, id } = setCtx;
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('sheet-close') || b.dataset.sact === 'done') { d.close(); return; }
+      if (b.dataset.sact === 'reset') { ow.resetOne(id); fillSettings(); return; }
+      if (b.dataset.sact === 'del') { ow.remove(id); d.close(); return; }
+      if (b.dataset.step) {
+        const inp = d.querySelector('input[data-k="' + b.dataset.k + '"]'); if (!inp) return;
+        const step = +inp.step || 1, v = (+inp.value || 0) + step * +b.dataset.step;
+        inp.value = String(Math.round(v * 1000) / 1000); inp.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+      if (b.dataset.sw) { ow.style(id, b.dataset.pk, { c: b.dataset.sw }); fillSettings(); return; }
+      if (b.dataset.wd) { ow.style(id, b.dataset.pk, { w: +b.dataset.wd }); fillSettings(); return; }
+      if (b.dataset.pal) { const box = d.querySelector('.st-pal[data-pk="' + b.dataset.pal + '"]'); if (box) box.hidden = !box.hidden; return; }
+    });
+    const onChange = e => {
+      if (!setCtx) return;
+      const { ow, id } = setCtx, el = e.target;
+      if (el.dataset.k) {
+        const s = ow.get(id); if (!s) return;
+        const m = IND().CAT[s.type], inp = m.inputs.find(x => x.k === el.dataset.k); if (!inp) return;
+        const v = inp.t === 'bool' ? el.checked : inp.t === 'sel' ? el.value : +el.value;
+        const p = Object.assign({}, s.p, { [inp.k]: v });
+        ow.update(id, { p: IND().params(s.type, p) });
+        if (e.type === 'change' && (inp.t === 'int' || inp.t === 'num')) el.value = String(ow.get(id).p[inp.k]);
+        syncTitle();
+      } else if (el.dataset.on) ow.style(id, el.dataset.on, { on: el.checked });
+      else if (el.dataset.lv != null) {
+        const s = ow.get(id), lv = (s.lv || IND().CAT[s.type].levels).slice(), v = +el.value;
+        if (isFinite(v)) { lv[+el.dataset.lv] = v; ow.update(id, { lv }); }
+      } else if (el.dataset.cc) ow.style(id, el.dataset.cc, { c: el.value });
+    };
+    d.addEventListener('input', onChange);
+    d.addEventListener('change', onChange);
+    d.addEventListener('close', () => { if (setCtx) setCtx.ow.save(); setCtx = null; });
+    setD = d;
+    return d;
+  }
+  function syncTitle() {
+    if (!setD || !setCtx) return;
+    const s = setCtx.ow.get(setCtx.id); if (!s) return;
+    const el = setD.querySelector('.st-sub'); if (el) el.textContent = IND().shortLabel(s.type, s.p);
+  }
+  function fillSettings() {
+    const d = setD, { ow, id } = setCtx, s = ow.get(id);
+    if (!s) { d.close(); return; }
+    const I = IND(), m = I.CAT[s.type], q = I.params(s.type, s.p);
+    const rows = m.inputs.map(inp => {
+      const lid = 'st-' + inp.k, lab = '<label for="' + lid + '">' + esc(T('in.' + inp.k)) + '</label>';
+      if (inp.t === 'bool') return '<div class="st-row">' + lab + '<input type="checkbox" class="tg" id="' + lid + '" data-k="' + inp.k + '"' + (q[inp.k] ? ' checked' : '') + '></div>';
+      if (inp.t === 'sel') return '<div class="st-row">' + lab + '<select id="' + lid + '" data-k="' + inp.k + '">' + inp.opts.map(v => '<option value="' + esc(v) + '"' + (v === q[inp.k] ? ' selected' : '') + '>' + esc(optLabel(inp, v)) + '</option>').join('') + '</select></div>';
+      const step = inp.t === 'int' ? 1 : inp.step || 0.1;
+      return '<div class="st-row">' + lab + '<div class="stepper"><button type="button" data-step="-1" data-k="' + inp.k + '" aria-label="−">−</button>' +
+        '<input type="number" id="' + lid + '" data-k="' + inp.k + '" inputmode="decimal" min="' + inp.min + '" max="' + inp.max + '" step="' + step + '" value="' + q[inp.k] + '">' +
+        '<button type="button" data-step="1" data-k="' + inp.k + '" aria-label="+">+</button></div></div>';
+    }).join('');
+    const styles = m.plots.map(pl => {
+      const st = plotStyle(s, pl);
+      return '<div class="st-row st-plot"><label class="st-on"><input type="checkbox" class="tg" data-on="' + pl.k + '"' + (st.on ? ' checked' : '') + '><span>' + esc(plotLabel(pl)) + '</span></label>' +
+        '<span class="st-ctl"><button type="button" class="st-color" data-pal="' + pl.k + '" style="background:' + st.c + '" aria-label="' + esc(T('ix.color')) + '"></button>' +
+        (pl.t === 'hist' ? '' : '<span class="st-w" role="group" aria-label="' + esc(T('ix.width')) + '">' + [1, 1.5, 2, 3].map(w => '<button type="button" data-wd="' + w + '" data-pk="' + pl.k + '" aria-pressed="' + (Math.abs(st.w - w) < 0.01) + '"><i style="height:' + Math.max(1, w) + 'px"></i></button>').join('') + '</span>') +
+        '</span></div><div class="st-pal" data-pk="' + pl.k + '" hidden>' + PALETTE.map(c => '<button type="button" data-sw="' + c + '" data-pk="' + pl.k + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') +
+        '<label class="st-custom"><input type="color" data-cc="' + pl.k + '" value="' + (/^#[0-9a-f]{6}$/i.test(st.c) ? st.c : '#eab654') + '"><span>' + esc(T('ix.color')) + '</span></label></div>';
+    }).join('');
+    const lv = s.lv || m.levels;
+    const levels = lv.length ? '<h4 class="ind-group">' + esc(T('ix.levels')) + '</h4><div class="st-lv">' + lv.map((v, i) => '<input type="number" inputmode="decimal" step="any" data-lv="' + i + '" value="' + v + '" aria-label="' + esc(T('ix.levels')) + ' ' + (i + 1) + '">').join('') + '</div>' : '';
+    d.innerHTML = '<div class="sheet-in"><div class="sheet-head"><div><h3 id="st-title">' + esc(fullName(s.type)) + (m.help ? ' <button type="button" class="qb" data-x="' + m.help + '" aria-label="' + esc(fullName(s.type)) + ' ?"></button>' : '') + '</h3>' +
+      '<div class="st-sub small dim">' + esc(I.shortLabel(s.type, s.p)) + '</div>' + (m.by ? '<div class="small dim">' + esc(T('ix.by', { name: m.by })) + '</div>' : '') + '</div>' +
+      '<button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
+      (rows ? '<h4 class="ind-group">' + esc(T('ix.inputs')) + '</h4><div class="st-list">' + rows + '</div>' : '') +
+      '<h4 class="ind-group">' + esc(T('ix.style')) + '</h4><div class="st-list">' + styles + '</div>' + levels +
+      '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-sact="reset">' + esc(T('ix.defaults')) + '</button><button type="button" class="btn btn-glass btn-sm st-del" data-sact="del">' + esc(T('ix.remove')) + '</button><span class="grow"></span><button type="button" class="btn btn-sm" data-sact="done">' + esc(T('ix.done')) + '</button></div></div>';
+  }
+  function openSettings(ow, id) {
+    if (!ow.get(id)) return;
+    const d = setSheet();
+    setCtx = { ow, id };
+    fillSettings();
+    if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  }
+
+  /* ---------------- ekran üstü gösterge satırları ---------------- */
+  function legendLayer(chart, ow, wrap) {
+    const box = document.createElement('div');
+    box.className = 'ch-legend'; box.setAttribute('dir', 'ltr');
+    wrap.appendChild(box);
+    // çok gösterge varsa satırlar daraltılabilir; telefonda (dar ekranda) kendiliğinden daralmış başlar
+    let sig = '', colPref = AD.store ? AD.store.get('ad.lg.col', null) : null;
+    const isCol = () => (colPref == null ? wrap.clientWidth < 600 : !!colPref);
+    const row = it => '<div class="lg-row' + (it.hide ? ' off' : '') + '" data-id="' + it.id + '"><button type="button" class="lg-name" data-gact="set" aria-label="' + esc(it.label + ' · ' + T('ix.settings')) + '">' + esc(it.label) + '</button>' +
+      '<span class="lg-vals"></span><span class="lg-acts">' +
+      '<button type="button" data-gact="eye" aria-label="' + esc(T(it.hide ? 'ix.show' : 'ix.hide')) + '">' + svg(it.hide ? 'eyeOff' : 'eye') + '</button>' +
+      '<button type="button" class="hv" data-gact="set" aria-label="' + esc(T('ix.settings')) + '">' + svg('gear') + '</button>' +
+      '<button type="button" class="hv" data-gact="del" aria-label="' + esc(T('ix.remove')) + '">' + svg('x') + '</button></span></div>';
+    function build(f) {
+      const main = f.items.filter(it => it.pane !== 'sub');
+      const many = main.length > 3, collapsed = isCol();
+      let html = '<div class="lg-pane lg-main" style="top:4px"><div class="lg-ohlc"><span class="lg-when"></span> <span class="lg-chg"></span> <span class="lg-o"></span></div>' +
+        (collapsed && many ? '' : main.map(row).join('')) +
+        (many ? '<button type="button" class="lg-more" data-gact="col" aria-expanded="' + !collapsed + '">' + svg(collapsed ? 'chevD' : 'chevU') + '<span>' + esc(collapsed ? T('ix.more', { n: main.length }) : T('ix.less')) + '</span></button>' : '') + '</div>';
+      for (const pn of f.panes.slice(1)) {
+        const it = f.items.find(x => x.id === pn.id); if (!it) continue;
+        html += '<div class="lg-pane" style="top:' + (pn.y0 + 2) + 'px">' + row(it) + '</div>';
+      }
+      box.innerHTML = html;
+    }
+    chart.o.onFrame = f => {
+      if (!f) { box.innerHTML = ''; sig = ''; return; }
+      const s = f.items.map(it => it.id + ':' + it.label + ':' + it.hide + ':' + it.vals.length).join('|') + '#' + f.panes.map(p => Math.round(p.y0)).join(',') + '#' + isCol() + '#' + AD.lang;
+      if (s !== sig) { sig = s; build(f); }
+      const set = (sel, txt) => { const el = box.querySelector(sel); if (el && el.textContent !== txt) el.textContent = txt; };
+      set('.lg-when', f.when);
+      const chg = box.querySelector('.lg-chg');
+      if (chg) { const t = AD.fmt ? AD.fmt.pct(f.chg) : (f.chg * 100).toFixed(2) + '%'; if (chg.textContent !== t) chg.textContent = t; chg.className = 'lg-chg ' + (f.chg >= 0 ? 'up' : 'down'); }
+      set('.lg-o', T('chart.o') + ' ' + f.o + '  ' + T('chart.h') + ' ' + f.h + '  ' + T('chart.l') + ' ' + f.l + '  ' + T('chart.c') + ' ' + f.c);
+      for (const it of f.items) {
+        const el = box.querySelector('.lg-row[data-id="' + it.id + '"] .lg-vals'); if (!el) continue;
+        const html = it.hide ? '' : it.vals.map(v => '<span style="color:' + v.c + '">' + esc(v.s) + '</span>').join(' ');
+        if (el._h !== html) { el._h = html; el.innerHTML = html; }
+      }
+    };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-gact]'); if (!b) return;
+      e.stopPropagation();
+      const a = b.dataset.gact;
+      if (a === 'col') { colPref = !isCol(); if (AD.store) AD.store.set('ad.lg.col', colPref); sig = ''; chart.draw(); return; }
+      const id = b.closest('[data-id]') && b.closest('[data-id]').dataset.id; if (!id) return;
+      if (a === 'set') ow.openSettings(id); else if (a === 'eye') ow.toggle(id); else if (a === 'del') ow.remove(id);
+    });
+    return { refresh() { sig = ''; chart.draw(); } };
+  }
+
+  /* ---------------- araç çubuğu + hepsini bağlayan nesne ----------------
+     AD.chartTools(chart, { bar, wrap, full, onFull, onDraw, tools, undo, onSnap, storeKey }) */
+  AD.chartTools = function (chart, o) {
+    o = o || {};
+    const KEY = o.storeKey || 'ad.chart.ind';
+    const tools = (o.tools || ['h', 't']).filter(k => TOOL_KEY[k]);
+    const I = IND();
+    let isFull = false;
+    const wheel0 = chart.o.wheelZoom;
+    // kayıtlı göstergeler (eski açık/kapalı biçimi de taşınır)
+    const norm1 = s => ({ id: s.id || newId(), type: s.type, p: I.params(s.type, s.p || {}), st: s.st || {}, lv: Array.isArray(s.lv) ? s.lv.filter(v => isFinite(v)) : undefined, hide: !!s.hide });
+    function load() {
+      const saved = AD.store ? AD.store.get(KEY, null) : null;
+      let list;
+      if (saved && saved.v === 2 && Array.isArray(saved.list)) list = saved.list;
+      else if (saved && typeof saved === 'object' && !Array.isArray(saved)) list = I.migrate(saved);
+      else list = I.DEFAULT_LIST.map(clone);
+      return list.filter(s => s && I.CAT[s.type]).map(norm1);
+    }
+    let studies = load();
+    let saveT = 0;
+    const save = () => { clearTimeout(saveT); saveT = 0; if (AD.store) AD.store.set(KEY, { v: 2, list: studies }); };
+    const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
+    const apply = () => { chart.setStudies(studies); sync(); if (lib && lib.open && owner === api) renderLib(); };
+
+    const bar = o.bar;
+    const tb = (act, key, label, extra) => '<button type="button" class="tb" data-act="' + act + '"' + (extra || '') + ' title="' + esc(T(key)) + '" aria-label="' + esc(T(key)) + '">' + svg(act) + (label ? '<span class="tl">' + esc(T(key)) + '</span>' : '') + '</button>';
+    bar.classList.add('ch-tools'); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', T('ch.tools'));
+    bar.innerHTML =
+      '<button type="button" class="tb" data-act="ind" aria-haspopup="dialog">' + svg('ind') + '<span>' + esc(T('ch.ind')) + '</span><b class="cnt"></b></button>' +
+      tools.map(k => tb(k, TOOL_KEY[k], k === 'h' || k === 't', ' aria-pressed="false"')).join('') +
+      (o.undo ? tb('undo', 'ch.undo') : '') +
+      tb('clear', 'ch.clear') +
+      '<span class="grow"></span>' +
+      (o.onSnap ? tb('snap', 'ch.snap') : '') +
+      '<button type="button" class="tb" data-act="full" aria-pressed="false" title="' + esc(T('ch.full')) + '" aria-label="' + esc(T('ch.full')) + '">' + svg('full') + '<span class="tl fl">' + esc(T('ch.full')) + '</span></button>';
+    const hint = document.createElement('div');
+    hint.className = 'ch-hint'; hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite');
+    bar.insertAdjacentElement('afterend', hint);
+    const $b = a => bar.querySelector('[data-act="' + a + '"]');
+    // tuvalin üstünde yakınlaştırma düğmeleri ve kısa bildirim
+    let zoomBox = null, toastEl = null, toastT2 = 0, toastAt = 0;
+    if (o.wrap) {
+      zoomBox = document.createElement('div');
+      zoomBox.className = 'ch-zoom'; zoomBox.setAttribute('role', 'group'); zoomBox.setAttribute('aria-label', T('ch.zoomGroup'));
+      zoomBox.innerHTML = [['zout', 'ch.zout'], ['zin', 'ch.zin'], ['reset', 'ch.reset'], ['latest', 'ch.latest']]
+        .map(([k, key]) => '<button type="button" data-z="' + k + '" title="' + esc(T(key)) + '" aria-label="' + esc(T(key)) + '"' + (k === 'latest' ? ' hidden' : '') + '>' + svg(k) + '</button>').join('');
+      o.wrap.appendChild(zoomBox);
+      zoomBox.addEventListener('click', e => {
+        const b = e.target.closest('[data-z]'); if (!b) return;
+        const z = b.dataset.z;
+        if (z === 'zin') chart.zoom(1.25); else if (z === 'zout') chart.zoom(0.8);
+        else if (z === 'reset') chart.resetView(); else if (z === 'latest') chart.scrollToLatest();
+      });
+      toastEl = document.createElement('div'); toastEl.className = 'ch-toast'; toastEl.setAttribute('aria-hidden', 'true');
+      o.wrap.appendChild(toastEl);
+    }
+    chart.o.onView = st => {
+      if (!zoomBox) return;
+      zoomBox.querySelector('[data-z="latest"]').hidden = !st.scrolled;
+      zoomBox.querySelector('[data-z="reset"]').classList.toggle('on', st.manual);
+    };
+    chart.o.onWheelHint = () => {
+      if (!toastEl) return;
+      const t = Date.now(); if (t - toastAt < 4000) return; toastAt = t;
+      toastEl.textContent = T('ch.wheelHint'); toastEl.classList.add('show');
+      clearTimeout(toastT2); toastT2 = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    };
+    function sync() {
+      $b('ind').querySelector('.cnt').textContent = studies.length ? String(studies.length) : '';
+      if (o.wrap) o.wrap.style.setProperty('--subs', String(studies.filter(isSub).length));
+    }
+    function setTool(tl, stage) {
+      tools.forEach(k => $b(k).setAttribute('aria-pressed', String(tl === k)));
+      hint.textContent = !tl ? '' : tl === 'h' ? T('ch.hintH') : tl === 't' ? T(stage === 2 ? 'ch.hintT2' : 'ch.hintT1') : T(stage === 2 ? 'ch.hint2' : 'ch.hint1');
+    }
+    chart.o.onTool = setTool;
+    if (o.onDraw) chart.o.onDraw = o.onDraw;
+    function setFull(on) {
+      on = !!on;
+      if (on === isFull) return;
+      isFull = on;
+      if (o.full) o.full.classList.toggle('is-full', on);
+      document.documentElement.classList.toggle('ch-full', on);
+      chart.o.wheelZoom = on || wheel0;
+      const fb = $b('full');
+      fb.setAttribute('aria-pressed', String(on));
+      fb.setAttribute('title', T(on ? 'ch.exitFull' : 'ch.full')); fb.setAttribute('aria-label', T(on ? 'ch.exitFull' : 'ch.full'));
+      fb.innerHTML = svg(on ? 'exit' : 'full') + '<span class="tl fl">' + esc(T(on ? 'ch.exitFull' : 'ch.full')) + '</span>';
+      try {
+        if (on && o.full && o.full.requestFullscreen && !document.fullscreenElement) { const r = o.full.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
+        else if (!on && document.fullscreenElement) { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }
+      } catch (e) { /* tarayıcı desteklemiyor: CSS ile tam ekran yeterli */ }
+      if (o.onFull) o.onFull(on);
+      requestAnimationFrame(() => chart.draw());
+    }
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull) setFull(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && chart.tool) { chart.setTool(null); return; }
+      if (e.key === 'Escape' && isFull && !document.querySelector('dialog[open]:not(#mk-dialog)')) setFull(false);
+    });
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'ind') api.openLibrary();
+      else if (TOOL_KEY[a]) chart.setTool(chart.tool === a ? null : a);
+      else if (a === 'undo') chart.undo();
+      else if (a === 'clear') { chart.setTool(null); chart.clearDrawings(); }
+      else if (a === 'snap') o.onSnap();
+      else if (a === 'full') setFull(!isFull);
+    });
+
+    const find = id => studies.find(s => s.id === id);
+    const api = {
+      list: () => studies,
+      get: find,
+      add(type) {
+        const m = I.CAT[type]; if (!m) return;
+        if (m.pane === 'sub' && studies.filter(isSub).length >= MAX_SUB) { toast(T('ix.maxSub')); return; }
+        if (m.pane === 'vol' && studies.some(s => s.type === 'vol')) { toast(T('ix.added', { name: fullName(type) })); return; }
+        studies.push(norm1({ type, p: {} }));
+        apply(); save();
+        toast(T('ix.added', { name: fullName(type) }));
+      },
+      update(id, patch) { const s = find(id); if (!s) return; Object.assign(s, patch); apply(); saveSoon(); },
+      style(id, k, patch) { const s = find(id); if (!s) return; s.st = s.st || {}; s.st[k] = Object.assign({}, s.st[k] || {}, patch); apply(); saveSoon(); },
+      toggle(id) { const s = find(id); if (!s) return; s.hide = !s.hide; apply(); save(); },
+      remove(id) { const s = find(id); if (!s) return; studies = studies.filter(x => x.id !== id); apply(); save(); toast(T('ix.removed', { name: fullName(s.type) })); },
+      resetOne(id) { const s = find(id); if (!s) return; s.p = I.params(s.type, {}); s.st = {}; delete s.lv; s.hide = false; apply(); save(); },
+      reset() { studies = I.DEFAULT_LIST.map(clone).map(norm1); apply(); save(); },
+      save,
+      openSettings(id) { openSettings(api, id); },
+      openLibrary() {
+        const d = libSheet(); owner = api; renderLib();
+        if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+        if (window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(() => d.querySelector('#ind-q').focus(), 30);
+      },
+      setFull, isFull: () => isFull,
+      cfg: () => clone(studies)
+    };
+    if (o.wrap) legendLayer(chart, api, o.wrap);
+    chart.o.onStudyPick = id => api.openSettings(id);
+    apply();
+    return api;
+  };
+})();

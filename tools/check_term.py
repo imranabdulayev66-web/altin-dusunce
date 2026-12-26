@@ -26,7 +26,10 @@ with sync_playwright() as pw:
             ctx = br.new_context(viewport=vp, locale=LOC.get(lang, 'en-US'), timezone_id="Asia/Baku", has_touch=vp_name == 'mobil', accept_downloads=True)
             ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)})}}catch(e){{}}")
             # grafik nesnesine testten ulaşmak için
-            ctx.add_init_script("(() => { const iv = setInterval(() => { if (window.AD && window.AD.Chart && !window.AD.Chart.__p) { const C = window.AD.Chart; const W = function (a, b) { const c = new C(a, b); window.__c = c; return c; }; W.prototype = C.prototype; W.__p = 1; window.AD.Chart = W; clearInterval(iv); } }, 1); })()")
+            ctx.add_init_script("""(() => { let ad;
+              Object.defineProperty(window, 'AD', { configurable: true, get() { return ad; }, set(v) { ad = v; if (!v || v.__hooked) return; Object.defineProperty(v, '__hooked', { value: 1 }); let C;
+                Object.defineProperty(v, 'Chart', { configurable: true, enumerable: true, get() { return C; },
+                  set(K) { const W = function (a, b) { const c = new K(a, b); window.__c = c; return c; }; W.prototype = K.prototype; C = W; } }); } }); })()""")
             ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
             page = ctx.new_page()
             page.on("console", lambda m, l=lang: m.type == "error" and 'WebSocket' not in m.text and '400' not in m.text and note(f"[{l}] console: {m.text[:200]}"))
@@ -84,11 +87,104 @@ with sync_playwright() as pw:
             # yenileyince çizimler ve ayarlar geri gelir
             page.reload(); page.wait_for_timeout(1500)
             if st(page)['draw'] != 2: note(f"[{lang}/{vp_name}] yenileyince çizimler gelmedi: {st(page)['draw']}")
-            # gösterge paneli
+            # gösterge paneli: yazarak ara, ekle
+            sts = lambda: page.evaluate("window.__c.studies.map(s => ({ id: s.id, type: s.type, p: s.p, hide: !!s.hide, st: s.st || {} }))")
+            n0 = len(sts())
             page.click("#gr-tools [data-act='ind']"); page.wait_for_timeout(250)
             if not page.is_visible('#ind-sheet'): note(f"[{lang}/{vp_name}] gösterge paneli açılmadı")
-            page.locator("#ind-sheet [data-ind='macd']").check(force=True); page.wait_for_timeout(100)
+            total = page.locator('#ind-sheet .lib-list [data-add]').count()
+            if total != 45: note(f"[{lang}/{vp_name}] listede 45 gösterge yok: {total}")
+            for q, want in ([('hacim faktörü', 'rvol'), ('profil', 'vp'), ('ichimoku', 'ichi')] if lang == 'tr' else [('rvol', 'rvol'), ('VP', 'vp'), ('ichimoku', 'ichi')]):
+                page.fill('#ind-q', q); page.wait_for_timeout(120)
+                if not page.locator(f"#ind-sheet .lib-list [data-add='{want}']").count(): note(f"[{lang}/{vp_name}] arama '{q}' {want} bulmadı")
+            page.fill('#ind-q', 'zzzzqq'); page.wait_for_timeout(100)
+            if page.locator('#ind-sheet .lib-list [data-add]').count(): note(f"[{lang}/{vp_name}] olmayan arama sonuç verdi")
+            page.fill('#ind-q', ''); page.wait_for_timeout(80)
+            page.click("#ind-sheet .lib-cats [data-cat='vol']"); page.wait_for_timeout(100)
+            vol_n = page.locator('#ind-sheet .lib-list [data-add]').count()
+            if not 5 <= vol_n <= 9: note(f"[{lang}/{vp_name}] hacim kategorisi sayısı tuhaf: {vol_n}")
+            page.click("#ind-sheet .lib-cats [data-cat='all']"); page.wait_for_timeout(80)
+            for t in ['macd', 'vp', 'rvol', 'bb', 'piv', 'ichi', 'st']:
+                page.click(f"#ind-sheet .lib-list [data-add='{t}']"); page.wait_for_timeout(90)
+            if vp_name == 'mobil': page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4a-gostergeler.png"))
+            now = sts()
+            if len(now) != n0 + 7: note(f"[{lang}/{vp_name}] eklenen gösterge sayısı yanlış: {len(now)} (önce {n0})")
+            page.keyboard.press('Escape'); page.wait_for_timeout(200)
+            if page.is_visible('#ind-sheet'): note(f"[{lang}/{vp_name}] gösterge paneli kapanmadı")
+            page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4b-ekranda.png"))
+            rows = page.locator('.ch-legend .lg-row').count()
+            if rows < 3: note(f"[{lang}/{vp_name}] ekranda gösterge satırı az: {rows}")
+            # ekrandaki adına dokununca ayarlar açılır, uzunluk değişir
+            macd = next(s for s in sts() if s['type'] == 'macd')
+            page.click(f".ch-legend .lg-row[data-id='{macd['id']}'] .lg-name"); page.wait_for_timeout(250)
+            if not page.is_visible('#st-sheet'): note(f"[{lang}/{vp_name}] ayar penceresi açılmadı")
+            page.click("#st-sheet [data-step='1'][data-k='fast']"); page.wait_for_timeout(80)
+            page.fill('#st-slow', '30'); page.locator('#st-slow').dispatch_event('change'); page.wait_for_timeout(80)
+            page.click("#st-sheet [data-pal='macd']"); page.click("#st-sheet [data-sw='#ff6f6f'][data-pk='macd']"); page.wait_for_timeout(60)
+            page.click("#st-sheet [data-wd='3'][data-pk='macd']"); page.wait_for_timeout(60)
+            if vp_name == 'mobil': page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4c-ayar.png"))
+            m2 = next(s for s in sts() if s['id'] == macd['id'])
+            if m2['p'].get('fast') != 13 or m2['p'].get('slow') != 30: note(f"[{lang}/{vp_name}] MACD ayarı değişmedi: {m2['p']}")
+            if (m2['st'].get('macd') or {}).get('c') != '#ff6f6f' or (m2['st'].get('macd') or {}).get('w') != 3: note(f"[{lang}/{vp_name}] renk/kalınlık değişmedi: {m2['st']}")
+            lbl = page.inner_text(f".ch-legend .lg-row[data-id='{macd['id']}'] .lg-name")
+            if '13' not in lbl or '30' not in lbl: note(f"[{lang}/{vp_name}] ekrandaki ad güncellenmedi: {lbl}")
+            page.click("#st-sheet [data-sact='done']"); page.wait_for_timeout(200)
+            if page.is_visible('#st-sheet'): note(f"[{lang}/{vp_name}] ayar penceresi kapanmadı")
+            saved = page.evaluate("JSON.parse(localStorage.getItem('ad.term.ind') || 'null')")
+            sm = saved and next((s for s in saved.get('list', []) if s.get('id') == macd['id']), None)
+            if not sm or sm['p'].get('fast') != 13: note(f"[{lang}/{vp_name}] gösterge ayarı kaydedilmedi")
+            # telefonda çok satır kendiliğinden daralır; açılabilir
+            more = page.locator('.ch-legend .lg-more')
+            if vp_name == 'mobil':
+                if more.get_attribute('aria-expanded') != 'false': note(f"[{lang}/{vp_name}] telefonda satırlar daralmış başlamadı")
+                more.click(); page.wait_for_timeout(150)
+                if more.get_attribute('aria-expanded') != 'true': note(f"[{lang}/{vp_name}] daraltılmış satırlar açılmadı")
+                page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4d-acik.png"))
+            elif more.get_attribute('aria-expanded') != 'true': note(f"[{lang}/{vp_name}] masaüstünde satırlar daralmış başladı")
+            # göz düğmesi: gizle / göster
+            bb = next(s for s in sts() if s['type'] == 'bb')
+            page.click(f".ch-legend .lg-row[data-id='{bb['id']}'] [data-gact='eye']"); page.wait_for_timeout(120)
+            if not next(s for s in sts() if s['id'] == bb['id'])['hide']: note(f"[{lang}/{vp_name}] göz düğmesi gizlemedi")
+            page.click(f".ch-legend .lg-row[data-id='{bb['id']}'] [data-gact='eye']"); page.wait_for_timeout(120)
+            if next(s for s in sts() if s['id'] == bb['id'])['hide']: note(f"[{lang}/{vp_name}] göz düğmesi geri açmadı")
+            # çizginin üstüne basılı tut (telefon) / çift tıkla (bilgisayar): o göstergenin ayarları açılır
+            rsi = next((s for s in sts() if s['type'] == 'rsi'), None)
+            if rsi:
+                pt = page.evaluate("""id => { const c = window.__c, L = c.L, pn = L.panes.find(p => p.id === id); const arr = c.res[id].out.v;
+                  for (let i = L.end - 2; i > L.start; i--) if (arr[i] != null) return { x: L.xOf(i), y: pn.yf(arr[i]) }; return null; }""", rsi['id'])
+                cb = page.locator('#gr-chart').bounding_box()
+                X, Y = cb['x'] + pt['x'], cb['y'] + pt['y']
+                if vp_name == 'mobil':
+                    cdp = ctx.new_cdp_session(page)
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': X, 'y': Y}]})
+                    page.wait_for_timeout(750)
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+                else:
+                    page.mouse.dblclick(X, Y)
+                page.wait_for_timeout(300)
+                if not page.is_visible('#st-sheet'): note(f"[{lang}/{vp_name}] çizgiye basılı tutunca/çift tıklayınca ayar açılmadı")
+                elif 'RSI' not in page.inner_text('#st-sheet .st-sub'): note(f"[{lang}/{vp_name}] yanlış göstergenin ayarı açıldı: {page.inner_text('#st-sheet .st-sub')}")
+                page.keyboard.press('Escape'); page.wait_for_timeout(150)
+                if vp_name == 'mobil':      # çift dokunuş da açar
+                    page.wait_for_timeout(400); page.touchscreen.tap(X, Y); page.wait_for_timeout(90); page.touchscreen.tap(X, Y); page.wait_for_timeout(300)
+                    if not page.is_visible('#st-sheet'): note(f"[{lang}/{vp_name}] çizgiye çift dokununca ayar açılmadı")
+                    page.keyboard.press('Escape'); page.wait_for_timeout(150)
+            else: note(f"[{lang}/{vp_name}] RSI yok")
+            # kaldır: ayar penceresinden ve paneldeki listeden
+            rv = next(s for s in sts() if s['type'] == 'rvol')
+            page.click(f".ch-legend .lg-row[data-id='{rv['id']}'] .lg-name"); page.wait_for_timeout(200)
+            page.click("#st-sheet [data-sact='del']"); page.wait_for_timeout(150)
+            if any(s['id'] == rv['id'] for s in sts()): note(f"[{lang}/{vp_name}] ayar penceresinden kaldırılamadı")
+            page.click("#gr-tools [data-act='ind']"); page.wait_for_timeout(200)
+            ic = next(s for s in sts() if s['type'] == 'ichi')
+            page.click(f"#ind-sheet .lib-on-row[data-id='{ic['id']}'] [data-lact='del']"); page.wait_for_timeout(120)
+            if any(s['id'] == ic['id'] for s in sts()): note(f"[{lang}/{vp_name}] panelden kaldırılamadı")
             page.keyboard.press('Escape'); page.wait_for_timeout(150)
+            # yenileyince göstergeler ve ayarları geri gelir
+            before = [(s['type'], s['p'].get('fast')) for s in sts()]
+            page.reload(); page.wait_for_timeout(1500)
+            after = [(s['type'], s['p'].get('fast')) for s in sts()]
+            if before != after: note(f"[{lang}/{vp_name}] yenileyince göstergeler değişti: {before} -> {after}")
             # sembol seçimi ve arama
             page.click('#gr-sym-btn'); page.wait_for_timeout(500)
             if not page.is_visible('#gr-sym-sheet'): note(f"[{lang}/{vp_name}] sembol penceresi açılmadı")

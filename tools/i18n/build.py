@@ -23,7 +23,7 @@ for lang in LANGS:
     d = load(lang)
     if not d:
         print(f'{lang}: dosya yok'); continue
-    need = [k for k in base if (lang in CORE or not k.startswith(('g.', 'cat.')))]
+    need = [k for k in base if (lang in CORE or not k.startswith(('g.', 'cat.', 'ixn.')))]
     missing = [k for k in need if k not in d]
     PL = ('zero', 'one', 'two', 'few', 'many', 'other')
     def is_plural(k):                      # "anahtar#one" gibi çoğul biçimi: kökü tr'de olmalı

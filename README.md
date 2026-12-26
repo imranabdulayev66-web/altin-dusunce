@@ -12,8 +12,8 @@ Site tamamen statiktir (HTML + CSS + JavaScript). Derleme adımı, sunucu, verit
 |---|---|
 | `index.html` | Ana sayfa: logolu hareketli giriş, canlı BTC grafiği, piyasa özeti, Challenge Lab tanıtımı, kanal kartı |
 | `piyasa.html` | Piyasa ekranı: fiyat, 24s değişim, hacim, oynaklık, aktivite, alıcı payı, korku endeksi, sıralamalar, haber akışı |
-| `grafik.html` | Grafik: canlı veri (Binance akışı, olmazsa 5 sn'de bir yenileme), sembol arama, 1 dk–1 hafta, mum / Heikin Ashi / çubuk / çizgi / alan, göstergeler, çizimler (yatay, trend, ışın, dikdörtgen, Fibonacci, geri al), sola kaydırınca eski mumlar, ekran görüntüsü, tam ekran; ayarlar ve çizimler cihazda saklanır |
-| `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; göstergeli grafik (EMA, SMA, Bollinger, VWAP, RSI, MACD, hacim), çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
+| `grafik.html` | Grafik: canlı veri (Binance akışı, olmazsa 5 sn'de bir yenileme), sembol arama, 1 dk–1 hafta, mum / Heikin Ashi / çubuk / çizgi / alan, 45 gösterge (aranır, ayarlanır, ekran üstünden açılıp kapanır), çizimler (yatay, trend, ışın, dikdörtgen, Fibonacci, geri al), sola kaydırınca eski mumlar, ekran görüntüsü, tam ekran; ayarlar ve çizimler cihazda saklanır |
+| `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; grafik sayfasındaki aynı 45 gösterge ve ayarları, çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
 | `ogren.html` | Öğrenme merkezi: 50 terimlik sade sözlük (göstergeler dahil), arama, "ne ölçer / ne ölçmez" |
 | `hakkinda.html` | Veri kaynakları, hesaplama yöntemi, simülasyon koşulları, kural kategorileri, değerlendirme yöntemi, risk uyarısı, gizlilik, yol haritası |
 
@@ -25,8 +25,9 @@ assets/js/config.js      Ayarlar: sosyal medya linkleri, video linkleri, yenilem
 assets/js/i18n.js        Çok dilli sistem: dil seçimi, çeviri, sayı/tarih biçimi, sağdan sola
 assets/i18n/*.js         Dil dosyaları (tools/i18n ile üretilir, elle düzenlenmez)
 assets/js/core.js        Ortak araçlar, veri istemcisi (Binance + Alternative.me), demo veri, açıklama paneli
-assets/js/chart.js       Bağımlılıksız mum grafiği: gösterge alt pencereleri, artı imleç, çizimler, araç çubuğu, tam ekran
-assets/js/indicators.js  Göstergeler (yalnızca geçmiş mumlarla hesaplanır, geleceği görmez)
+assets/js/chart.js       Bağımlılıksız mum grafiği: gösterge pencereleri, hacim profili, pivotlar, bulut, artı imleç, çizimler
+assets/js/chart-ui.js    Araç çubuğu, ekran üstü gösterge satırları, gösterge paneli (arama), ayar penceresi
+assets/js/indicators.js  45 göstergelik katalog: girdiler, çizgiler, hesaplar (geçmiş mumlarla; geleceği görmez)
 assets/js/evaluate.js    Değerlendirme: puan, seviye, program türü uyumu, öneriler
 assets/js/pay.js         Ücretli değerlendirme için erişim kodları (varsayılan kapalı)
 assets/js/terminal.js    Grafik sayfası: veri, canlı akış, sembol seçimi, ayarlar
@@ -41,8 +42,8 @@ assets/img/              Logo (kalkan + yazı), uygulama simgeleri, kanal afişi
 data/news.json           Otomatik haber başlıkları (GitHub Actions yazar)
 data/news-sources.json   Haber kaynakları listesi
 scripts/fetch-news.mjs   Haber toplayıcı (Node 20+, bağımlılıksız)
-tests/                   Motor, kural, haber ayrıştırıcı ve dil dosyası testleri
-tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_pay.py), erişim kodu üretici (codes.mjs)
+tests/                   Motor, gösterge kataloğu, kural, haber ayrıştırıcı ve dil dosyası testleri
+tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_term.py, check_pay.py), erişim kodu üretici (codes.mjs)
 ```
 
 ## Ücretsiz yayın (GitHub Pages)
@@ -82,6 +83,11 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 - Grafik motoru (`assets/js/chart.js`) sıfırdan yazılmıştır; başka bir şirketin kodu, adı, logosu ya da tasarımı kullanılmaz.
 - Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Fiyat ekseni yukarı-aşağı sürüklenince dikey ölçek değişir; çift dokunuş ya da ↺ her şeyi sıfırlar.
 - Uygulama olarak yükleme: Android/masaüstü Chrome'da grafik sayfasındaki "Uygulama olarak yükle" düğmesi; iPhone'da Safari → Paylaş → Ana Ekrana Ekle. `sw.js` yalnızca gerçek sitede (https) çalışır.
+- **Göstergeler (45):** ortalamalar (SMA, EMA, WMA, HMA, VWMA, SMMA, DEMA, TEMA, T3, OTT, MOST), bant ve kanallar (Bollinger, Keltner, Donchian, Zarf, VWAP), trend (Parabolic SAR, Supertrend, Ichimoku, Alligator, ZigZag, Pivot, Aroon, ADX/DMI), osilatörler (RSI, MACD, Stokastik, Stokastik RSI, CCI, MFI, Williams %R, Momentum, ROC, Awesome, Ultimate, Bollinger %B), hacim (hacim + hareketli ortalaması, hacim profili, OBV, CMF, A/D, hacim osilatörü, hacim faktörü), oynaklık (ATR, Bollinger bant genişliği).
+  - **Göstergeler** düğmesi paneli açar: yazarak ara (ör. "hacim faktörü", "profil"), kategoriye göre süz, dokununca eklenir; aynı göstergeden birden fazla eklenebilir (ör. EMA 9, EMA 21, EMA 200). Alt pencere en fazla 6.
+  - Grafiğin üstündeki satırlar her göstergenin değerini gösterir: göz düğmesi gizler/gösterir, adına dokununca ayarlar açılır (bilgisayarda dişli ve × de çıkar). Çizginin üstüne basılı tutmak, çift dokunmak ya da çift tıklamak da o göstergenin ayarlarını açar. Telefonda çok satır kendiliğinden daralır.
+  - Ayar penceresi: girdiler (uzunluk, kaynak, ortalama türü, çarpan…), her çizginin rengi, kalınlığı ve açık/kapalı oluşu, seviyeler (ör. RSI 70/30). Değişiklik grafikte hemen görünür ve cihazda saklanır. Grafik sayfası ile Lab/piyasa penceresi ayrı listeler tutar.
+  - Hesaplar yalnızca o ana kadarki mumlarla yapılır (testler bunu denetler); ZigZag'in son bacağı ve hacim profili görünen alana göre değişir, Lab'da bile yalnızca açılmış mumları kullanır. Formüller kamuya açık genel formüllerdir; OTT ve MOST yöntemi Anıl Özekşi'ye aittir ve panelde bu yazılır.
 - Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
 
 ## Ücretli değerlendirme (kapalı)
@@ -130,6 +136,7 @@ Her `main` güncellemesinde `.github/workflows/test.yml` testleri otomatik çal�
 | V4 | Performans raporu, kural kategorileri | Hazır |
 | V4.1 | Göstergeli grafik, çizim, tam ekran; puanlı değerlendirme ve uygun program türü | Hazır |
 | V4.2 | Grafik sayfası (ücretsiz), akıcı yakınlaştırma/kaydırma, uygulama olarak yükleme | Hazır |
+| V4.3 | 45 gösterge: yazarak aranan panel, ekran üstünden aç/kapa, basılı tut / çift tıkla ile ayar, renk ve kalınlık | Hazır |
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
 | V5 | Ücretli değerlendirme (erişim kodları hazır, kapalı); hesap, sunucudan mum açma | Ödeme yöntemi seçimi bekleniyor |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
