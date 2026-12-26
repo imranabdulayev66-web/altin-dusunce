@@ -4,7 +4,7 @@
 "pay.f1": "0–100 puan, seviye ve önceki denemelerinle karşılaştırma",
 "pay.f2": "Sana daha uygun fon programı türleri (firma adı verilmez)",
 "pay.f3": "Bir sonraki deneme için gelişim önerileri ve paylaşılabilir sonuç kartı",
-"pay.buy": "Değerlendirme hakkı al · {p}",
+"pay.buy": "{n} değerlendirme hakkı al · {p}",
 "pay.use": "1 hak kullanarak aç (kalan: {n})",
 "pay.left": "Kalan değerlendirme hakkın: {n}",
 "pay.have": "Erişim kodum var",

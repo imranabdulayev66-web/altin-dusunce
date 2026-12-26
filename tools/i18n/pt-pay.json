@@ -4,7 +4,7 @@
 "pay.f1": "Pontuação de 0 a 100, nível e comparação com suas tentativas anteriores",
 "pay.f2": "Tipos de programas de conta financiada que podem combinar mais com você (sem nomes de empresas)",
 "pay.f3": "Dicas para a próxima tentativa e um cartão de resultado para compartilhar",
-"pay.buy": "Obter um crédito de avaliação · {p}",
+"pay.buy": "Obter {n} créditos de avaliação · {p}",
 "pay.use": "Desbloquear com 1 crédito (restam: {n})",
 "pay.left": "Créditos de avaliação restantes: {n}",
 "pay.have": "Tenho um código de acesso",

@@ -168,6 +168,7 @@
     dlgChart.setData([]); dlgChart.setTool(null); dlgChart.setDrawings([]);
     $('#mk-dialog-src').innerHTML = '';
     try {
+      $('#mk-to-chart').href = 'grafik.html#' + dlgSym + '-' + iv;
       const k = await AD.data.klines(dlgSym, iv, { limit: 300 });
       dlgChart.setData(k.rows); dlgChart.resetView();
       $('#mk-dialog-src').innerHTML = AD.sourceChip(k);
@@ -178,6 +179,7 @@
     const a = AD.asset(s), d = $('#mk-dialog');
     $('#mk-dialog-title').textContent = AD.assetName(a) + ' · ' + a.b + '/USDT';
     $('#mk-to-lab').href = 'lab.html#' + s;
+    $('#mk-to-chart').href = 'grafik.html#' + s;
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
     if (!dlgChart) {
       dlgChart = new AD.Chart($('#mk-chart'), { space: 8 });

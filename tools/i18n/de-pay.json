@@ -4,7 +4,7 @@
 "pay.f1": "Punktzahl 0–100, Stufe und Vergleich mit deinen früheren Versuchen",
 "pay.f2": "Arten von Funded-Programmen, die besser zu dir passen könnten (ohne Firmennamen)",
 "pay.f3": "Tipps für den nächsten Versuch und eine teilbare Ergebniskarte",
-"pay.buy": "Auswertungs-Guthaben holen · {p}",
+"pay.buy": "{n} Auswertungen holen · {p}",
 "pay.use": "Mit 1 Guthaben freischalten (übrig: {n})",
 "pay.left": "Verbleibende Auswertungen: {n}",
 "pay.have": "Ich habe einen Zugangscode",

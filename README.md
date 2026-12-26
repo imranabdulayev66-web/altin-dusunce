@@ -12,6 +12,7 @@ Site tamamen statiktir (HTML + CSS + JavaScript). Derleme adımı, sunucu, verit
 |---|---|
 | `index.html` | Ana sayfa: logolu hareketli giriş, canlı BTC grafiği, piyasa özeti, Challenge Lab tanıtımı, kanal kartı |
 | `piyasa.html` | Piyasa ekranı: fiyat, 24s değişim, hacim, oynaklık, aktivite, alıcı payı, korku endeksi, sıralamalar, haber akışı |
+| `grafik.html` | Grafik: canlı veri (Binance akışı, olmazsa 5 sn'de bir yenileme), sembol arama, 1 dk–1 hafta, mum / Heikin Ashi / çubuk / çizgi / alan, göstergeler, çizimler (yatay, trend, ışın, dikdörtgen, Fibonacci, geri al), sola kaydırınca eski mumlar, ekran görüntüsü, tam ekran; ayarlar ve çizimler cihazda saklanır |
 | `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; göstergeli grafik (EMA, SMA, Bollinger, VWAP, RSI, MACD, hacim), çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
 | `ogren.html` | Öğrenme merkezi: 50 terimlik sade sözlük (göstergeler dahil), arama, "ne ölçer / ne ölçmez" |
 | `hakkinda.html` | Veri kaynakları, hesaplama yöntemi, simülasyon koşulları, kural kategorileri, değerlendirme yöntemi, risk uyarısı, gizlilik, yol haritası |
@@ -28,6 +29,9 @@ assets/js/chart.js       Bağımlılıksız mum grafiği: gösterge alt pencerel
 assets/js/indicators.js  Göstergeler (yalnızca geçmiş mumlarla hesaplanır, geleceği görmez)
 assets/js/evaluate.js    Değerlendirme: puan, seviye, program türü uyumu, öneriler
 assets/js/pay.js         Ücretli değerlendirme için erişim kodları (varsayılan kapalı)
+assets/js/terminal.js    Grafik sayfası: veri, canlı akış, sembol seçimi, ayarlar
+sw.js                    Servis çalışanı: sayfa kabuğu çevrimdışı açılır (pages.py üretir; piyasa verisi önbelleğe alınmaz)
+manifest.webmanifest     Uygulama olarak yükleme: ad, simgeler, kısayollar (Grafik, Lab, Piyasa)
 assets/js/sim.js         Challenge Lab simülasyon motoru (koşullar burada)
 assets/js/rules.js       Kural kategorileri ve uyum değerlendirmesi
 assets/js/glossary.js    Sözlük terimlerinin listesi (metinler dil dosyalarında)
@@ -73,9 +77,16 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 - **Videolar:** `videos` alanına `"terim-kimligi": "video linki"` ekle (ör. `"risk-odul"`), sözlükte "videoyu izle" düğmesi çıkar.
 - **Logo:** Kanal afişinden çıkarıldı: `assets/img/logo-shield.png` (kalkan), `wordmark*.png` (yazı), `icon-*.png` ve `favicon-64.png` (simgeler), `banner.jpg` (afiş), `og.jpg` (paylaşım görseli).
 
+## Grafik ve uygulama olarak kullanım
+
+- Grafik motoru (`assets/js/chart.js`) sıfırdan yazılmıştır; başka bir şirketin kodu, adı, logosu ya da tasarımı kullanılmaz.
+- Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Fiyat ekseni yukarı-aşağı sürüklenince dikey ölçek değişir; çift dokunuş ya da ↺ her şeyi sıfırlar.
+- Uygulama olarak yükleme: Android/masaüstü Chrome'da grafik sayfasındaki "Uygulama olarak yükle" düğmesi; iPhone'da Safari → Paylaş → Ana Ekrana Ekle. `sw.js` yalnızca gerçek sitede (https) çalışır.
+- Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
+
 ## Ücretli değerlendirme (kapalı)
 
-Alıştırma ücretsiz kalır. Açıkken Lab raporundaki ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı) bir **değerlendirme hakkı** ile açılır. Her hak bir değerlendirme açar; test tekrar alınabilir.
+Alıştırma ücretsiz kalır. Açıkken Lab raporundaki ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı) bir **değerlendirme hakkı** ile açılır. Fiyat: **3 hak · 5 $** (`pay.credits`, `pay.price`). Her hak bir değerlendirme açar; test tekrar alınabilir.
 
 Sunucu yoktur: satıcı kodları kendi bilgisayarında **gizli anahtarla imzalar**, site yalnızca **genel anahtarı** bilir ve imzayı tarayıcıda doğrular. Bu yüzden ödeme herhangi bir yoldan alınabilir (ödeme sayfası, Binance Pay, banka kartı vb.); alıcıya kod gönderilir.
 
@@ -83,7 +94,7 @@ Sunucu yoktur: satıcı kodları kendi bilgisayarında **gizli anahtarla imzalar
    - `private.pem` gizli anahtardır: kimseyle paylaşma, GitHub'a yükleme, yedekle. (`.gitignore` `*.pem` dosyalarını zaten dışarıda tutar.)
    - Ekrana çıkan genel anahtarı `assets/js/config.js` → `pay.publicKey` alanına yapıştır.
 2. `pay.buyUrl` alanına satın alma sayfasının adresini (https://…) yaz, `pay.enabled` değerini `true` yap.
-3. Her satışta kod üret: `node tools/codes.mjs make ~/altin-dusunce-anahtar/private.pem 1` (1 kod, 1 hak, süresiz). `… make <pem> 5 3 365` → 5 kod, 3'er hak, 365 gün geçerli.
+3. Her satışta (3 hak · 5 $) kod üret: `node tools/codes.mjs make ~/altin-dusunce-anahtar/private.pem 1 3` → 1 kod, 3 hak, süresiz. `… make <pem> 5 3 365` → 5 kod, 3'er hak, 365 gün geçerli.
 
 Sınırlar: Haklar alıcının cihazında tutulur; bir kod başka bir cihazda da eklenebilir. 2 $'lık bir ürün için yeterli bir korumadır; daha sıkı kontrol için ileride ödeme sağlayıcısının webhook'u + küçük bir sunucu (ör. ücretsiz Cloudflare Worker) eklenebilir.
 
@@ -118,8 +129,9 @@ Her `main` güncellemesinde `.github/workflows/test.yml` testleri otomatik çal�
 | V3 | Geçmiş veri simülatörü, mum mum ilerleme | Hazır (ücretsiz sürümde mumlar tarayıcıya yüklenir) |
 | V4 | Performans raporu, kural kategorileri | Hazır |
 | V4.1 | Göstergeli grafik, çizim, tam ekran; puanlı değerlendirme ve uygun program türü | Hazır |
+| V4.2 | Grafik sayfası (ücretsiz), akıcı yakınlaştırma/kaydırma, uygulama olarak yükleme | Hazır |
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
 | V5 | Ücretli değerlendirme (erişim kodları hazır, kapalı); hesap, sunucudan mum açma | Ödeme yöntemi seçimi bekleniyor |
-| V6 | İleri grafik araçları, gelişmiş replay | Sırada |
+| V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 
 Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir.

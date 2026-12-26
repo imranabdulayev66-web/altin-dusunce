@@ -1,7 +1,7 @@
 """Binance ve Alternative.me için sahte yanıtlar (tarayıcı testleri ortak kullanır)."""
 import json, math, random, time, urllib.parse
 MODE = "live"
-IMS = {"5m": 3e5, "15m": 9e5, "1h": 3.6e6, "4h": 1.44e7, "1d": 8.64e7}
+IMS = {"1m": 6e4, "5m": 3e5, "15m": 9e5, "1h": 3.6e6, "4h": 1.44e7, "1d": 8.64e7, "1w": 6.048e8}
 BASE = {"BTCUSDT": 97000, "ETHUSDT": 3500, "BNBUSDT": 700, "SOLUSDT": 190, "XRPUSDT": 2.3, "DOGEUSDT": 0.33, "ADAUSDT": 0.9,
         "TRXUSDT": 0.27, "AVAXUSDT": 38, "LINKUSDT": 22, "LTCUSDT": 105, "DOTUSDT": 7, "PAXGUSDT": 2660}
 
@@ -48,6 +48,8 @@ def handle(route):
             body = [ticker(s) for s in json.loads(q["symbols"])]
         else:
             body = ticker(q["symbol"])
+    elif url.path.endswith("/klines") and q.get("symbol", "").startswith("ZZZ"):
+        return route.fulfill(status=400, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"code": -1121, "msg": "Invalid symbol."}))
     elif url.path.endswith("/klines"):
         body = klines(q["symbol"], q["interval"], int(q.get("limit", 500)), int(q["startTime"]) if "startTime" in q else None, int(q["endTime"]) if "endTime" in q else None)
     else:

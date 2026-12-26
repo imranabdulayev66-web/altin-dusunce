@@ -4,7 +4,7 @@
 "pay.f1": "0–100 bal, səviyyə və əvvəlki cəhdlərinlə müqayisə",
 "pay.f2": "Sənə daha uyğun fond proqramı növləri (şirkət adı verilmir)",
 "pay.f3": "Növbəti cəhd üçün inkişaf tövsiyələri və paylaşıla bilən nəticə kartı",
-"pay.buy": "Qiymətləndirmə haqqı al · {p}",
+"pay.buy": "{n} qiymətləndirmə haqqı al · {p}",
 "pay.use": "1 haqq istifadə edərək aç (qalıb: {n})",
 "pay.left": "Qalan qiymətləndirmə haqqın: {n}",
 "pay.have": "Giriş kodum var",

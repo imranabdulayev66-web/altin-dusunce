@@ -129,7 +129,23 @@
     return r;
   }
 
-  const api = { sma, ema, bollinger, rsi, macd, vwap, compute, DEFS, DEFAULTS };
+  /* Heikin Ashi mumları: her değer yalnızca o mum ve öncekilerle hesaplanır */
+  function heikin(rows) {
+    const n = rows.length, o = new Array(n), h = new Array(n), l = new Array(n), c = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const k = rows[i];
+      const hc = (k.o + k.h + k.l + k.c) / 4;
+      const ho = i ? (o[i - 1] + c[i - 1]) / 2 : (k.o + k.c) / 2;
+      o[i] = ho; c[i] = hc; h[i] = Math.max(k.h, ho, hc); l[i] = Math.min(k.l, ho, hc);
+    }
+    return { o, h, l, c };
+  }
+
+  /* Fibonacci düzeltme seviyeleri: a başlangıç, b bitiş fiyatı; 0 = b, 1 = a */
+  const FIB = Object.freeze([0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]);
+  function fibLevels(a, b) { return FIB.map(r => ({ r, p: b + (a - b) * r })); }
+
+  const api = { sma, ema, bollinger, rsi, macd, vwap, heikin, fibLevels, FIB, compute, DEFS, DEFAULTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ADInd = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4,7 +4,7 @@
 "pay.f1": "Điểm 0–100, cấp độ và so sánh với các lần thử trước",
 "pay.f2": "Các loại chương trình tài khoản được cấp vốn có thể hợp với bạn hơn (không nêu tên công ty)",
 "pay.f3": "Gợi ý cho lần thử tới và thẻ kết quả để chia sẻ",
-"pay.buy": "Mua lượt đánh giá · {p}",
+"pay.buy": "Mua {n} lượt đánh giá · {p}",
 "pay.use": "Mở bằng 1 lượt (còn lại: {n})",
 "pay.left": "Số lượt đánh giá còn lại: {n}",
 "pay.have": "Tôi có mã truy cập",

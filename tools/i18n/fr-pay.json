@@ -4,7 +4,7 @@
 "pay.f1": "Un score de 0 à 100, ton niveau et la comparaison avec tes essais précédents",
 "pay.f2": "Les types de programmes financés qui pourraient mieux te convenir (sans noms de sociétés)",
 "pay.f3": "Des conseils pour ton prochain essai et une carte de résultat à partager",
-"pay.buy": "Obtenir un crédit d’évaluation · {p}",
+"pay.buy": "Obtenir {n} crédits d’évaluation · {p}",
 "pay.use": "Débloquer avec 1 crédit (reste : {n})",
 "pay.left": "Crédits d’évaluation restants : {n}",
 "pay.have": "J’ai un code d’accès",

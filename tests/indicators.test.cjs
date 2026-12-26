@@ -68,3 +68,23 @@ test('göstergeler gelecek mumu görmez (kısa seriyle uzun serinin ortak kısm�
     ['line', 'signal', 'hist'].forEach(k => same(part.macd[k], full.macd[k], 'macd.' + k));
   }
 });
+
+test('Heikin Ashi: elle hesaplanan değerler ve geleceği görmeme', () => {
+  const rows = [{ o: 10, h: 12, l: 9, c: 11 }, { o: 11, h: 13, l: 10, c: 12 }, { o: 12, h: 12.5, l: 10, c: 10.5 }];
+  const h = I.heikin(rows);
+  assert.equal(h.c[0], (10 + 12 + 9 + 11) / 4);
+  assert.equal(h.o[0], (10 + 11) / 2);
+  assert.equal(h.o[1], (h.o[0] + h.c[0]) / 2);
+  assert.equal(h.h[1], Math.max(13, h.o[1], h.c[1]));
+  assert.equal(h.l[2], Math.min(10, h.o[2], h.c[2]));
+  const part = I.heikin(rows.slice(0, 2));
+  assert.deepEqual([part.o[1], part.c[1]], [h.o[1], h.c[1]]);
+});
+
+test('Fibonacci seviyeleri: 0 bitişte, 1 başlangıçta', () => {
+  const lv = I.fibLevels(100, 200);
+  assert.deepEqual(lv.map(x => x.r), [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]);
+  assert.equal(lv[0].p, 200);
+  assert.equal(lv[6].p, 100);
+  assert.ok(Math.abs(lv[4].p - 138.2) < 1e-9);
+});

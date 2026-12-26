@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "3"
+V = "4"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -57,7 +57,7 @@ def head(tk, dk, search):
 
 
 GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg>'
-NAV = [("piyasa", "piyasa.html", "nav.market"), ("lab", "lab.html", "nav.lab"), ("ogren", "ogren.html", "nav.learn"), ("hakkinda", "hakkinda.html", "nav.about")]
+NAV = [("piyasa", "piyasa.html", "nav.market"), ("grafik", "grafik.html", "nav.chart"), ("lab", "lab.html", "nav.lab"), ("ogren", "ogren.html", "nav.learn"), ("hakkinda", "hakkinda.html", "nav.about")]
 
 
 def header(active):
@@ -79,7 +79,7 @@ def header(active):
 FOOTER = f"""<footer class="ft">
   <div class="wrap ft-grid">
     <div class="ft-brand"><img class="s" src="assets/img/logo-shield.png" alt="" width="240" height="247"><img class="w" src="assets/img/wordmark.png" alt="İmran Abdullayev · Altın Düşünce" width="589" height="102">{I('p', 'foot.about')}<div class="social" id="foot-social"></div></div>
-    <div>{I('h4', 'foot.pages')}<ul><li><a href="piyasa.html" data-i18n="nav.market">{T('nav.market')}</a></li><li><a href="lab.html" data-i18n="nav.lab">{T('nav.lab')}</a></li><li><a href="ogren.html" data-i18n="nav.learn">{T('nav.learn')}</a></li><li><a href="hakkinda.html" data-i18n="nav.about">{T('nav.about')}</a></li></ul></div>
+    <div>{I('h4', 'foot.pages')}<ul><li><a href="piyasa.html" data-i18n="nav.market">{T('nav.market')}</a></li><li><a href="grafik.html" data-i18n="nav.chart">{T('nav.chart')}</a></li><li><a href="lab.html" data-i18n="nav.lab">{T('nav.lab')}</a></li><li><a href="ogren.html" data-i18n="nav.learn">{T('nav.learn')}</a></li><li><a href="hakkinda.html" data-i18n="nav.about">{T('nav.about')}</a></li></ul></div>
     <div>{I('h4', 'foot.important')}{I('p', 'foot.risk')}<p><a href="hakkinda.html#risk" data-i18n="foot.riskLink">{T('foot.riskLink')}</a> · <a href="hakkinda.html#gizlilik" data-i18n="foot.privacy">{T('foot.privacy')}</a></p></div>
   </div>
   <div class="wrap ft-bottom"><span>© <span id="foot-year">2026</span> Altın Düşünce · İmran Abdullayev</span>{I('span', 'foot.data')}</div>
@@ -235,7 +235,48 @@ PIYASA = f"""<main id="ana" class="wrap">
       <div id="mk-tools"></div>
       <div class="cv-wrap" id="mk-cv"><canvas id="mk-chart"></canvas></div>
       {I('p', 'mk.dlgHint', 'class="small dim hint-p" style="margin:8px 0 0"')}
-      <div class="row dlg-foot" style="margin-top:12px"><a class="btn btn-sm" id="mk-to-lab" href="lab.html" data-i18n="mk.dlgLab">{T('mk.dlgLab')}</a></div>
+      <div class="row dlg-foot" style="margin-top:12px"><a class="btn btn-sm" id="mk-to-chart" href="grafik.html" data-i18n="gr.open">{T('gr.open')}</a><a class="btn btn-sm btn-glass" id="mk-to-lab" href="lab.html" data-i18n="mk.dlgLab">{T('mk.dlgLab')}</a></div>
+    </div>
+  </dialog>
+</main>
+"""
+
+# ------------------------------------------------------------------ Grafik
+CARET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+GRAFIK = f"""<main id="ana" class="wrap term">
+  {I('h1', 'gr.h1', 'class="sr"')}
+  <div class="card chart-card term-card" id="gr-card">
+    <div class="term-head">
+      <button type="button" class="sym-btn" id="gr-sym-btn" aria-haspopup="dialog" data-i18n-attr="aria-label:gr.sym" aria-label="{T('gr.sym')}"><span class="sym-t"><b id="gr-sym">BTC/USDT</b><span id="gr-name" class="small dim"></span></span>{CARET}</button>
+      <div class="term-px"><b id="gr-price" class="num">—</b><span id="gr-chg" class="small"></span></div>
+      <span id="gr-state" class="term-state" role="status"></span>
+    </div>
+    <div class="term-bar">
+      <div class="iv-row" id="gr-iv" role="group" data-i18n-attr="aria-label:gr.iv" aria-label="{T('gr.iv')}"></div>
+      <select id="gr-type" class="type-sel" data-i18n-attr="aria-label:ch.type" aria-label="{T('ch.type')}"></select>
+    </div>
+    <div id="gr-tools"></div>
+    <div id="gr-err"></div>
+    <div class="cv-wrap term-cv" id="gr-cv"><canvas id="gr-chart" data-i18n-attr="aria-label:gr.h1" aria-label="{T('gr.h1')}"></canvas></div>
+    <p class="small dim term-foot" id="gr-status" role="status"></p>
+  </div>
+  <div class="term-notes">
+    {I('p', 'gr.hint', 'class="small dim"')}
+    {I('p', 'gr.keys', 'class="small dim keys-p"')}
+    {I('p', 'gr.note', 'class="small dim"')}
+    {I('p', 'gr.soon', 'class="small gold-t"')}
+  </div>
+  <div class="card install-card" id="gr-install" hidden>
+    {I('h3', 'gr.install', 'style="margin:0 0 4px"')}{I('p', 'gr.installD', 'class="small muted" style="margin:0 0 10px"')}
+    <button type="button" class="btn btn-sm" id="gr-install-btn" hidden data-i18n="gr.install">{T('gr.install')}</button>
+    {I('p', 'gr.installIos', 'class="small" id="gr-install-ios" hidden style="margin:0"')}
+  </div>
+  <dialog class="sheet" id="gr-sym-sheet" aria-labelledby="gr-sym-title">
+    <div class="sheet-in">
+      <div class="sheet-head"><h3 id="gr-sym-title" data-i18n="gr.symTitle">{T('gr.symTitle')}</h3><button type="button" class="sheet-close" data-i18n-attr="aria-label:c.close" aria-label="{T('c.close')}">×</button></div>
+      <label class="sr" for="gr-q" data-i18n="gr.search">{T('gr.search')}</label>
+      <input id="gr-q" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-attr="placeholder:gr.searchPh" placeholder="{T('gr.searchPh')}">
+      <div class="sym-list" id="gr-sym-list"></div>
     </div>
   </dialog>
 </main>
@@ -358,7 +399,7 @@ def li(keys):
 
 ROAD = [("V0", "ab.v0", "ab.ready", "chip-up"), ("V1", "ab.v1", "ab.ready", "chip-up"), ("V1.1", "ab.v11", "ab.partial", "chip-warn"),
         ("V1.2", "ab.v12", "ab.ready", "chip-up"), ("V2", "ab.v2", "ab.ready", "chip-up"), ("V3", "ab.v3", "ab.ready", "chip-up"),
-        ("V4", "ab.v4", "ab.ready", "chip-up"), ("i18n", "ab.vL", "ab.ready", "chip-up"), ("V4.1", "ab.vC", "ab.ready", "chip-up"), ("V5", "ab.v5", "ab.next", ""), ("V6", "ab.v6", "ab.next", "")]
+        ("V4", "ab.v4", "ab.ready", "chip-up"), ("i18n", "ab.vL", "ab.ready", "chip-up"), ("V4.1", "ab.vC", "ab.ready", "chip-up"), ("V4.2", "ab.vG", "ab.ready", "chip-up"), ("V5", "ab.v5", "ab.next", ""), ("V6", "ab.vP", "ab.next", "")]
 HAKKINDA = f"""<main id="ana" class="wrap ab">
   {ph('ab.h1', 'ab.intro')}
   <nav class="toc"><a class="chip" href="#kaynaklar" data-i18n="ab.tSrc">{T('ab.tSrc')}</a><a class="chip" href="#yontem" data-i18n="ab.tMethod">{T('ab.tMethod')}</a><a class="chip" href="#simulasyon" data-i18n="ab.tSim">{T('ab.tSim')}</a><a class="chip" href="#kurallar" data-i18n="ab.tRules">{T('ab.tRules')}</a><a class="chip" href="#degerlendirme" data-i18n="ab.tEval">{T('ab.tEval')}</a><a class="chip" href="#risk" data-i18n="ab.tRisk">{T('ab.tRisk')}</a><a class="chip" href="#gizlilik" data-i18n="ab.tPriv">{T('ab.tPriv')}</a><a class="chip" href="#yol" data-i18n="ab.tRoad">{T('ab.tRoad')}</a></nav>
@@ -386,6 +427,9 @@ page("index.html", "", "home.title", "home.desc",
 page("piyasa.html", "piyasa", "mk.title", "mk.desc",
      "Canlı kripto piyasa ekranı: fiyat, 24 saatlik değişim, hacim, oynaklık, normale göre aktivite ve alıcı payı, her birinin yanında sade açıklama. Korku ve açgözlülük göstergesi, sıralama çubukları, altın göstergesi ve haber akışı vardır. Kripto takip paneli, market dashboard.",
      PIYASA, ["indicators", "chart", "glossary", "market"])
+page("grafik.html", "grafik", "gr.title", "gr.desc",
+     "Altın Düşünce grafik sayfası: canlı kripto ve altın göstergesi grafiği. Sembol arama, 1 dakikadan 1 haftaya zaman dilimleri, mum, Heikin Ashi, çubuk, çizgi ve alan grafik türleri; EMA, SMA, Bollinger, VWAP, RSI, MACD göstergeleri; yatay çizgi, trend çizgisi, ışın, dikdörtgen ve Fibonacci çizimleri; yakınlaştırma, tam ekran ve ekran görüntüsü. Uygulama olarak yüklenebilir. Online chart, canlı grafik.",
+     GRAFIK, ["indicators", "chart", "glossary", "terminal"])
 page("lab.html", "lab", "lab.title", "lab.desc",
      "Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda rapor ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü.",
      LAB, ["indicators", "chart", "glossary", "sim", "rules", "evaluate", "pay", "lab"])
@@ -439,4 +483,32 @@ a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;margi
 </body>
 </html>
 """, encoding="utf-8")
+SW = """/* Altın Düşünce — servis çalışanı: sayfa kabuğu çevrimdışı da açılsın.
+   Piyasa verisi (Binance, alternative.me) hiçbir zaman önbelleğe alınmaz; sayfalar önce ağdan istenir. */
+const V = 'ad-""" + V + """';
+const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
+  'assets/css/site.css?v=""" + V + """', 'assets/js/config.js?v=""" + V + """', 'assets/js/i18n.js?v=""" + V + """', 'assets/js/core.js?v=""" + V + """',
+  'assets/js/indicators.js?v=""" + V + """', 'assets/js/chart.js?v=""" + V + """', 'assets/js/glossary.js?v=""" + V + """', 'assets/js/terminal.js?v=""" + V + """',
+  'assets/img/logo-shield.png', 'assets/img/wordmark-main.png', 'assets/img/favicon-64.png', 'assets/fonts/montserrat-latin.woff'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ad-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.origin !== location.origin) return;                       // dış adresler (veri) doğrudan ağdan
+  if (u.pathname.endsWith('/data/news.json')) return;              // haberler her zaman güncel
+  const page = r.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname.endsWith('/');
+  if (page) {
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok && res.type === 'basic') { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })));
+});
+"""
+(ROOT / "sw.js").write_text(SW, encoding="utf-8")
+
 print("sayfalar yazıldı:", ", ".join(p.name for p in sorted(ROOT.glob("*.html"))))

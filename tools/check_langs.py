@@ -102,10 +102,20 @@ with sync_playwright() as pw:
             ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)});if(!localStorage.getItem('ad.lab.history'))localStorage.setItem('ad.lab.history', {json.dumps(SEED or '[]')})}}catch(e){{}}")
             ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
             page = ctx.new_page()
-            page.on("console", lambda m, l=lang: m.type == "error" and note(l, f"console: {m.text[:200]}"))
+            page.on("console", lambda m, l=lang: m.type == "error" and 'WebSocket' not in m.text and note(l, f"console: {m.text[:200]}"))
             page.on("pageerror", lambda e, l=lang: note(l, f"PAGEERROR: {e}"))
-            for pg in ["index.html", "piyasa.html", "ogren.html", "hakkinda.html"]:
-                page.goto(base + pg); page.wait_for_timeout(1400 if pg != "piyasa.html" else 2600)
+            for pg in ["index.html", "piyasa.html", "grafik.html", "ogren.html", "hakkinda.html"]:
+                page.goto(base + pg); page.wait_for_timeout({"piyasa.html": 2600, "grafik.html": 2000}.get(pg, 1400))
+                if pg == 'grafik.html':
+                    # grafik sayfası: zaman dilimi, tür, sembol penceresi, gösterge paneli
+                    page.click("#gr-iv [data-iv='4h']"); page.wait_for_timeout(700)
+                    page.select_option('#gr-type', 'heikin'); page.wait_for_timeout(150)
+                    page.click('#gr-sym-btn'); page.wait_for_timeout(600)
+                    if not page.is_visible('#gr-sym-sheet'): note(lang, f'{vp_name}: sembol penceresi açılmadı')
+                    else:
+                        page_checks(page, lang, f'{vp_name}/grafik-semboller', own)
+                        page.keyboard.press('Escape'); page.wait_for_timeout(200)
+                    if 'canvas' not in page.inner_html('#gr-cv'): note(lang, f'{vp_name}: grafik tuvali yok')
                 if pg == 'piyasa.html':
                     # bir ? açıklamasını aç-kapat
                     q = page.locator('.qb').first

@@ -17,5 +17,8 @@
 "learn.count#many": "{n} терминов",
 "learn.found#one": "Найден {n} термин",
 "learn.found#few": "Найдено {n} термина",
-"learn.found#many": "Найдено {n} терминов"
+"learn.found#many": "Найдено {n} терминов",
+"pay.buy#one": "Купить {n} попытку оценки · {p}",
+"pay.buy#few": "Купить {n} попытки оценки · {p}",
+"pay.buy#many": "Купить {n} попыток оценки · {p}"
 }

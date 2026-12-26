@@ -45,7 +45,7 @@ def session(page):
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for lang in LANGS:
-        ctx = br.new_context(viewport={"width": 390, "height": 844}, locale=LOC.get(lang, 'en-US'), timezone_id="Asia/Baku")
+        ctx = br.new_context(viewport={"width": 390, "height": int(__import__("os").environ.get("VIEW_H", "844"))}, locale=LOC.get(lang, 'en-US'), timezone_id="Asia/Baku")
         ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)})}}catch(e){{}}")
         ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
         ctx.route("**/assets/js/config.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=cfg))

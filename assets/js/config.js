@@ -24,7 +24,8 @@ window.AD_CONFIG = {
   // KAPALI. Açmak için: README → "Ücretli değerlendirme". Gizli anahtar asla buraya ve GitHub'a konmaz.
   pay: {
     enabled: false,
-    price: "2 $",        // düğmede görünen fiyat
+    price: "5 $",        // düğmede görünen fiyat
+    credits: 3,          // bir satın almada verilen değerlendirme hakkı (kodu da bu sayıda hakla üret)
     buyUrl: "",          // ödeme sayfası ya da satın alma yolunu anlatan sayfa (https:// ile başlamalı)
     publicKey: ""        // node tools/codes.mjs keygen … komutunun verdiği genel anahtar
   },

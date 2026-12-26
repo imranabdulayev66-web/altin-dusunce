@@ -4,7 +4,7 @@
 "pay.f1": "A 0–100 score, your level and a comparison with your previous attempts",
 "pay.f2": "Funded-program types that may suit you better (no firm names)",
 "pay.f3": "Tips for your next attempt and a shareable result card",
-"pay.buy": "Get an evaluation credit · {p}",
+"pay.buy": "Get {n} evaluation credits · {p}",
 "pay.use": "Unlock with 1 credit ({n} left)",
 "pay.left": "Evaluation credits left: {n}",
 "pay.have": "I have an access code",

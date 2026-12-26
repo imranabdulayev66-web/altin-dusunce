@@ -208,7 +208,7 @@
     };
   }
   function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
-  const IMS = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 3.6e6, '4h': 1.44e7, '1d': 8.64e7 };
+  const IMS = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 3.6e6, '4h': 1.44e7, '1d': 8.64e7, '1w': 6.048e8 };
   AD.intervalMs = IMS;
   const DEMO = {
     BTCUSDT: [96000, 0.028, 1.6e9], ETHUSDT: [3400, 0.036, 8e8], BNBUSDT: [690, 0.03, 1.2e8], SOLUSDT: [185, 0.048, 3e8],
@@ -383,4 +383,9 @@
       : '<span class="chip">' + names[k] + '</span>').join('') +
       (have.length ? '' : '<span class="small dim" style="flex-basis:100%">' + AD.esc(t('foot.soon')) + '</span>');
   };
+
+  /* Uygulama olarak yüklenince sayfa kabuğu çevrimdışı da açılsın (yalnızca gerçek sitede; önizlemede ve yerel denemede kapalı) */
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !cfg.demoOnly && !window.claude) {
+    window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* desteklenmiyor */ } });
+  }
 })();

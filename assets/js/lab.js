@@ -460,7 +460,7 @@
       '<p class="small muted" style="margin:0">' + AD.esc(t('pay.desc')) + '</p>' +
       '<ul class="pay-list small">' + ['pay.f1', 'pay.f2', 'pay.f3'].map(k => '<li>' + AD.esc(t(k)) + '</li>').join('') + '</ul>' +
       '<div class="row">' + (n > 0 ? '<button type="button" class="btn" id="pay-use">' + AD.esc(t('pay.use', { n })) + '</button>'
-        : buy ? '<a class="btn" id="pay-buy" href="' + AD.esc(buy) + '" target="_blank" rel="noopener">' + AD.esc(t('pay.buy', { p: c.price || '2 $' })) + '</a>' : '') + '</div>' +
+        : buy ? '<a class="btn" id="pay-buy" href="' + AD.esc(buy) + '" target="_blank" rel="noopener">' + AD.esc(t('pay.buy', { n: c.credits || 3, p: c.price || '5 $' })) + '</a>' : '') + '</div>' +
       '<details class="pay-code"' + (n > 0 ? '' : ' open') + '><summary>' + AD.esc(t('pay.have')) + '</summary>' +
       '<div class="field"><label for="pay-code">' + AD.esc(t('pay.codeLabel')) + '</label><textarea id="pay-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AD1.…"></textarea></div>' +
       '<button type="button" class="btn btn-glass btn-sm" id="pay-add">' + AD.esc(t('pay.add')) + '</button></details>' +
