@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "7"
+V = "8"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -502,10 +502,10 @@ page("saatler.html", "saatler", "hx.title", "hx.desc",
      SAATLER, ["sessions", "hours"])
 page("grafik.html", "grafik", "gr.title", "gr.desc",
      "Altın Düşünce grafik sayfası: canlı kripto ve altın göstergesi grafiği. Sembol arama, 1 dakikadan 1 haftaya zaman dilimleri, mum, Heikin Ashi, çubuk, çizgi ve alan grafik türleri; EMA, SMA, Bollinger, VWAP, RSI, MACD göstergeleri; yatay çizgi, trend çizgisi, ışın, dikdörtgen ve Fibonacci çizimleri; yakınlaştırma, tam ekran ve ekran görüntüsü. Uygulama olarak yüklenebilir. Online chart, canlı grafik.",
-     GRAFIK, ["indicators", "chart", "chart-ui", "glossary", "terminal"])
+     GRAFIK, ["indicators", "chart", "chart-ui", "glossary", "sessions", "terminal"])
 page("lab.html", "lab", "lab.title", "lab.desc",
      "Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda rapor ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü.",
-     LAB, ["indicators", "chart", "chart-ui", "glossary", "sim", "rules", "evaluate", "pay", "lab"])
+     LAB, ["indicators", "chart", "chart-ui", "glossary", "sessions", "sim", "rules", "evaluate", "pay", "lab"])
 page("ogren.html", "ogren", "learn.title", "learn.desc",
      "Öğrenme merkezi: hacim, volatilite, spread, likidite, drawdown, win rate, risk/ödül gibi trading terimlerinin sade açıklamalı sözlüğü. Arama kutusu ve kategori düğmeleri vardır; her göstergenin neyi ölçtüğü ve neyi ölçmediği anlatılır. Trading sözlüğü.",
      OGREN, ["glossary", "learn"])

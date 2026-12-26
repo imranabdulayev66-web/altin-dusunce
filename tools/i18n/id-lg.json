@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Sembunyikan daftar indikator",
+"ix.lgShow": "Tampilkan indikator ({n})",
+"ix.sessAbbr": "Sesi",
+"ixn.sess": "Sesi pasar: Sydney, Tokyo, London, New York",
+"in.style": "Tampilan",
+"ix.styStrip": "Pita tipis (bawah)",
+"ix.styBg": "Latar belakang",
+"ix.sessIntra": "tampil di grafik intraday",
+"ix.sessNote": "Setiap warna menunjukkan jam saat sebuah sesi buka; jika dua warna muncul bersamaan, dua pasar sedang buka bersama (biasanya jam paling ramai). Waktu musim panas dihitung otomatis. Hanya digambar pada kerangka waktu intraday (1 mnt–4 jam)."
+}

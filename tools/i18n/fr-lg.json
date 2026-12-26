@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Masquer la liste des indicateurs",
+"ix.lgShow": "Afficher les indicateurs ({n})",
+"ix.sessAbbr": "Sessions",
+"ixn.sess": "Sessions de marché : Sydney, Tokyo, Londres, New York",
+"in.style": "Affichage",
+"ix.styStrip": "Bande fine (en bas)",
+"ix.styBg": "Arrière-plan",
+"ix.sessIntra": "visible sur les graphiques intrajournaliers",
+"ix.sessNote": "Chaque couleur indique les heures d’ouverture d’une session ; quand deux couleurs apparaissent en même temps, deux marchés sont ouverts ensemble (en général les heures les plus actives). L’heure d’été est gérée automatiquement. Dessiné uniquement sur les unités de temps intrajournalières (1 min–4 h)."
+}

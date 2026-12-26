@@ -93,7 +93,7 @@ with sync_playwright() as pw:
             page.click("#gr-tools [data-act='ind']"); page.wait_for_timeout(250)
             if not page.is_visible('#ind-sheet'): note(f"[{lang}/{vp_name}] gösterge paneli açılmadı")
             total = page.locator('#ind-sheet .lib-list [data-add]').count()
-            if total != 45: note(f"[{lang}/{vp_name}] listede 45 gösterge yok: {total}")
+            if total != 46: note(f"[{lang}/{vp_name}] listede 46 gösterge yok: {total}")
             for q, want in ([('hacim faktörü', 'rvol'), ('profil', 'vp'), ('ichimoku', 'ichi')] if lang == 'tr' else [('rvol', 'rvol'), ('VP', 'vp'), ('ichimoku', 'ichi')]):
                 page.fill('#ind-q', q); page.wait_for_timeout(120)
                 if not page.locator(f"#ind-sheet .lib-list [data-add='{want}']").count(): note(f"[{lang}/{vp_name}] arama '{q}' {want} bulmadı")
@@ -112,6 +112,17 @@ with sync_playwright() as pw:
             page.keyboard.press('Escape'); page.wait_for_timeout(200)
             if page.is_visible('#ind-sheet'): note(f"[{lang}/{vp_name}] gösterge paneli kapanmadı")
             page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4b-ekranda.png"))
+            # telefonda çok satır kendiliğinden gizli başlar ("˅ N"); ok ile açılır. Gizliyken alt pencere adları da görünmez
+            more = page.locator('.ch-legend .lg-tog')
+            subs = lambda: page.locator('.ch-legend .lg-pane:not(.lg-main)').count()
+            if vp_name == 'mobil':
+                if more.get_attribute('aria-expanded') != 'false': note(f"[{lang}/{vp_name}] telefonda satırlar gizli başlamadı")
+                if subs(): note(f"[{lang}/{vp_name}] satırlar gizliyken alt pencere adları görünüyor")
+                more.click(); page.wait_for_timeout(150)
+                if more.get_attribute('aria-expanded') != 'true': note(f"[{lang}/{vp_name}] gizli satırlar açılmadı")
+                if not subs(): note(f"[{lang}/{vp_name}] satırlar açılınca alt pencere adları gelmedi")
+                page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4d-acik.png"))
+            elif more.get_attribute('aria-expanded') != 'true': note(f"[{lang}/{vp_name}] masaüstünde satırlar gizli başladı")
             rows = page.locator('.ch-legend .lg-row').count()
             if rows < 3: note(f"[{lang}/{vp_name}] ekranda gösterge satırı az: {rows}")
             # ekrandaki adına dokununca ayarlar açılır, uzunluk değişir
@@ -133,14 +144,6 @@ with sync_playwright() as pw:
             saved = page.evaluate("JSON.parse(localStorage.getItem('ad.term.ind') || 'null')")
             sm = saved and next((s for s in saved.get('list', []) if s.get('id') == macd['id']), None)
             if not sm or sm['p'].get('fast') != 13: note(f"[{lang}/{vp_name}] gösterge ayarı kaydedilmedi")
-            # telefonda çok satır kendiliğinden daralır; açılabilir
-            more = page.locator('.ch-legend .lg-more')
-            if vp_name == 'mobil':
-                if more.get_attribute('aria-expanded') != 'false': note(f"[{lang}/{vp_name}] telefonda satırlar daralmış başlamadı")
-                more.click(); page.wait_for_timeout(150)
-                if more.get_attribute('aria-expanded') != 'true': note(f"[{lang}/{vp_name}] daraltılmış satırlar açılmadı")
-                page.screenshot(path=str(OUT / f"{lang}-{vp_name}-4d-acik.png"))
-            elif more.get_attribute('aria-expanded') != 'true': note(f"[{lang}/{vp_name}] masaüstünde satırlar daralmış başladı")
             # göz düğmesi: gizle / göster
             bb = next(s for s in sts() if s['type'] == 'bb')
             page.click(f".ch-legend .lg-row[data-id='{bb['id']}'] [data-gact='eye']"); page.wait_for_timeout(120)

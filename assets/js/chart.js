@@ -469,13 +469,14 @@
         const v = arr[i]; if (!fin(v)) return;
         const d = Math.abs(yf(v) - y); if (d < bd) { bd = d; best = s.id; }
       };
+      if (L.sess && y >= L.sess.y0 - 3 && y <= L.sess.y1 + 3 && x <= L.pw) return L.sess.id;
       if (y >= L.top && y <= L.top + L.priceH && x <= L.pw) {
         for (const s of this.studies) {
           const m = META(s.type); if (!m || s.hide || m.pane !== 'price') continue;
           const out = this.res[s.id] && this.res[s.id].out; if (!out) continue;
           if (m.kind === 'vp' && L.vp && L.vp.id === s.id && x >= L.vp.x0) { const b = L.vp.bins.find(q => y >= q.y0 && y <= q.y1 && x >= L.pw - q.w); if (b) return s.id; continue; }
           if (m.kind === 'piv') { for (const g of out.segs || []) if (fi >= g.i0 - 0.5 && fi <= g.i1 + 0.5) ['P', 'R1', 'R2', 'R3', 'S1', 'S2', 'S3'].forEach(k => { const d = Math.abs(L.yOf(g[k]) - y); if (d < bd) { bd = d; best = s.id; } }); continue; }
-          if (m.kind === 'zz') continue;
+          if (m.kind === 'zz' || m.kind === 'sess') continue;
           const q = IND().params(s.type, s.p);
           for (const pl of m.plots) if (plotStyle(s, pl).on && pl.t !== 'hist') test(s, out[pl.k], L.yOf, shiftOf(pl, q));
         }
@@ -533,6 +534,18 @@
       const priceSt = all.filter(a => a.m.pane === 'price' && !a.s.hide);
       const volSt = all.find(a => a.m.pane === 'vol' && !a.s.hide);
       const subSt = all.filter(a => a.m.pane === 'sub');
+      // piyasa seansları (yalnızca gün içi mumlarda): takvim bilgisi, görünen aralık için bir kez hesaplanıp saklanır
+      let sess = null;
+      const sessSt = iv < DAY && AD.sessions ? priceSt.find(a => a.m.kind === 'sess') : null;
+      if (sessSt) {
+        const rows = sessSt.m.plots.map(pl => ({ id: pl.k, c: plotStyle(sessSt.s, pl).c, on: plotStyle(sessSt.s, pl).on })).filter(r => r.on);
+        if (rows.length) {
+          const tA = this.data[start].t, tB = this.data[end].t + iv, c = this._sx;
+          if (!c || c.a > tA || c.b < tB) { const span = Math.max(tB - tA, 2 * DAY); this._sx = { a: tA - span, b: tB + span, list: AD.sessions.instances(tA - span, tB + span) }; }
+          sess = { id: sessSt.s.id, rows, bg: sessSt.q.style === 'bg', list: this._sx.list, t0: this.data[0].t, t1: this.data[n - 1].t + iv };
+        }
+      }
+      const RH = pw > 700 ? 4 : 3, SH = sess && !sess.bg ? sess.rows.length * (RH + 1) + 4 : 0;   // şerit yüksekliği: fiyat alanının altında ayrılır
       const gap = 8, cnt = subSt.length;
       let subH = cnt ? clampN(Math.round(ph * (cnt === 1 ? 0.23 : cnt === 2 ? 0.19 : 0.16)), 40, 170) : 0;
       const minMain = ph < 320 ? ph * 0.6 : Math.max(150, ph * 0.4);   // kısa grafikte (yatay telefon) fiyat penceresi ezilmesin
@@ -599,12 +612,13 @@
       }
       hi = itf(tHi); lo = itf(tLo);
       const volH = volSt ? Math.round(mainH * 0.17) : 0;
-      const top = 8, priceH = mainH - volH - top - (volH ? 6 : 0);
+      const top = 8, priceH = mainH - volH - top - (volH ? 6 : 0) - SH;
       const yOf = p => top + (tHi - tf(p)) / (tHi - tLo) * priceH;
       const pOf = y => itf(tHi - (y - top) / priceH * (tHi - tLo));
       const base = ym === 'pct' ? (this.data[start] && this.data[start].c) || this.data[n - 1].c : null;   // yüzde ölçeğinin sıfırı
       const panes = subSt.map((a, j) => { const y0 = mainH + gap + j * (subH + gap); return { id: a.s.id, a, y0, y1: y0 + subH }; });
-      const L = this.L = { start, end, R, pw, ph, top, priceH, mainH, hi, lo, th: tHi, tl: tLo, ym, base, xOf, yOf, pOf, panes, volArea: volSt ? { id: volSt.s.id, y0: mainH - volH, y1: mainH } : null, vp: null };
+      const L = this.L = { start, end, R, pw, ph, top, priceH, mainH, hi, lo, th: tHi, tl: tLo, ym, base, xOf, yOf, pOf, panes, volArea: volSt ? { id: volSt.s.id, y0: mainH - volH, y1: mainH } : null, vp: null,
+        sess: SH ? { id: sess.id, y0: top + priceH + 2, y1: top + priceH + SH } : null };
 
       // ızgara + fiyat ekseni
       const step = niceStep(hi - lo, Math.max(2, priceH / 48));
@@ -695,6 +709,33 @@
         if (pal === 'rvol') return v >= 2 ? 'rgba(234,182,84,0.9)' : v >= 1 ? 'rgba(64,222,154,0.75)' : 'rgba(173,154,122,0.45)';
         return base;
       };
+      // seanslar: zaman → x (mumun açılış anı, mum diliminin sol kenarı); mumların olmadığı geleceğe çizilmez
+      if (sess) {
+        const sx = t => xOf(this._tToIdx(Math.max(sess.t0, Math.min(t, sess.t1)))) - sp / 2;
+        ctx.save();
+        if (sess.bg) {
+          ctx.beginPath(); ctx.rect(0, 0, pw, mainH); ctx.clip(); ctx.globalAlpha = 0.09;
+          for (const x of sess.list) {
+            const r = sess.rows.find(q => q.id === x.id); if (!r) continue;
+            const a = sx(x.so), b = sx(x.eo); if (b < 0 || a > pw || b - a < 0.5) continue;
+            ctx.fillStyle = r.c; ctx.fillRect(a, 0, b - a, mainH);
+          }
+        } else {
+          const y0 = L.sess.y0 + 1;
+          ctx.beginPath(); ctx.rect(0, y0 - 1, pw, SH); ctx.clip();
+          sess.rows.forEach((r, j) => {
+            const y = y0 + j * (RH + 1);
+            ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.fillRect(0, y, pw, RH);
+            ctx.globalAlpha = 0.92; ctx.fillStyle = r.c;
+            for (const x of sess.list) {
+              if (x.id !== r.id) continue;
+              const a = sx(x.so), b = sx(x.eo); if (b < 0 || a > pw || b - a < 0.5) continue;
+              ctx.fillRect(Math.round(a), y, Math.max(1, Math.round(b) - Math.round(a)), RH);
+            }
+          });
+        }
+        ctx.restore();
+      }
       // hacim (+ ortalaması)
       if (volSt && volH) {
         const out = volSt.out, va = out.v || [], ma = out.ma || [];
@@ -810,7 +851,7 @@
       // fiyat üstü göstergeler: çizgiler, noktalar, pivotlar, ZigZag
       for (const a of priceSt) {
         const m = a.m;
-        if (m.kind === 'vp') continue;
+        if (m.kind === 'vp' || m.kind === 'sess') continue;
         if (m.kind === 'piv') {
           const st = plotStyle(a.s, m.plots[0]); if (!st.on) continue;
           ctx.save(); ctx.font = FONT_S; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
@@ -1062,6 +1103,13 @@
       const fP = v => NF(pd).format(v);
       const items = all.map(a => {
         const vals = [];
+        if (a.m.kind === 'sess') {
+          if (iv >= DAY) vals.push({ c: C.axis, s: T('ix.sessIntra') });
+          else if (sess && sess.id === a.s.id) {
+            const open = sess.rows.filter(r => sess.list.some(x => x.id === r.id && x.so <= k.t && k.t < x.eo));
+            if (open.length) open.forEach(r => vals.push({ c: r.c, s: T('hx.' + r.id) })); else vals.push({ c: C.axis, s: T('hx.isClosed') });
+          }
+        }
         if (!a.m.kind) for (const pl of a.m.plots) {
           const st = plotStyle(a.s, pl); if (!st.on) continue;
           const arr = a.out[pl.k]; if (!arr) continue;

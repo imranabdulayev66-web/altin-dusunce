@@ -231,7 +231,7 @@ with sync_playwright() as pw:
         if not visible_in_viewport(page, "#gr-tools [data-act='full']"): note(f"yatay {vp['width']}: çıkış düğmesi görünmüyor")
         top = page.locator('.term-top').bounding_box()
         if top['height'] > 48: note(f"yatay {vp['width']}: üst çubuk tek satır değil: {top['height']}")
-        more = page.locator('.ch-legend .lg-more')
+        more = page.locator('.ch-legend .lg-tog')
         if more.count() and more.get_attribute('aria-expanded') != 'false': note(f"yatay {vp['width']}: gösterge satırları daralmadı")
         page.screenshot(path=str(OUT / f"4-yatay-{vp['width']}.png"))
         # elle çıkınca tam ekran zorlanmaz; dik tutunca normal sayfa

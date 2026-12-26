@@ -63,3 +63,14 @@ test('Bakü günü (UTC+4) ve saat gösterimi', () => {
   const ny = S.dayWindow(U(2026, 3, 8, 12), 'America/New_York');  // yaz saatine geçiş günü: 23 saat
   assert.strictEqual(ny.to - ny.from, 23 * 3.6e6);
 });
+
+test('uzun aralık: 6 haftadan sonra da seanslar sürer (grafikte aylarca geriye bakılabilir)', () => {
+  const from = U(2026, 1, 5, 0), to = U(2026, 6, 5, 0);
+  const list = S.instances(from, to);
+  const last = Math.max.apply(null, list.map(x => x.so));
+  assert.ok(to - last < 4 * 864e5, 'son seans aralığın sonuna yakın olmalı: ' + new Date(last).toISOString());
+  // her hafta içi günü 4 seans (yaklaşık): 21 hafta × 5 gün × 4 ≈ 420
+  assert.ok(list.length > 380 && list.length < 460, 'dilim sayısı: ' + list.length);
+  // aynı aralık ikinci kez aynı sonucu verir (önbellek)
+  assert.deepStrictEqual(S.instances(from, to).map(x => x.so), list.map(x => x.so));
+});

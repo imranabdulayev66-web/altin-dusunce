@@ -30,17 +30,25 @@
     return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(t / 1000) * 1000;
   }
   /* o saat dilimindeki duvar saati → evrensel an (ay 1-12; gün taşabilir, takvim kendisi düzeltir) */
+  const zc = new Map();                                           // grafikte kaydırırken aynı günler tekrar tekrar hesaplanmasın
   function zoned(y, m, d, h, mi, tz) {
     const g = Date.UTC(y, m - 1, d, h, mi || 0);
     if (tz === 'UTC') return g;
-    const t1 = g - offset(g, tz);
-    return g - offset(t1, tz);                                    // yaz saati geçişinde ikinci tur doğru farkı bulur
+    const key = tz + g;
+    let v = zc.get(key);
+    if (v === undefined) {
+      const t1 = g - offset(g, tz);
+      v = g - offset(t1, tz);                                     // yaz saati geçişinde ikinci tur doğru farkı bulur
+      if (zc.size > 40000) zc.clear();
+      zc.set(key, v);
+    }
+    return v;
   }
   const wdOf = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   /* [from, to] aralığına değen forex haftaları: Pazar 17:00 → Cuma 17:00 (New York) */
   function fxWeeks(from, to) {
-    const p = parts(from - 7 * D, NY), out = [];
-    for (let k = 0; k < 6; k++) {
+    const p = parts(from - 7 * D, NY), out = [], n = Math.ceil((to - from) / (7 * D)) + 3;   // aralık kaç hafta sürüyorsa
+    for (let k = 0; k < n; k++) {
       const sun = p.d - p.wd + 7 * k;
       const o = zoned(p.y, p.m, sun, 17, 0, NY), c = zoned(p.y, p.m, sun + 5, 17, 0, NY);
       if (o > to) break;

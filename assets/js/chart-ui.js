@@ -41,8 +41,9 @@
   const norm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
   const tr = (key, fb) => { const v = T(key); return v === key ? fb : v; };
   const fullName = id => tr('ixn.' + id, IND().CAT[id].abbr);
-  const plotLabel = pl => (pl.lab && /^(pl|in)\./.test(pl.lab) ? T(pl.lab) : pl.lab || pl.k);
-  const optLabel = (inp, v) => (inp.lab === 'src' ? T('src.' + v) : inp.lab === 'anc' ? T('anc.' + v) : v);
+  const plotLabel = pl => (pl.lab && /^(pl|in|hx)\./.test(pl.lab) ? T(pl.lab) : pl.lab || pl.k);
+  const optLabel = (inp, v) => (inp.lab === 'src' ? T('src.' + v) : inp.lab === 'anc' ? T('anc.' + v) : inp.lab === 'sty' ? T(v === 'bg' ? 'ix.styBg' : 'ix.styStrip') : v);
+  const abbrOf = m => (m.labKey ? T(m.labKey) : m.abbr);
   const plotStyle = (st, pl) => { const s = (st.st && st.st[pl.k]) || {}; return { c: s.c || pl.c, w: s.w || pl.w || 1.5, on: s.on !== false }; };
   const clone = o => JSON.parse(JSON.stringify(o));
   let seq = 0;
@@ -166,13 +167,13 @@
       const m = I.CAT[id];
       if (libCat !== 'all' && m.cat !== libCat) return false;
       if (!q) return true;
-      const hay = norm(m.abbr + ' ' + fullName(id) + ' ' + tr('ixn.' + id, '') + ' ' + T('ixc.' + m.cat) + ' ' + id);
+      const hay = norm(m.abbr + ' ' + abbrOf(m) + ' ' + fullName(id) + ' ' + tr('ixn.' + id, '') + ' ' + T('ixc.' + m.cat) + ' ' + id);
       return q.split(/\s+/).every(w => hay.indexOf(w) >= 0);
     });
     lib.querySelector('.lib-all-h').textContent = T('ix.list') + ' (' + ids.length + ')';
     lib.querySelector('.lib-list').innerHTML = ids.length ? ids.map(id => {
       const m = I.CAT[id];
-      return '<button type="button" class="lib-row" data-add="' + id + '"><span class="lib-abbr">' + esc(m.abbr) + '</span><span class="lib-name">' + esc(fullName(id)) +
+      return '<button type="button" class="lib-row" data-add="' + id + '"><span class="lib-abbr">' + esc(abbrOf(m)) + '</span><span class="lib-name">' + esc(fullName(id)) +
         (m.by ? '<span class="small dim"> · ' + esc(m.by) + '</span>' : '') + '</span>' + (counts[id] ? '<span class="lib-cnt">×' + counts[id] + '</span>' : '') + '<span class="lib-plus">' + svg('plus') + '</span></button>';
     }).join('') : '<p class="muted small" style="padding:10px 4px">' + esc(T('ix.empty')) + '</p>';
   }
@@ -247,7 +248,7 @@
       const st = plotStyle(s, pl);
       return '<div class="st-row st-plot"><label class="st-on"><input type="checkbox" class="tg" data-on="' + pl.k + '"' + (st.on ? ' checked' : '') + '><span>' + esc(plotLabel(pl)) + '</span></label>' +
         '<span class="st-ctl"><button type="button" class="st-color" data-pal="' + pl.k + '" style="background:' + st.c + '" aria-label="' + esc(T('ix.color')) + '"></button>' +
-        (pl.t === 'hist' ? '' : '<span class="st-w" role="group" aria-label="' + esc(T('ix.width')) + '">' + [1, 1.5, 2, 3].map(w => '<button type="button" data-wd="' + w + '" data-pk="' + pl.k + '" aria-pressed="' + (Math.abs(st.w - w) < 0.01) + '"><i style="height:' + Math.max(1, w) + 'px"></i></button>').join('') + '</span>') +
+        (pl.t === 'hist' || pl.t === 'sess' ? '' : '<span class="st-w" role="group" aria-label="' + esc(T('ix.width')) + '">' + [1, 1.5, 2, 3].map(w => '<button type="button" data-wd="' + w + '" data-pk="' + pl.k + '" aria-pressed="' + (Math.abs(st.w - w) < 0.01) + '"><i style="height:' + Math.max(1, w) + 'px"></i></button>').join('') + '</span>') +
         '</span></div><div class="st-pal" data-pk="' + pl.k + '" hidden>' + PALETTE.map(c => '<button type="button" data-sw="' + c + '" data-pk="' + pl.k + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') +
         '<label class="st-custom"><input type="color" data-cc="' + pl.k + '" value="' + (/^#[0-9a-f]{6}$/i.test(st.c) ? st.c : '#eab654') + '"><span>' + esc(T('ix.color')) + '</span></label></div>';
     }).join('');
@@ -256,6 +257,7 @@
     d.innerHTML = '<div class="sheet-in"><div class="sheet-head"><div><h3 id="st-title">' + esc(fullName(s.type)) + (m.help ? ' <button type="button" class="qb" data-x="' + m.help + '" aria-label="' + esc(fullName(s.type)) + ' ?"></button>' : '') + '</h3>' +
       '<div class="st-sub small dim">' + esc(I.shortLabel(s.type, s.p)) + '</div>' + (m.by ? '<div class="small dim">' + esc(T('ix.by', { name: m.by })) + '</div>' : '') + '</div>' +
       '<button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
+      (m.kind === 'sess' ? '<p class="small dim st-note">' + esc(T('ix.sessNote')) + '</p>' : '') +
       (rows ? '<h4 class="ind-group">' + esc(T('ix.inputs')) + '</h4><div class="st-list">' + rows + '</div>' : '') +
       '<h4 class="ind-group">' + esc(T('ix.style')) + '</h4><div class="st-list">' + styles + '</div>' + levels +
       '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-sact="reset">' + esc(T('ix.defaults')) + '</button><button type="button" class="btn btn-glass btn-sm st-del" data-sact="del">' + esc(T('ix.remove')) + '</button><span class="grow"></span><button type="button" class="btn btn-sm" data-sact="done">' + esc(T('ix.done')) + '</button></div></div>';
@@ -274,29 +276,37 @@
     box.className = 'ch-legend'; box.setAttribute('dir', 'ltr');
     wrap.appendChild(box);
     // çok gösterge varsa satırlar daraltılabilir; telefonda (dar ekranda) kendiliğinden daralmış başlar
-    let sig = '', colPref = AD.store ? AD.store.get('ad.lg.col', null) : null, room = 1e9;
+    // gösterge satırları bir okla gizlenir (XM / TradingView'deki gibi): kapalıyken yalnızca fiyat satırı ve "˅ 3" düğmesi kalır,
+    // alt pencerelerdeki adlar (RSI, MACD…) da gizlenir. Seçim cihazda saklanır (ad.lg.hide); seçilmemişse kalabalıkta kendiliğinden kapanır.
+    let sig = '', colPref = AD.store ? AD.store.get('ad.lg.hide', null) : null, room = 1e9, refocus = false;
     // kısa grafikte (yatay telefon) satırlar fiyatların üstünü kapatmasın: sığmıyorsa kendiliğinden daralır
     const ROW = 24;
     const tight = n => room < (n + 2) * ROW, cramped = n => room < (n + 1) * ROW + 10;
     let openNow = false;                                            // bu oturumda elle açıldıysa sıkışık grafikte de açık kalsın
-    const isCol = n => (n != null && cramped(n) && !openNow) || (colPref == null ? wrap.clientWidth < 600 || (n != null && tight(n)) : !!colPref);
+    // kısa grafikte (yatay telefon) satırlar fiyat alanının %42'sinden fazlasını kaplayacaksa gizli başlar
+    const heavy = n => wrap.clientHeight < 460 && (n + 2) * ROW > room * 0.42;
+    const autoCol = n => n != null && ((n > 3 && wrap.clientWidth < 600) || tight(n) || heavy(n));
+    const isCol = n => (n != null && cramped(n) && !openNow) || (colPref == null ? autoCol(n) : !!colPref);
     const row = it => '<div class="lg-row' + (it.hide ? ' off' : '') + '" data-id="' + it.id + '"><button type="button" class="lg-name" data-gact="set" aria-label="' + esc(it.label + ' · ' + T('ix.settings')) + '">' + esc(it.label) + '</button>' +
       '<span class="lg-vals"></span><span class="lg-acts">' +
       '<button type="button" data-gact="eye" aria-label="' + esc(T(it.hide ? 'ix.show' : 'ix.hide')) + '">' + svg(it.hide ? 'eyeOff' : 'eye') + '</button>' +
       '<button type="button" class="hv" data-gact="set" aria-label="' + esc(T('ix.settings')) + '">' + svg('gear') + '</button>' +
       '<button type="button" class="hv" data-gact="del" aria-label="' + esc(T('ix.remove')) + '">' + svg('x') + '</button></span></div>';
     function build(f) {
-      const main = f.items.filter(it => it.pane !== 'sub');
+      const main = f.items.filter(it => it.pane !== 'sub'), total = f.items.length;
       room = f.panes[0] ? f.panes[0].y1 : 1e9;
-      const many = main.length > 3 || tight(main.length), collapsed = many && isCol(main.length);
+      const collapsed = total > 0 && isCol(main.length);
+      const tog = !total ? '' : collapsed
+        ? '<button type="button" class="lg-tog" data-gact="col" aria-expanded="false" aria-label="' + esc(T('ix.lgShow', { n: total })) + '" title="' + esc(T('ix.lgShow', { n: total })) + '">' + svg('chevD') + '<span>' + total + '</span></button>'
+        : '<button type="button" class="lg-tog" data-gact="col" aria-expanded="true" aria-label="' + esc(T('ix.lgHide')) + '" title="' + esc(T('ix.lgHide')) + '">' + svg('chevU') + '</button>';
       let html = '<div class="lg-pane lg-main" style="top:4px"><div class="lg-ohlc"><span class="lg-when"></span> <span class="lg-chg"></span> <span class="lg-o"></span></div>' +
-        (collapsed && many ? '' : main.map(row).join('')) +
-        (many ? '<button type="button" class="lg-more" data-gact="col" aria-expanded="' + !collapsed + '">' + svg(collapsed ? 'chevD' : 'chevU') + '<span>' + esc(collapsed ? T('ix.more', { n: main.length }) : T('ix.less')) + '</span></button>' : '') + '</div>';
-      for (const pn of f.panes.slice(1)) {
+        (collapsed ? '' : main.map(row).join('')) + tog + '</div>';
+      if (!collapsed) for (const pn of f.panes.slice(1)) {
         const it = f.items.find(x => x.id === pn.id); if (!it || pn.y1 - pn.y0 < 22) continue;
         html += '<div class="lg-pane" style="top:' + (pn.y0 + 2) + 'px">' + row(it) + '</div>';
       }
       box.innerHTML = html;
+      if (refocus) { refocus = false; const b = box.querySelector('.lg-tog'); if (b) b.focus(); }
     }
     chart.o.onFrame = f => {
       if (!f) { box.innerHTML = ''; sig = ''; return; }
@@ -319,7 +329,11 @@
       const b = e.target.closest('[data-gact]'); if (!b) return;
       e.stopPropagation();
       const a = b.dataset.gact;
-      if (a === 'col') { const f = chart.frame, n = f ? f.items.filter(it => it.pane !== 'sub').length : null; colPref = !isCol(n); openNow = !colPref; if (AD.store) AD.store.set('ad.lg.col', colPref); sig = ''; chart.draw(); return; }
+      if (a === 'col') {
+        const f = chart.frame, n = f ? f.items.filter(it => it.pane !== 'sub').length : null;
+        colPref = !isCol(n); openNow = !colPref; if (AD.store) AD.store.set('ad.lg.hide', colPref);
+        refocus = document.activeElement === b; sig = ''; chart.draw(); return;
+      }
       const id = b.closest('[data-id]') && b.closest('[data-id]').dataset.id; if (!id) return;
       if (a === 'set') ow.openSettings(id); else if (a === 'eye') ow.toggle(id); else if (a === 'del') ow.remove(id);
     });

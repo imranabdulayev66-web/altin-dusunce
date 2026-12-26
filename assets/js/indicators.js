@@ -275,6 +275,7 @@
   const BOOL = (k, def) => ({ k, t: 'bool', def });
   const L = (k, c, o) => Object.assign({ k, t: 'line', c, w: 1.5 }, o || {});
   const H = (k, c, pal, lab) => ({ k, t: 'hist', c, w: 1, pal, lab });
+  const SES = (k, c, lab) => ({ k, t: 'sess', c, w: 1, lab });         // seans şeridi: yalnızca aç/kapa ve renk
   const BAND = (c, f) => ({ plots: [L('up', c, { w: 1, lab: 'pl.upper' }), L('mid', c, { w: 1, dash: [4, 4], lab: 'pl.basis' }), L('lo', c, { w: 1, lab: 'pl.lower' })], fills: f ? [{ a: 'up', b: 'lo', c: f }] : [] });
   const MA1 = (id, abbr, c, fn, extra) => Object.assign({ cat: 'ma', abbr, pane: 'price', help: 'hareketli-ortalama', inputs: [LEN(20), SRC()], plots: [L('v', c, { lab: abbr })], calc: (R, p) => ({ v: fn(srcOf(R, p.src), p.len, R) }) }, extra || {});
 
@@ -429,6 +430,12 @@
       calc: R => { let s = 0; return { v: R.map(k => { s += k.h > k.l ? ((k.c - k.l) - (k.h - k.c)) / (k.h - k.l) * k.v : 0; return s; }) }; } },
     vo: { cat: 'vol', abbr: 'VO', pane: 'sub', inputs: [LEN(5, 'short'), LEN(10, 'long')], plots: [L('v', '#ff9f5a', { lab: 'VO %' })], levels: [0],
       calc: (R, p) => { const v = R.map(k => k.v || 0), a = ema(v, p.short), b = ema(v, p.long); return { v: zip(a, b, (x, y) => (y ? (x - y) / y * 100 : 0)) }; } },
+    // piyasa seansları: fiyat penceresinin altında ince renkli şeritler (ya da arka plan). Hesap grafik motorunda, AD.sessions ile yapılır;
+    // seans saatleri takvim bilgisidir, fiyat verisi değildir (geleceği göstermez, yalnızca mumların olduğu aralığa çizilir).
+    sess: { cat: 'vol', abbr: 'Sessions', labKey: 'ix.sessAbbr', pane: 'price', kind: 'sess',
+      inputs: [{ k: 'style', t: 'sel', def: 'strip', opts: ['strip', 'bg'], lab: 'sty' }],
+      plots: [SES('syd', '#5fc8e6', 'hx.syd'), SES('tok', '#ff8fa8', 'hx.tok'), SES('lon', '#eab654', 'hx.lon'), SES('ny', '#a98bff', 'hx.ny')],
+      calc: () => ({}) },
     rvol: { cat: 'vol', abbr: 'RVOL', pane: 'sub', inputs: [LEN(20)], plots: [H('v', '#40de9a', 'rvol', 'RVOL')], levels: [1, 2],
       calc: (R, p) => { const v = R.map(k => k.v || 0), s = sma(v, p.len); return { v: v.map((x, i) => (i > 0 && fin(s[i - 1]) && s[i - 1] > 0 ? x / s[i - 1] : null)) }; } },
     // ---------------- osilatörler ----------------
@@ -530,6 +537,7 @@
   /* Grafik açıklama satırındaki kısa ad: "EMA 20", "BB 20 2", "MACD 12 26 9" */
   function shortLabel(id, p) {
     const m = CAT[id]; if (!m) return id;
+    if (m.labKey) return root.AD && root.AD.t ? root.AD.t(m.labKey) : m.abbr;
     const q = params(id, p), parts = [m.abbr];
     for (const inp of m.inputs) {
       const v = q[inp.k];

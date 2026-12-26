@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Gösterge listesini gizle",
+"ix.lgShow": "Göstergeleri göster ({n})",
+"ix.sessAbbr": "Seanslar",
+"ixn.sess": "Piyasa seansları: Sidney, Tokyo, Londra, New York",
+"in.style": "Çizim şekli",
+"ix.styStrip": "İnce şerit (altta)",
+"ix.styBg": "Arka plan",
+"ix.sessIntra": "gün içi grafiklerde görünür",
+"ix.sessNote": "Her renk bir seansın açık olduğu saatleri gösterir; iki renk aynı anda görünüyorsa iki piyasa birlikte açıktır (genelde en hareketli saatler). Yaz saati kendiliğinden hesaplanır. Yalnızca gün içi zaman dilimlerinde (1 dk–4 sa) çizilir."
+}

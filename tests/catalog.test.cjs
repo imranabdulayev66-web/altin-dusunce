@@ -14,8 +14,8 @@ function rowsN(n, seed) {
 const R = rowsN(420);
 const fin = v => v != null && isFinite(v);
 
-test('45 göstergenin hepsi çalışır ve çizgi dizileri mum sayısı kadardır', () => {
-  assert.equal(Object.keys(I.CAT).length, 45);
+test('46 göstergenin (45 teknik gösterge + seans şeritleri) hepsi çalışır ve çizgi dizileri mum sayısı kadardır', () => {
+  assert.equal(Object.keys(I.CAT).length, 46);
   for (const id of Object.keys(I.CAT)) {
     const m = I.CAT[id], on = {};
     m.inputs.forEach(x => { if (x.t === 'bool') on[x.k] = true; });   // isteğe bağlı çizgiler (bantlar, ortalama) açık

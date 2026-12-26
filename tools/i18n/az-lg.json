@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Göstərici siyahısını gizlət",
+"ix.lgShow": "Göstəriciləri göstər ({n})",
+"ix.sessAbbr": "Sessiyalar",
+"ixn.sess": "Bazar sessiyaları: Sidney, Tokio, London, Nyu-York",
+"in.style": "Çəkiliş forması",
+"ix.styStrip": "Nazik zolaq (aşağıda)",
+"ix.styBg": "Arxa fon",
+"ix.sessIntra": "gün içi qrafiklərdə görünür",
+"ix.sessNote": "Hər rəng bir sessiyanın açıq olduğu saatları göstərir; iki rəng eyni anda görünürsə, iki bazar birlikdə açıqdır (adətən ən hərəkətli saatlar). Yay vaxtı özü hesablanır. Yalnız gün içi zaman intervallarında (1 dəq–4 saat) çəkilir."
+}

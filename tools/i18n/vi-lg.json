@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Ẩn danh sách chỉ báo",
+"ix.lgShow": "Hiện chỉ báo ({n})",
+"ix.sessAbbr": "Phiên",
+"ixn.sess": "Các phiên thị trường: Sydney, Tokyo, London, New York",
+"in.style": "Cách hiển thị",
+"ix.styStrip": "Dải mỏng (bên dưới)",
+"ix.styBg": "Nền",
+"ix.sessIntra": "hiện trên biểu đồ trong ngày",
+"ix.sessNote": "Mỗi màu cho biết những giờ một phiên đang mở; khi hai màu cùng xuất hiện, hai thị trường đang mở cùng lúc (thường là những giờ sôi động nhất). Giờ mùa hè được tính tự động. Chỉ vẽ trên khung thời gian trong ngày (1 phút–4 giờ)."
+}

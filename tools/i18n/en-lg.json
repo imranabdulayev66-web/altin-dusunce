@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Hide indicator list",
+"ix.lgShow": "Show indicators ({n})",
+"ix.sessAbbr": "Sessions",
+"ixn.sess": "Market sessions: Sydney, Tokyo, London, New York",
+"in.style": "Display",
+"ix.styStrip": "Thin strip (bottom)",
+"ix.styBg": "Background",
+"ix.sessIntra": "shown on intraday charts",
+"ix.sessNote": "Each colour shows the hours when a session is open; when two colours appear at once, two markets are open together (usually the most active hours). Daylight saving time is handled automatically. Drawn only on intraday timeframes (1 min–4 h)."
+}

@@ -12,9 +12,9 @@ Site tamamen statiktir (HTML + CSS + JavaScript). Derleme adımı, sunucu, verit
 |---|---|
 | `index.html` | Ana sayfa: logolu hareketli giriş, canlı BTC grafiği, piyasa özeti, Challenge Lab tanıtımı, kanal kartı |
 | `piyasa.html` | Piyasa ekranı: fiyat, 24s değişim, hacim, oynaklık, aktivite, alıcı payı, korku endeksi, sıralamalar, haber akışı |
-| `grafik.html` | Grafik: canlı veri (Binance akışı, olmazsa 5 sn'de bir yenileme), sembol arama, 1 dk–1 hafta, mum / Heikin Ashi / çubuk / çizgi / alan, 45 gösterge (aranır, ayarlanır, ekran üstünden açılıp kapanır), çizimler (yatay, trend, ışın, dikdörtgen, Fibonacci, geri al), sola kaydırınca eski mumlar, ekran görüntüsü, tam ekran; ayarlar ve çizimler cihazda saklanır |
+| `grafik.html` | Grafik: canlı veri (Binance akışı, olmazsa 5 sn'de bir yenileme), sembol arama, 1 dk–1 hafta, mum / Heikin Ashi / çubuk / çizgi / alan, 45 gösterge + seans şeritleri (aranır, ayarlanır, ekran üstünden açılıp kapanır; gösterge satırları bir okla gizlenir, alt pencere adları da), çizimler (yatay, trend, ışın, dikdörtgen, Fibonacci, geri al), sola kaydırınca eski mumlar, ekran görüntüsü, tam ekran; ayarlar ve çizimler cihazda saklanır |
 | `saatler.html` | Piyasa saatleri: canlı saat (yerel / UTC), şu an açık seanslar (Sidney, Tokyo, Londra, New York) ve sıradaki açılış/kapanışlar, bugünün seans çizelgesi ve kesişimler (yaz saati kendiliğinden), kriptoda saat saat tipik hacim / hareket (son ~40 günün 1 saatlik Binance mumlarından, tarayıcıda hesaplanır), gün × saat yoğunluk haritası, "şu an ne kadar yoğun" göstergesi. Piyasa sayfasında da açık seansları gösteren bir şerit vardır |
-| `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; grafik sayfasındaki aynı 45 gösterge ve ayarları, çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
+| `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; grafik sayfasındaki aynı 45 gösterge, seans şeritleri ve ayarları, çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
 | `ogren.html` | Öğrenme merkezi: 50 terimlik sade sözlük (göstergeler dahil), arama, "ne ölçer / ne ölçmez" |
 | `hakkinda.html` | Veri kaynakları, hesaplama yöntemi, simülasyon koşulları, kural kategorileri, değerlendirme yöntemi, risk uyarısı, gizlilik, yol haritası |
 
@@ -28,12 +28,12 @@ assets/i18n/*.js         Dil dosyaları (tools/i18n ile üretilir, elle düzenle
 assets/js/core.js        Ortak araçlar, veri istemcisi (Binance + Alternative.me), demo veri, açıklama paneli
 assets/js/chart.js       Bağımlılıksız mum grafiği: gösterge pencereleri, hacim profili, pivotlar, bulut, artı imleç, çizimler
 assets/js/chart-ui.js    Araç çubuğu, ekran üstü gösterge satırları, gösterge paneli (arama), ayar penceresi
-assets/js/indicators.js  45 göstergelik katalog: girdiler, çizgiler, hesaplar (geçmiş mumlarla; geleceği görmez)
+assets/js/indicators.js  45 teknik gösterge + seans şeritleri: girdiler, çizgiler, hesaplar (geçmiş mumlarla; geleceği görmez)
 assets/js/evaluate.js    Değerlendirme: puan, seviye, program türü uyumu, öneriler
 assets/js/pay.js         Ücretli değerlendirme: erişim kodları, otomatik ödeme siparişi (varsayılan kapalı)
 worker/pay-worker.js     Otomatik ödeme sunucusu (Cloudflare Worker + OxaPay; kurulum: worker/README.md)
 assets/js/terminal.js    Grafik sayfası: veri, canlı akış, sembol seçimi, ayarlar
-assets/js/sessions.js    Seans saatleri: yerel mesai saatleri + IANA saat dilimleri (yaz saati Intl ile), forex haftası, kesişimler, sıradaki olaylar
+assets/js/sessions.js    Seans saatleri: yerel mesai saatleri + IANA saat dilimleri (yaz saati Intl ile), forex haftası, kesişimler, sıradaki olaylar; grafikteki seans şeritleri de bunu kullanır
 assets/js/hours.js       Piyasa saatleri sayfası: saat, çizelge, en yoğun saatler, ısı haritası, yoğunluk göstergesi
 sw.js                    Servis çalışanı: sayfa kabuğu çevrimdışı açılır (pages.py üretir; piyasa verisi önbelleğe alınmaz)
 manifest.webmanifest     Uygulama olarak yükleme: ad, simgeler, kısayollar (Grafik, Lab, Piyasa)
@@ -88,11 +88,13 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 - Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Çift dokunuş ya da ↺ her şeyi sıfırlar.
 - **Dokunmatik ekranda:** grafiğin üstünde yukarı-aşağı kaydırmak sayfayı kaydırır (grafik bozulmaz); sağa-sola kaydırmak grafiği kaydırır. Fiyat ölçeğini değiştirmek için sağdaki fiyatlara basılı tutup sürüklenir (zaman ölçeği için alttaki saatlere); grafik alanında basılı tutup sürüklemek grafiği her yöne taşır. Fareyle ve tam ekranda eksenler hemen sürüklenir.
 - Elle ölçekte sağ üstte **Oto** düğmesi çıkar (ya da ölçeğe çift dokunulur): otomatik ölçeğe döner. Elle ölçekte mumların en az yarısı hep ekranda kalır, dikey ölçek aşırı büyüyüp küçülmez.
-- Telefon yan çevrilince grafik sayfası kendiliğinden tam ekran olur (üst çubuk tek satır, sağa kayar); dik tutunca geri döner. Tam ekrandan çıkış düğmesi her zaman görünür. Kısa grafikte gösterge satırları kendiliğinden daralır.
+- Telefon yan çevrilince grafik sayfası kendiliğinden tam ekran olur (üst çubuk tek satır, sağa kayar); dik tutunca geri döner. Tam ekrandan çıkış düğmesi her zaman görünür. Kısa grafikte gösterge satırları fiyat alanının %42'sinden fazlasını kaplayacaksa kendiliğinden gizli başlar.
 - Uygulama olarak yükleme: Android/masaüstü Chrome'da grafik sayfasındaki "Uygulama olarak yükle" düğmesi; iPhone'da Safari → Paylaş → Ana Ekrana Ekle. `sw.js` yalnızca gerçek sitede (https) çalışır.
-- **Göstergeler (45):** ortalamalar (SMA, EMA, WMA, HMA, VWMA, SMMA, DEMA, TEMA, T3, OTT, MOST), bant ve kanallar (Bollinger, Keltner, Donchian, Zarf, VWAP), trend (Parabolic SAR, Supertrend, Ichimoku, Alligator, ZigZag, Pivot, Aroon, ADX/DMI), osilatörler (RSI, MACD, Stokastik, Stokastik RSI, CCI, MFI, Williams %R, Momentum, ROC, Awesome, Ultimate, Bollinger %B), hacim (hacim + hareketli ortalaması, hacim profili, OBV, CMF, A/D, hacim osilatörü, hacim faktörü), oynaklık (ATR, Bollinger bant genişliği).
+- **Göstergeler (45 + seans şeritleri):** ortalamalar (SMA, EMA, WMA, HMA, VWMA, SMMA, DEMA, TEMA, T3, OTT, MOST), bant ve kanallar (Bollinger, Keltner, Donchian, Zarf, VWAP), trend (Parabolic SAR, Supertrend, Ichimoku, Alligator, ZigZag, Pivot, Aroon, ADX/DMI), osilatörler (RSI, MACD, Stokastik, Stokastik RSI, CCI, MFI, Williams %R, Momentum, ROC, Awesome, Ultimate, Bollinger %B), hacim (hacim + hareketli ortalaması, hacim profili, OBV, CMF, A/D, hacim osilatörü, hacim faktörü), oynaklık (ATR, Bollinger bant genişliği).
   - **Göstergeler** düğmesi paneli açar: yazarak ara (ör. "hacim faktörü", "profil"), kategoriye göre süz, dokununca eklenir; aynı göstergeden birden fazla eklenebilir (ör. EMA 9, EMA 21, EMA 200). Alt pencere en fazla 6.
-  - Grafiğin üstündeki satırlar her göstergenin değerini gösterir: göz düğmesi gizler/gösterir, adına dokununca ayarlar açılır (bilgisayarda dişli ve × de çıkar). Çizginin üstüne basılı tutmak, çift dokunmak ya da çift tıklamak da o göstergenin ayarlarını açar. Telefonda çok satır kendiliğinden daralır.
+  - Grafiğin üstündeki satırlar her göstergenin değerini gösterir: göz düğmesi gizler/gösterir, adına dokununca ayarlar açılır (bilgisayarda dişli ve × de çıkar). Çizginin üstüne basılı tutmak, çift dokunmak ya da çift tıklamak da o göstergenin ayarlarını açar.
+  - Satırların altındaki **^ oku** bütün gösterge satırlarını gizler: alt pencerelerdeki adlar (RSI, MACD…) da gizlenir, yalnızca fiyat satırı ve **˅ N** düğmesi (N = gösterge sayısı) kalır; dokununca geri açılır. Seçim cihazda saklanır (`ad.lg.hide`). Seçim yapılmamışsa telefonda 3'ten fazla fiyat göstergesi varken kendiliğinden gizli başlar.
+  - **Seans şeritleri** (Göstergeler → "Seanslar" ya da "Londra" diye ara): Sidney, Tokyo, Londra ve New York seanslarının açık olduğu saatler fiyat alanının altında ince renkli şeritler olarak çizilir (fiyat alanı şerit kadar kısalır, mumların üstüne binmez); istenirse arka plan görünümü. Her seans ayrı açılıp kapanır, renkleri değişir; imleç hangi mumdaysa açıklama satırında o an açık seanslar yazar. Yalnızca gün içi zaman dilimlerinde (1 dk–4 sa) çizilir, mumların olmadığı geleceğe çizilmez. Göz düğmesiyle tek dokunuşta gizlenir.
   - Ayar penceresi: girdiler (uzunluk, kaynak, ortalama türü, çarpan…), her çizginin rengi, kalınlığı ve açık/kapalı oluşu, seviyeler (ör. RSI 70/30). Değişiklik grafikte hemen görünür ve cihazda saklanır. Grafik sayfası ile Lab/piyasa penceresi ayrı listeler tutar.
   - Hesaplar yalnızca o ana kadarki mumlarla yapılır (testler bunu denetler); ZigZag'in son bacağı ve hacim profili görünen alana göre değişir, Lab'da bile yalnızca açılmış mumları kullanır. Formüller kamuya açık genel formüllerdir; OTT ve MOST yöntemi Anıl Özekşi'ye aittir ve panelde bu yazılır.
 - **Grafik ayarları** (araç çubuğundaki dişli): fiyat ölçeğinin boyutu (küçük / orta / büyük; genişlik fiyata göre kendiliğinden ayarlanır), ölçek türü (normal / logaritmik / yüzde — yüzde ölçekte sıfır, ekrandaki ilk mumdur), son fiyat etiketi, mum kapanış sayacı, ızgara, son mumdan sonraki boşluk, yerel saat / UTC, yükselen ve düşen mum rengi, üstteki kayan fiyat şeridi. Cihazda saklanır; ölçek, ızgara ve renkler sitedeki bütün grafiklere uygulanır.
@@ -144,6 +146,7 @@ Tarayıcı denetimleri (Chrome + Playwright, Binance yanıtları taklit edilir):
 python3 tools/check_term.py /tmp/term tr,ar,en      # grafik sayfası: veri, çizim, göstergeler, tam ekran
 python3 tools/check_touch.py /tmp/touch tr          # telefon dokunuşları, yan çevirme, log/% ölçek, izleme listesi, şablonlar
 python3 tools/check_hours.py /tmp/hours tr,ar,en    # piyasa saatleri: seanslar, hafta sonu, UTC, yarım saatlik dilim, piyasa şeridi
+python3 tools/check_seans.py /tmp/seans tr,ar,en    # grafikte gösterge satırlarını gizleme oku ve seans şeritleri
 python3 tools/check_nav.py                          # üst menü 15 dilde 861–1280 px genişlikte tek satıra sığıyor mu
 python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
@@ -169,6 +172,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.4 | Grafik ayarları (fiyat ölçeği boyutu, renkler, ızgara, saat), tek satır üst çubuk, ekranı dolduran grafik | Hazır |
 | V4.5 | Telefonda kaydırma düzeltmesi, Oto düğmesi, yan çevirince tam ekran; log / yüzde ölçek, izleme listesi, gösterge şablonları | Hazır |
 | V4.6 | Piyasa saatleri: seanslar senin saatinle, kesişimler, kriptoda en yoğun saatler (gerçek veriden), yoğunluk haritası; piyasa sayfasında seans şeridi | Hazır |
+| V4.7 | Gösterge satırlarını gizleme oku (alt pencere adlarıyla birlikte, seçim saklanır), yatay telefonda kendiliğinden gizli; grafikte seans şeritleri (ince şerit ya da arka plan, seans seans aç/kapa) | Hazır |
 | V5 | Ücretli değerlendirme: erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Hesaplar açılınca etkinleşir |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

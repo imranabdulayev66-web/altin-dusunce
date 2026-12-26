@@ -1,0 +1,11 @@
+{
+"ix.lgHide": "Ocultar a lista de indicadores",
+"ix.lgShow": "Mostrar indicadores ({n})",
+"ix.sessAbbr": "Sessões",
+"ixn.sess": "Sessões de mercado: Sydney, Tóquio, Londres, Nova York",
+"in.style": "Exibição",
+"ix.styStrip": "Faixa fina (embaixo)",
+"ix.styBg": "Fundo",
+"ix.sessIntra": "aparece em gráficos intradiários",
+"ix.sessNote": "Cada cor mostra as horas em que uma sessão está aberta; quando duas cores aparecem ao mesmo tempo, dois mercados estão abertos juntos (geralmente as horas mais ativas). O horário de verão é calculado automaticamente. Desenhado apenas em tempos gráficos intradiários (1 min–4 h)."
+}
