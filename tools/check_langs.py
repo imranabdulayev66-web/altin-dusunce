@@ -25,7 +25,7 @@ def load_dict(code):
     s = (SITE / 'assets' / 'i18n' / f'{code}.js').read_text(encoding='utf-8')
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 TR = load_dict('tr'); EN = load_dict('en')
-KEY_RE = re.compile(r'(?<![\w/@.-])(?:nav|c|foot|demo|err|btn|chart|fng|asset|home|mk|lab|preset|rules|rd|cond|chk|dur|learn|ab|cat|g|ev|fit|tip|ch|pay|wl|tp|as|ix|gr)\.[A-Za-z][\w-]*(?:\.[A-Za-z]\w*)?')
+KEY_RE = re.compile(r'(?<![\w/@.-])(?:nav|c|foot|demo|err|btn|chart|fng|asset|home|mk|lab|preset|rules|rd|cond|chk|dur|learn|ab|cat|g|ev|fit|tip|ch|pay|wl|tp|as|ix|gr|hx)\.[A-Za-z][\w-]*(?:\.[A-Za-z]\w*)?')
 LOCALES = {'tr': 'tr-TR', 'az': 'az-AZ', 'en': 'en-US', 'ru': 'ru-RU', 'de': 'de-DE', 'fr': 'fr-FR', 'es': 'es-ES', 'pt': 'pt-BR',
            'ar': 'ar-SA', 'hi': 'hi-IN', 'zh': 'zh-CN', 'ja': 'ja-JP', 'ko': 'ko-KR', 'vi': 'vi-VN', 'id': 'id-ID'}
 
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
             page = ctx.new_page()
             page.on("console", lambda m, l=lang: m.type == "error" and 'WebSocket' not in m.text and note(l, f"console: {m.text[:200]}"))
             page.on("pageerror", lambda e, l=lang: note(l, f"PAGEERROR: {e}"))
-            for pg in ["index.html", "piyasa.html", "grafik.html", "ogren.html", "hakkinda.html"]:
+            for pg in ["index.html", "piyasa.html", "grafik.html", "saatler.html", "ogren.html", "hakkinda.html"]:
                 page.goto(base + pg); page.wait_for_timeout({"piyasa.html": 2600, "grafik.html": 2000}.get(pg, 1400))
                 if pg == 'grafik.html':
                     # grafik sayfası: zaman dilimi, tür, sembol penceresi, gösterge paneli

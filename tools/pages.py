@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "6"
+V = "7"
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -57,7 +57,7 @@ def head(tk, dk, search):
 
 
 GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg>'
-NAV = [("piyasa", "piyasa.html", "nav.market"), ("grafik", "grafik.html", "nav.chart"), ("lab", "lab.html", "nav.lab"), ("ogren", "ogren.html", "nav.learn"), ("hakkinda", "hakkinda.html", "nav.about")]
+NAV = [("piyasa", "piyasa.html", "nav.market"), ("grafik", "grafik.html", "nav.chart"), ("saatler", "saatler.html", "nav.hours"), ("lab", "lab.html", "nav.lab"), ("ogren", "ogren.html", "nav.learn"), ("hakkinda", "hakkinda.html", "nav.about")]
 
 
 def header(active):
@@ -79,7 +79,7 @@ def header(active):
 FOOTER = f"""<footer class="ft">
   <div class="wrap ft-grid">
     <div class="ft-brand"><img class="s" src="assets/img/logo-shield.png" alt="" width="240" height="247"><img class="w" src="assets/img/wordmark.png" alt="İmran Abdullayev · Altın Düşünce" width="589" height="102">{I('p', 'foot.about')}<div class="social" id="foot-social"></div></div>
-    <div>{I('h4', 'foot.pages')}<ul><li><a href="piyasa.html" data-i18n="nav.market">{T('nav.market')}</a></li><li><a href="grafik.html" data-i18n="nav.chart">{T('nav.chart')}</a></li><li><a href="lab.html" data-i18n="nav.lab">{T('nav.lab')}</a></li><li><a href="ogren.html" data-i18n="nav.learn">{T('nav.learn')}</a></li><li><a href="hakkinda.html" data-i18n="nav.about">{T('nav.about')}</a></li></ul></div>
+    <div>{I('h4', 'foot.pages')}<ul><li><a href="piyasa.html" data-i18n="nav.market">{T('nav.market')}</a></li><li><a href="grafik.html" data-i18n="nav.chart">{T('nav.chart')}</a></li><li><a href="saatler.html" data-i18n="nav.hours">{T('nav.hours')}</a></li><li><a href="lab.html" data-i18n="nav.lab">{T('nav.lab')}</a></li><li><a href="ogren.html" data-i18n="nav.learn">{T('nav.learn')}</a></li><li><a href="hakkinda.html" data-i18n="nav.about">{T('nav.about')}</a></li></ul></div>
     <div>{I('h4', 'foot.important')}{I('p', 'foot.risk')}<p><a href="hakkinda.html#risk" data-i18n="foot.riskLink">{T('foot.riskLink')}</a> · <a href="hakkinda.html#gizlilik" data-i18n="foot.privacy">{T('foot.privacy')}</a></p></div>
   </div>
   <div class="wrap ft-bottom"><span>© <span id="foot-year">2026</span> Altın Düşünce · İmran Abdullayev</span>{I('span', 'foot.data')}</div>
@@ -100,6 +100,7 @@ def ph(h1, sub):
     return f'<div class="ph">{I("h1", h1)}{I("p", sub)}<div class="rule-s"><i></i><b></b></div></div>'
 
 
+CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
 # ------------------------------------------------------------------ Ana sayfa
 ICON = {
     "market": '<svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 7-8"/><path d="M14 7h5v5"/></svg>',
@@ -201,6 +202,7 @@ INDEX = f"""<main id="ana">
 # ------------------------------------------------------------------ Piyasa
 PIYASA = f"""<main id="ana" class="wrap">
   <div class="spread">{ph('mk.h1', 'mk.sub')}<div id="mk-src" class="row"></div></div>
+  <a class="mk-sess" id="mk-sess" href="saatler.html"><span class="mk-sess-ic" aria-hidden="true">{CLOCK}</span><span id="mk-sess-txt" class="mk-sess-txt"></span><span class="more" data-i18n="hx.mkLink">{T('hx.mkLink')}</span></a>
   <div class="seg tabs" id="mk-tabs" role="radiogroup" data-i18n-attr="aria-label:mk.tabs" aria-label="{T('mk.tabs')}">
     <label><input type="radio" name="mk-tab" id="tab-tumu" value="tumu" checked>{I('span', 'mk.tabAll')}</label>
     <label><input type="radio" name="mk-tab" id="tab-kripto" value="kripto">{I('span', 'mk.tabCrypto')}</label>
@@ -427,7 +429,7 @@ HAKKINDA = f"""<main id="ana" class="wrap ab">
       <div class="card">{I('h3', 'ab.s4t')}{I('p', 'ab.s4d', 'class="muted small" style="margin:0"')}</div>
     </div>
   </section>
-  <section id="yontem">{I('h2', 'ab.tMethod')}<ul class="muted">{li(['ab.m1', 'ab.m2', 'ab.m3', 'ab.m4', 'ab.m5'])}</ul></section>
+  <section id="yontem">{I('h2', 'ab.tMethod')}<ul class="muted">{li(['ab.m1', 'ab.m2', 'ab.m3', 'ab.m4', 'ab.m5', 'ab.m6'])}</ul></section>
   <section id="simulasyon">{I('h2', 'ab.tSim')}{I('p', 'ab.simD', 'class="muted"')}<ul class="muted" id="ab-conds"></ul></section>
   <section id="kurallar">{I('h2', 'ab.tRules')}{I('p', 'ab.rulesD', 'class="muted"')}<div class="grid g3" id="ab-rules"></div></section>
   <section id="degerlendirme">{I('h2', 'ab.tEval')}<ul class="muted">{li(['ab.e1', 'ab.e2', 'ab.e3'])}</ul><div class="note">{I('p', 'ev.nRetake')}{I('p', 'ev.nNoFirm')}{I('p', 'ev.nNoAdvice')}{I('p', 'ev.nLocal', 'style="margin:0"')}</div></section>
@@ -440,9 +442,64 @@ HAKKINDA = f"""<main id="ana" class="wrap ab">
 page("index.html", "", "home.title", "home.desc",
      "Altın Düşünce ana sayfası: kripto, altın ve gümüş piyasalarını sade dille anlatan, siyah ve parlak altın renkli bir trading eğitim sitesi. Hareketli altın dalgalı kapakta AD kalkan logosu, canlı Bitcoin grafiği, piyasa kartları, Challenge Lab tanıtımı ve kanal bölümü vardır; 15 dil desteklenir.",
      INDEX, ["indicators", "chart", "home"])
+SAATLER = f"""<main id="ana" class="wrap hx">
+  <div class="spread">{ph('hx.h1', 'hx.sub')}
+    <div class="seg" id="hx-tz" role="radiogroup" data-i18n-attr="aria-label:hx.tzAria" aria-label="{T('hx.tzAria')}">
+      <label><input type="radio" name="hx-tz" value="local" checked>{I('span', 'hx.local')}</label>
+      <label><input type="radio" name="hx-tz" value="utc"><span>UTC</span></label>
+    </div>
+  </div>
+  <section class="hx-top">
+    <div class="card card-gold hx-now" id="hx-now">
+      <div class="hx-clock"><b id="hx-time" class="num" aria-hidden="true">--:--:--</b><div><div id="hx-date" class="hx-date"></div><div id="hx-tzn" class="small dim"></div></div></div>
+      {I('h3', 'hx.open', 'class="hx-h"')}
+      <div class="hx-chips" id="hx-open" aria-live="polite"></div>
+      <p class="hx-msg" id="hx-msg"></p>
+      <ul class="hx-next" id="hx-next"></ul>
+    </div>
+    <div class="card hx-act" id="hx-act">
+      {I('h3', 'hx.actT')}
+      <div id="hx-act-body"><p class="skel" style="height:120px"></p></div>
+    </div>
+  </section>
+  <section class="card hx-sess">
+    <div class="sec-head">{I('h2', 'hx.sessT')}<span class="small dim" id="hx-day"></span></div>
+    <div class="hx-tl" id="hx-tl" role="img" dir="ltr"></div>
+    <div class="hx-tw"><table class="hx-tbl" id="hx-tbl"><thead><tr>{I('th', 'hx.colSess', 'scope="col"')}{I('th', 'hx.colHours', 'scope="col"')}{I('th', 'hx.colState', 'scope="col"')}</tr></thead><tbody></tbody></table></div>
+    {I('p', 'hx.sessNote', 'class="small dim" style="margin:12px 0 0"')}
+  </section>
+  <section class="card hx-vol">
+    <div class="sec-head">{I('h2', 'hx.volT')}<span id="hx-src"></span></div>
+    <p class="small muted" id="hx-volsub" style="margin-top:0"></p>
+    <div class="hx-ctl">
+      <div class="seg hx-syms" id="hx-syms" role="radiogroup" data-i18n-attr="aria-label:hx.symAria" aria-label="{T('hx.symAria')}"></div>
+      <div class="seg" id="hx-metric" role="radiogroup" data-i18n-attr="aria-label:hx.mAria" aria-label="{T('hx.mAria')}">
+        <label><input type="radio" name="hx-m" value="vol" checked>{I('span', 'hx.mVol')}</label>
+        <label><input type="radio" name="hx-m" value="mov">{I('span', 'hx.mMov')}</label>
+      </div>
+    </div>
+    <div id="hx-bars-w"><p class="skel" style="height:220px"></p></div>
+    <p class="hx-sum" id="hx-sum"></p>
+    {I('h3', 'hx.heatT', 'class="hx-h3"')}
+    {I('p', 'hx.heatSub', 'class="small dim" style="margin-top:0"')}
+    <div id="hx-heat-w"></div>
+    <p class="small dim" id="hx-srcnote" style="margin:14px 0 0"></p>
+  </section>
+  <section class="grid g3 hx-cards">
+    <div class="card">{I('h3', 'hx.cardSessT')}{I('p', 'hx.cardSessD', 'class="muted" style="margin:0"')}</div>
+    <div class="card">{I('h3', 'hx.cardCryptoT')}{I('p', 'hx.cardCryptoD', 'class="muted" style="margin:0"')}</div>
+    <div class="card">{I('h3', 'hx.cardGoldT')}{I('p', 'hx.cardGoldD', 'class="muted" style="margin:0"')}</div>
+  </section>
+  {I('p', 'hx.note', 'class="note"')}
+</main>
+"""
+
 page("piyasa.html", "piyasa", "mk.title", "mk.desc",
      "Canlı kripto piyasa ekranı: fiyat, 24 saatlik değişim, hacim, oynaklık, normale göre aktivite ve alıcı payı, her birinin yanında sade açıklama. Korku ve açgözlülük göstergesi, sıralama çubukları, altın göstergesi ve haber akışı vardır. Kripto takip paneli, market dashboard.",
-     PIYASA, ["indicators", "chart", "chart-ui", "glossary", "market"])
+     PIYASA, ["indicators", "chart", "chart-ui", "glossary", "sessions", "market"])
+page("saatler.html", "saatler", "hx.title", "hx.desc",
+     "Piyasa saatleri sayfası: Sidney, Tokyo, Londra ve New York seanslarının kullanıcının kendi saatine çevrilmiş açılış ve kapanışları, şu an açık olanlar, sıradaki açılış için geri sayım, renkli zaman çizelgesi ve kesişimler. Binance verisiyle kriptoda günün en yoğun ve en hareketli saatleri, gün ve saate göre ısı haritası, son saatin normale göre yoğunluğu. Forex market hours, en iyi işlem saatleri.",
+     SAATLER, ["sessions", "hours"])
 page("grafik.html", "grafik", "gr.title", "gr.desc",
      "Altın Düşünce grafik sayfası: canlı kripto ve altın göstergesi grafiği. Sembol arama, 1 dakikadan 1 haftaya zaman dilimleri, mum, Heikin Ashi, çubuk, çizgi ve alan grafik türleri; EMA, SMA, Bollinger, VWAP, RSI, MACD göstergeleri; yatay çizgi, trend çizgisi, ışın, dikdörtgen ve Fibonacci çizimleri; yakınlaştırma, tam ekran ve ekran görüntüsü. Uygulama olarak yüklenebilir. Online chart, canlı grafik.",
      GRAFIK, ["indicators", "chart", "chart-ui", "glossary", "terminal"])
@@ -502,9 +559,10 @@ a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;margi
 SW = """/* Altın Düşünce — servis çalışanı: sayfa kabuğu çevrimdışı da açılsın.
    Piyasa verisi (Binance, alternative.me) hiçbir zaman önbelleğe alınmaz; sayfalar önce ağdan istenir. */
 const V = 'ad-""" + V + """';
-const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'saatler.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
   'assets/css/site.css?v=""" + V + """', 'assets/js/config.js?v=""" + V + """', 'assets/js/i18n.js?v=""" + V + """', 'assets/js/core.js?v=""" + V + """',
   'assets/js/indicators.js?v=""" + V + """', 'assets/js/chart.js?v=""" + V + """', 'assets/js/chart-ui.js?v=""" + V + """', 'assets/js/glossary.js?v=""" + V + """', 'assets/js/terminal.js?v=""" + V + """',
+  'assets/js/sessions.js?v=""" + V + """', 'assets/js/hours.js?v=""" + V + """',
   'assets/img/logo-shield.png', 'assets/img/wordmark-main.png', 'assets/img/favicon-64.png', 'assets/fonts/montserrat-latin.woff'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

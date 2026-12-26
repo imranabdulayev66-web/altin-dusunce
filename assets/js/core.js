@@ -215,6 +215,22 @@
     XRPUSDT: [2.2, 0.05, 2.5e8], DOGEUSDT: [0.31, 0.055, 1.5e8], ADAUSDT: [0.88, 0.05, 8e7], TRXUSDT: [0.26, 0.03, 6e7],
     AVAXUSDT: [36, 0.055, 6e7], LINKUSDT: [21, 0.05, 7e7], LTCUSDT: [104, 0.045, 5e7], DOTUSDT: [6.8, 0.05, 4e7], PAXGUSDT: [2650, 0.009, 2e7]
   };
+  /* demo verisinde gün içi döngü (UTC): kripto hacmi genelde Avrupa + Amerika saatlerinde artar, Asya gecesinde ve hafta sonu azalır.
+     Hafta içi gün ortalaması ≈ 1. Yalnızca çevrimdışı/demo gösterim içindir; gerçek veride bu sayfa Binance mumlarını kullanır. */
+  function seasonAt(x) {
+    const H = (x / 3.6e6) % 24, d = new Date(x).getUTCDay();
+    const g = (c, w) => { let z = Math.abs(H - c); z = Math.min(z, 24 - z); return Math.exp(-z * z / (2 * w * w)); };
+    let v = (0.58 + 0.62 * g(14.5, 2.6) + 0.24 * g(0.5, 1.3) + 0.14 * g(8.5, 1.4)) / 0.8;
+    if (d === 6 || (d === 0 && H < 20)) v *= 0.66;
+    return v;
+  }
+  function season(x, ms) {
+    if (ms >= 6.048e8) return 1;
+    if (ms >= 8.64e7) { const d = new Date(x).getUTCDay(); return d === 6 || d === 0 ? 0.72 : 1.08; }
+    const n = Math.max(1, Math.min(8, Math.round(ms / 3.6e6)));
+    let v = 0; for (let i = 0; i < n; i++) v += seasonAt(x + (i + 0.5) * ms / n);
+    return v / n;
+  }
   AD.demo = {
     klines(symbol, interval, opt) {
       opt = opt || {};
@@ -234,12 +250,13 @@
       for (let x = start; x <= end && out.length < limit; x += ms) {
         const r = rng(seedBase ^ hashStr(String(x / ms)));
         const regime = 0.75 + 0.6 * Math.pow(Math.sin(x / 2.6e8 + (seedBase % 11)), 2);
-        const ret = sig * regime * gauss(r) + 0.03 * (Math.log(anchor(x)) - Math.log(price));
+        const sn = season(x, ms), sg = sig * (0.7 + 0.3 * sn);
+        const ret = sg * regime * gauss(r) + 0.03 * (Math.log(anchor(x)) - Math.log(price));
         const o = price, c = o * Math.exp(ret);
-        const h = Math.max(o, c) * Math.exp(Math.abs(gauss(r)) * sig * 0.45 * regime);
-        const l = Math.min(o, c) * Math.exp(-Math.abs(gauss(r)) * sig * 0.45 * regime);
-        const qv = p[2] * (ms / 8.64e7) * Math.exp(0.35 * gauss(r)) * (1 + 0.6 * Math.abs(ret) / sig);
-        const buy = Math.max(0.25, Math.min(0.75, 0.5 + 0.12 * ret / sig + 0.04 * gauss(r)));
+        const h = Math.max(o, c) * Math.exp(Math.abs(gauss(r)) * sg * 0.45 * regime);
+        const l = Math.min(o, c) * Math.exp(-Math.abs(gauss(r)) * sg * 0.45 * regime);
+        const qv = p[2] * (ms / 8.64e7) * sn * Math.exp(0.35 * gauss(r)) * (1 + 0.6 * Math.abs(ret) / sg);
+        const buy = Math.max(0.25, Math.min(0.75, 0.5 + 0.12 * ret / sg + 0.04 * gauss(r)));
         out.push([x, o, h, l, c, qv / c, x + ms - 1, qv, Math.max(1, Math.round(qv / 900)), (qv * buy) / c, qv * buy, '0']);
         price = c;
       }

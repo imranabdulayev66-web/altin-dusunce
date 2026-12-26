@@ -32,8 +32,10 @@
       if (lang === 'az') {
         const TRM = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
         const AZM = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
-        const re = new RegExp('(^|[\\s.,])(' + TRM.join('|') + ')(?=$|[\\s.,])', 'g');
-        AD.fixDate = s => String(s).replace(re, (x, a, b) => a + AZM[TRM.indexOf(b)]);
+        const TRL = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        const AZL = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
+        const re = new RegExp('(^|[\\s.,])(' + TRL.concat(TRM).join('|') + ')(?=$|[\\s.,])', 'g');
+        AD.fixDate = s => String(s).replace(re, (x, a, b) => a + (TRL.indexOf(b) >= 0 ? AZL[TRL.indexOf(b)] : AZM[TRM.indexOf(b)]));
         AD.relFallback = (n, unit) => {                            // n < 0: geçmiş
           const a = Math.abs(Math.round(n));
           if (unit === 'second' || a === 0) return 'indicə';

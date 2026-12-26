@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         ctx.route("**/*binance*/**", handle); ctx.route("**/api.alternative.me/**", handle)
         page = ctx.new_page(); watch(page, vp_name)
         base = f"http://127.0.0.1:{PORT}/"
-        for pg in ["index.html", "piyasa.html", "ogren.html", "hakkinda.html"]:
+        for pg in ["index.html", "piyasa.html", "saatler.html", "ogren.html", "hakkinda.html"]:
             page.goto(base + pg); page.wait_for_timeout(1800 if pg != "piyasa.html" else 3200)
             if pg == "piyasa.html":
                 print(vp_name, "piyasa: kart sayısı", page.locator(".mk-asset").count(), "| hata kutusu:", page.locator(".err").count(), "| demo şeridi:", page.locator(".demo-bar").count())

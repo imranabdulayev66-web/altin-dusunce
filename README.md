@@ -13,6 +13,7 @@ Site tamamen statiktir (HTML + CSS + JavaScript). Derleme adımı, sunucu, verit
 | `index.html` | Ana sayfa: logolu hareketli giriş, canlı BTC grafiği, piyasa özeti, Challenge Lab tanıtımı, kanal kartı |
 | `piyasa.html` | Piyasa ekranı: fiyat, 24s değişim, hacim, oynaklık, aktivite, alıcı payı, korku endeksi, sıralamalar, haber akışı |
 | `grafik.html` | Grafik: canlı veri (Binance akışı, olmazsa 5 sn'de bir yenileme), sembol arama, 1 dk–1 hafta, mum / Heikin Ashi / çubuk / çizgi / alan, 45 gösterge (aranır, ayarlanır, ekran üstünden açılıp kapanır), çizimler (yatay, trend, ışın, dikdörtgen, Fibonacci, geri al), sola kaydırınca eski mumlar, ekran görüntüsü, tam ekran; ayarlar ve çizimler cihazda saklanır |
+| `saatler.html` | Piyasa saatleri: canlı saat (yerel / UTC), şu an açık seanslar (Sidney, Tokyo, Londra, New York) ve sıradaki açılış/kapanışlar, bugünün seans çizelgesi ve kesişimler (yaz saati kendiliğinden), kriptoda saat saat tipik hacim / hareket (son ~40 günün 1 saatlik Binance mumlarından, tarayıcıda hesaplanır), gün × saat yoğunluk haritası, "şu an ne kadar yoğun" göstergesi. Piyasa sayfasında da açık seansları gösteren bir şerit vardır |
 | `lab.html` | Trader Challenge Lab: gizli mumlarla geçmiş gün pratiği; grafik sayfasındaki aynı 45 gösterge ve ayarları, çizim araçları, tam ekran; puanlı değerlendirme (0–100, seviye), uygun fon programı türleri (firma adı yok), gelişim önerileri, paylaşılabilir sonuç kartı; prop-firm tarzı kural uyumu, yerel geçmiş |
 | `ogren.html` | Öğrenme merkezi: 50 terimlik sade sözlük (göstergeler dahil), arama, "ne ölçer / ne ölçmez" |
 | `hakkinda.html` | Veri kaynakları, hesaplama yöntemi, simülasyon koşulları, kural kategorileri, değerlendirme yöntemi, risk uyarısı, gizlilik, yol haritası |
@@ -32,6 +33,8 @@ assets/js/evaluate.js    Değerlendirme: puan, seviye, program türü uyumu, ön
 assets/js/pay.js         Ücretli değerlendirme: erişim kodları, otomatik ödeme siparişi (varsayılan kapalı)
 worker/pay-worker.js     Otomatik ödeme sunucusu (Cloudflare Worker + OxaPay; kurulum: worker/README.md)
 assets/js/terminal.js    Grafik sayfası: veri, canlı akış, sembol seçimi, ayarlar
+assets/js/sessions.js    Seans saatleri: yerel mesai saatleri + IANA saat dilimleri (yaz saati Intl ile), forex haftası, kesişimler, sıradaki olaylar
+assets/js/hours.js       Piyasa saatleri sayfası: saat, çizelge, en yoğun saatler, ısı haritası, yoğunluk göstergesi
 sw.js                    Servis çalışanı: sayfa kabuğu çevrimdışı açılır (pages.py üretir; piyasa verisi önbelleğe alınmaz)
 manifest.webmanifest     Uygulama olarak yükleme: ad, simgeler, kısayollar (Grafik, Lab, Piyasa)
 assets/js/sim.js         Challenge Lab simülasyon motoru (koşullar burada)
@@ -44,7 +47,7 @@ data/news.json           Otomatik haber başlıkları (GitHub Actions yazar)
 data/news-sources.json   Haber kaynakları listesi
 scripts/fetch-news.mjs   Haber toplayıcı (Node 20+, bağımlılıksız)
 tests/                   Motor, gösterge kataloğu, kural, haber ayrıştırıcı ve dil dosyası testleri
-tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check_langs.py, check_term.py, check_touch.py, check_pay.py, check_autopay.py), erişim kodu üretici (codes.mjs)
+tools/                   Sayfa üretici (pages.py), dil kaynakları (tools/i18n), tarayıcı kontrolleri (check.py, check_langs.py, check_term.py, check_touch.py, check_hours.py, check_nav.py, check_pay.py, check_autopay.py), erişim kodu üretici (codes.mjs)
 ```
 
 ## Ücretsiz yayın (GitHub Pages)
@@ -118,10 +121,12 @@ Açmadan önce: satış ve iade koşulları, iletişim adresi ve vergi kaydı (�
 
 ## Veri ve lisans notları
 
-- **Binance açık API:** Fiyat, 24 saatlik istatistik ve mum verisi tarayıcıdan doğrudan alınır; yalnızca Binance spot piyasasını gösterir. Ücretli bir ürüne (ör. veri/test paketleri) geçmeden önce Binance'in veri kullanım koşulları incelenmeli.
+- **Binance açık API:** Fiyat, 24 saatlik istatistik ve mum verisi tarayıcıdan doğrudan alınır; yalnızca Binance spot piyasasını gösterir. Site önce `data-api.binance.vision` adresini, olmazsa `api.binance.com` adresini kullanır.
+- **Binance Vision koşulları (Aralık 2026 notu):** 26 Ağustos 2026 tarihli *Binance Vision Dataset Terms* (v1.0), `data.binance.vision` veri setlerini ve "ilgili uç noktaları" CC BY-NC-SA 4.0 lisansına bağlıyor: kaynak gösterilerek **ticari olmayan** kullanım serbest; ticari kullanım için Binance ile kurumsal lisans gerekiyor (data.licensing@binance.com). `data-api.binance.vision` adresinin bu kapsama girip girmediği açık değil. Site ücretsizken ve kaynak her zaman yazılıyken sorun beklenmez; **ücretli bölümler (Lab değerlendirmesi, ücretli grafik) açılmadan önce Binance'e yazılıp sorulmalı.**
 - **Alternative.me Korku ve Açgözlülük Endeksi:** Ticari kullanıma, verinin hemen yanında kaynak gösterilmesi şartıyla izin verilir; sitede kaynak her zaman verinin yanında yazılıdır.
 - **Haberler:** Yalnızca başlık + bağlantı; haber metni kopyalanmaz. Kaynakların koşulları ücretli ürüne geçmeden önce kontrol edilmeli.
 - **Altın ve gümüş:** Spot altın (XAUUSD) ve gümüş için lisanslı kaynak seçilene kadar altın için PAXG, "altın göstergesi" etiketiyle kullanılır.
+- **Piyasa saatleri:** Seans saatleri herkese açık bilgilerdir (her merkezin yerel mesai saati). Sayfanın kodu, tasarımı ve metinleri bu projeye özgüdür; başka sitelerden metin, veri, görsel ya da kod alınmamıştır ve başka bir sitenin adı ya da logosu kullanılmaz. Kriptodaki yoğunluk Binance mumlarından ziyaretçinin tarayıcısında hesaplanır; forex hacmi için dış kaynak rakamı kullanılmaz, yalnızca "kesişimler genelde en hareketli saatlerdir" gibi genel bilgi verilir.
 - Bağlantı kurulamazsa sitede sahte rakam gösterilmez; kullanıcı isterse açıkça etiketli "Demo veri" moduna geçebilir.
 - API anahtarı gerekmez. İleride gerekirse anahtarlar asla bu depoya yazılmaz; GitHub Secrets ya da sunucu tarafında tutulur.
 
@@ -138,6 +143,9 @@ Tarayıcı denetimleri (Chrome + Playwright, Binance yanıtları taklit edilir):
 ```
 python3 tools/check_term.py /tmp/term tr,ar,en      # grafik sayfası: veri, çizim, göstergeler, tam ekran
 python3 tools/check_touch.py /tmp/touch tr          # telefon dokunuşları, yan çevirme, log/% ölçek, izleme listesi, şablonlar
+python3 tools/check_hours.py /tmp/hours tr,ar,en    # piyasa saatleri: seanslar, hafta sonu, UTC, yarım saatlik dilim, piyasa şeridi
+python3 tools/check_nav.py                          # üst menü 15 dilde 861–1280 px genişlikte tek satıra sığıyor mu
+python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
 python3 tools/check_pay.py /tmp/pay tr              # ödeme kodu ekranı
 python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (taklit sunucuyla)
@@ -160,6 +168,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
 | V4.4 | Grafik ayarları (fiyat ölçeği boyutu, renkler, ızgara, saat), tek satır üst çubuk, ekranı dolduran grafik | Hazır |
 | V4.5 | Telefonda kaydırma düzeltmesi, Oto düğmesi, yan çevirince tam ekran; log / yüzde ölçek, izleme listesi, gösterge şablonları | Hazır |
+| V4.6 | Piyasa saatleri: seanslar senin saatinle, kesişimler, kriptoda en yoğun saatler (gerçek veriden), yoğunluk haritası; piyasa sayfasında seans şeridi | Hazır |
 | V5 | Ücretli değerlendirme: erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Hesaplar açılınca etkinleşir |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

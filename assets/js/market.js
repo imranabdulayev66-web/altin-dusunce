@@ -190,7 +190,16 @@
   }
 
   AD.tickerManaged = true;
+  /* ---------- Seans şeridi: şu an hangi büyük piyasa açık (ayrıntı: Piyasa saatleri sayfası) ---------- */
+  function renderSess() {
+    const el = $('#mk-sess-txt'), S = AD.sessions; if (!el || !S) return;
+    const now = Date.now(), open = S.openAt(now);
+    el.innerHTML = open.length ? '<span class="dim">' + AD.esc(t('hx.mkOpen')) + '</span> ' + open.map(x => '<b style="--c:' + x.def.col + '"><i aria-hidden="true"></i>' + AD.esc(t('hx.' + x.id)) + '</b>').join('')
+      : '<span>' + AD.esc(t(S.fxOpen(now) ? 'hx.none' : 'hx.mkClosed')) + '</span>';
+  }
+
   AD.ready(() => {
+    renderSess(); setInterval(() => { if (!document.hidden) renderSess(); }, 60000);
     const tabEl = $('#tab-' + st.tab); if (tabEl) tabEl.checked = true; else st.tab = 'tumu';
     AD.$$('input[name=mk-tab]').forEach(r => r.addEventListener('change', () => { st.tab = r.value; AD.store.set('ad.market.tab', st.tab); renderList(); }));
     $('#mk-list').innerHTML = SYMS.slice(0, 6).map(() => '<div class="card"><p class="skel" style="height:190px;margin:0"></p></div>').join('');

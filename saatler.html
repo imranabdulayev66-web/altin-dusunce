@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title data-i18n="hx.title">Piyasa saatleri · Altın Düşünce</title>
+<meta name="claude:search" content="Piyasa saatleri sayfası: Sidney, Tokyo, Londra ve New York seanslarının kullanıcının kendi saatine çevrilmiş açılış ve kapanışları, şu an açık olanlar, sıradaki açılış için geri sayım, renkli zaman çizelgesi ve kesişimler. Binance verisiyle kriptoda günün en yoğun ve en hareketli saatleri, gün ve saate göre ısı haritası, son saatin normale göre yoğunluğu. Forex market hours, en iyi işlem saatleri.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Forex seansları senin saatinle: Sidney, Tokyo, Londra ve New York ne zaman açık, kesişimler ve kriptoda günün en yoğun saatleri. Ücretsiz, kayıt gerekmez." data-i18n-attr="content:hx.desc">
+<meta name="theme-color" content="#0d0905">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Altın Düşünce">
+<meta property="og:title" content="Piyasa saatleri · Altın Düşünce">
+<meta property="og:description" content="Forex seansları senin saatinle: Sidney, Tokyo, Londra ve New York ne zaman açık, kesişimler ve kriptoda günün en yoğun saatleri. Ücretsiz, kayıt gerekmez.">
+<meta property="og:image" content="https://imranabdulayev66-web.github.io/altin-dusunce/assets/img/og.jpg">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/montserrat-latin.woff" as="font" type="font/woff" crossorigin>
+<script>(function(){var L=["tr", "az", "en", "ru", "de", "fr", "es", "pt", "ar", "hi", "zh", "ja", "ko", "vi", "id"],l=null,d=document.documentElement;try{l=localStorage.getItem('ad.lang')}catch(e){}if(L.indexOf(l)<0){l=null;var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!l;i++){var c=String(n[i]).toLowerCase().slice(0,2);if(L.indexOf(c)>=0)l=c}}if(!l)l='tr';d.lang=l;d.dir=l==='ar'?'rtl':'ltr';d.className+=' js'+(l!=='tr'?' i18n-wait':'');window.AD_LANG=l;window.AD_V='7';setTimeout(function(){d.classList.remove('i18n-wait')},3000)})();</script>
+<link rel="stylesheet" href="assets/css/site.css?v=7">
+</head>
+<body data-page="saatler">
+<a class="sr" href="#ana" data-i18n="c.skip">İçeriğe geç</a>
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="brand" href="index.html" aria-label="Altın Düşünce"><img class="brand-shield" src="assets/img/logo-shield.png" alt="" width="240" height="247"><img class="brand-word" src="assets/img/wordmark-main.png" alt="Altın Düşünce" width="589" height="70"></a>
+    <nav class="nav" id="nav" data-i18n-attr="aria-label:c.menu" aria-label="Menü"><a href="piyasa.html" data-i18n="nav.market">Piyasa</a><a href="grafik.html" data-i18n="nav.chart">Grafik</a><a href="saatler.html" data-i18n="nav.hours" aria-current="page">Saatler</a><a href="lab.html" data-i18n="nav.lab">Challenge Lab</a><a href="ogren.html" data-i18n="nav.learn">Öğren</a><a href="hakkinda.html" data-i18n="nav.about">Hakkında</a></nav>
+    <button class="icon-btn" id="lang-btn" type="button" data-i18n-attr="aria-label:c.lang" aria-label="Dil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg><span id="lang-code">TR</span></button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" data-i18n-attr="aria-label:c.menu" aria-label="Menü" aria-expanded="false">☰</button>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker-track"></div></div>
+</header>
+<main id="ana" class="wrap hx">
+  <div class="spread"><div class="ph"><h1 data-i18n="hx.h1">Piyasa saatleri</h1><p data-i18n="hx.sub">Hangi piyasa şu an açık, gün içinde en yoğun saatler hangileri? Hepsi senin saatine göre.</p><div class="rule-s"><i></i><b></b></div></div>
+    <div class="seg" id="hx-tz" role="radiogroup" data-i18n-attr="aria-label:hx.tzAria" aria-label="Saat gösterimi">
+      <label><input type="radio" name="hx-tz" value="local" checked><span data-i18n="hx.local">Yerel saat</span></label>
+      <label><input type="radio" name="hx-tz" value="utc"><span>UTC</span></label>
+    </div>
+  </div>
+  <section class="hx-top">
+    <div class="card card-gold hx-now" id="hx-now">
+      <div class="hx-clock"><b id="hx-time" class="num" aria-hidden="true">--:--:--</b><div><div id="hx-date" class="hx-date"></div><div id="hx-tzn" class="small dim"></div></div></div>
+      <h3 data-i18n="hx.open" class="hx-h">Şu an açık</h3>
+      <div class="hx-chips" id="hx-open" aria-live="polite"></div>
+      <p class="hx-msg" id="hx-msg"></p>
+      <ul class="hx-next" id="hx-next"></ul>
+    </div>
+    <div class="card hx-act" id="hx-act">
+      <h3 data-i18n="hx.actT">Şu an ne kadar yoğun?</h3>
+      <div id="hx-act-body"><p class="skel" style="height:120px"></p></div>
+    </div>
+  </section>
+  <section class="card hx-sess">
+    <div class="sec-head"><h2 data-i18n="hx.sessT">Bugünkü seanslar</h2><span class="small dim" id="hx-day"></span></div>
+    <div class="hx-tl" id="hx-tl" role="img" dir="ltr"></div>
+    <div class="hx-tw"><table class="hx-tbl" id="hx-tbl"><thead><tr><th data-i18n="hx.colSess" scope="col">Seans</th><th data-i18n="hx.colHours" scope="col">Saat</th><th data-i18n="hx.colState" scope="col">Durum</th></tr></thead><tbody></tbody></table></div>
+    <p data-i18n="hx.sessNote" class="small dim" style="margin:12px 0 0">Saatler yaklaşıktır: her merkez kendi yerel mesai saatinde açılır (yerel saatle Sidney 07⁠–⁠16, Tokyo 09⁠–⁠18, Londra 08⁠–⁠17, New York 08⁠–⁠17) ve yaz saati uygulamasıyla kayar. Forex haftası Pazar 17:00’de açılır, Cuma 17:00’de kapanır (New York saati). Aracı kurumların saatleri biraz farklı olabilir.</p>
+  </section>
+  <section class="card hx-vol">
+    <div class="sec-head"><h2 data-i18n="hx.volT">Kriptoda en yoğun saatler</h2><span id="hx-src"></span></div>
+    <p class="small muted" id="hx-volsub" style="margin-top:0"></p>
+    <div class="hx-ctl">
+      <div class="seg hx-syms" id="hx-syms" role="radiogroup" data-i18n-attr="aria-label:hx.symAria" aria-label="Varlık"></div>
+      <div class="seg" id="hx-metric" role="radiogroup" data-i18n-attr="aria-label:hx.mAria" aria-label="Ölçü">
+        <label><input type="radio" name="hx-m" value="vol" checked><span data-i18n="hx.mVol">Hacim</span></label>
+        <label><input type="radio" name="hx-m" value="mov"><span data-i18n="hx.mMov">Hareket</span></label>
+      </div>
+    </div>
+    <div id="hx-bars-w"><p class="skel" style="height:220px"></p></div>
+    <p class="hx-sum" id="hx-sum"></p>
+    <h3 data-i18n="hx.heatT" class="hx-h3">Gün ve saate göre yoğunluk</h3>
+    <p data-i18n="hx.heatSub" class="small dim" style="margin-top:0">Koyu altın daha yoğun demek. Kripto hafta sonu genelde daha sakindir.</p>
+    <div id="hx-heat-w"></div>
+    <p class="small dim" id="hx-srcnote" style="margin:14px 0 0"></p>
+  </section>
+  <section class="grid g3 hx-cards">
+    <div class="card"><h3 data-i18n="hx.cardSessT">Seans nedir?</h3><p data-i18n="hx.cardSessD" class="muted" style="margin:0">Forex tek bir borsada değil, dünyanın büyük finans merkezlerinde işlem görür. Bir merkezin mesai saatlerine o bölgenin seansı denir. İki merkez aynı anda açıkken (kesişim) alıcı ve satıcı artar; fiyat genelde daha çok hareket eder.</p></div>
+    <div class="card"><h3 data-i18n="hx.cardCryptoT">Kripto neden saatten saate değişir?</h3><p data-i18n="hx.cardCryptoD" class="muted" style="margin:0">Kripto piyasası hiç kapanmaz ama işlem yapan insanlar uyur. Avrupa ve Amerika saatlerinde hacim genelde artar, Asya gecesinde ve hafta sonunda azalır. Bu sayfadaki çubuklar bunu gerçek veriden hesaplar.</p></div>
+    <div class="card"><h3 data-i18n="hx.cardGoldT">Altın için</h3><p data-i18n="hx.cardGoldD" class="muted" style="margin:0">Altın en çok Londra ve New York saatlerinde işlem görür; büyük hareketler sıklıkla bu iki merkezin kesişiminde olur. Burada altın için PAXG (Binance) verisi gösterilir; bu, gerçek spot altın piyasasının hacmi değildir.</p></div>
+  </section>
+  <p data-i18n="hx.note" class="note">Geçmişteki yoğunluk fiyatın nereye gideceğini söylemez. Bu sayfa bilgi amaçlıdır, yatırım tavsiyesi değildir.</p>
+</main>
+<footer class="ft">
+  <div class="wrap ft-grid">
+    <div class="ft-brand"><img class="s" src="assets/img/logo-shield.png" alt="" width="240" height="247"><img class="w" src="assets/img/wordmark.png" alt="İmran Abdullayev · Altın Düşünce" width="589" height="102"><p data-i18n="foot.about">Kripto, altın ve gümüş piyasalarını sade dille anlatan eğitim platformu.</p><div class="social" id="foot-social"></div></div>
+    <div><h4 data-i18n="foot.pages">Sayfalar</h4><ul><li><a href="piyasa.html" data-i18n="nav.market">Piyasa</a></li><li><a href="grafik.html" data-i18n="nav.chart">Grafik</a></li><li><a href="saatler.html" data-i18n="nav.hours">Saatler</a></li><li><a href="lab.html" data-i18n="nav.lab">Challenge Lab</a></li><li><a href="ogren.html" data-i18n="nav.learn">Öğren</a></li><li><a href="hakkinda.html" data-i18n="nav.about">Hakkında</a></li></ul></div>
+    <div><h4 data-i18n="foot.important">Önemli</h4><p data-i18n="foot.risk">Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir. Veriler gecikmeli ya da hatalı olabilir.</p><p><a href="hakkinda.html#risk" data-i18n="foot.riskLink">Risk uyarısı</a> · <a href="hakkinda.html#gizlilik" data-i18n="foot.privacy">Gizlilik</a></p></div>
+  </div>
+  <div class="wrap ft-bottom"><span>© <span id="foot-year">2026</span> Altın Düşünce · İmran Abdullayev</span><span data-i18n="foot.data">Piyasa verisi: Binance · Korku ve Açgözlülük Endeksi: Alternative.me</span></div>
+</footer>
+<script src="assets/js/config.js?v=7"></script>
+<script src="assets/js/i18n.js?v=7"></script>
+<script src="assets/js/core.js?v=7"></script>
+<script src="assets/js/sessions.js?v=7"></script>
+<script src="assets/js/hours.js?v=7"></script>
+</body>
+</html>

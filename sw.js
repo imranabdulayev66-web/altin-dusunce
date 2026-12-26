@@ -1,9 +1,10 @@
 /* Altın Düşünce — servis çalışanı: sayfa kabuğu çevrimdışı da açılsın.
    Piyasa verisi (Binance, alternative.me) hiçbir zaman önbelleğe alınmaz; sayfalar önce ağdan istenir. */
-const V = 'ad-6';
-const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
-  'assets/css/site.css?v=6', 'assets/js/config.js?v=6', 'assets/js/i18n.js?v=6', 'assets/js/core.js?v=6',
-  'assets/js/indicators.js?v=6', 'assets/js/chart.js?v=6', 'assets/js/chart-ui.js?v=6', 'assets/js/glossary.js?v=6', 'assets/js/terminal.js?v=6',
+const V = 'ad-7';
+const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'saatler.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
+  'assets/css/site.css?v=7', 'assets/js/config.js?v=7', 'assets/js/i18n.js?v=7', 'assets/js/core.js?v=7',
+  'assets/js/indicators.js?v=7', 'assets/js/chart.js?v=7', 'assets/js/chart-ui.js?v=7', 'assets/js/glossary.js?v=7', 'assets/js/terminal.js?v=7',
+  'assets/js/sessions.js?v=7', 'assets/js/hours.js?v=7',
   'assets/img/logo-shield.png', 'assets/img/wordmark-main.png', 'assets/img/favicon-64.png', 'assets/fonts/montserrat-latin.woff'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
