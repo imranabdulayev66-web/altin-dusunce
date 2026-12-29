@@ -8,7 +8,7 @@ Gerçek parmak hareketleri tarayıcıya dokunma olayı olarak gönderilir (CDP).
 - iki parmaktan biri kalkınca sıçrama olmaz, kalan parmakla kaydırma sürer;
 - fiyat ölçeğinin üstünde iki parmak: fiyat ölçeği yakınlaşır, zaman ölçeği değişmez;
 - önceki dokunuştan kalmış (kalkışı kaçmış) bir kayıt tek parmak kaydırmayı bozmaz;
-- sayfa gerçekten kaymaya başladıktan sonra değen ikinci parmak sayfayı bozmaz;
+- sayfa gerçekten kaymaya başladıktan sonra değen ikinci parmak sayfayı bozmaz (ana sayfanın küçük grafiği);
 - fare tekerleği imlecin altındaki mumu yerinde tutar.
 Kullanım: python3 tools/check_pinch.py"""
 import sys, threading, functools, pathlib
@@ -114,19 +114,28 @@ with sync_playwright() as pw:
         if abs(s1['sp'] - s0['sp']) > 0.01: note(f"[{tag}] eski dokunuş kaydı tek parmağı iki parmak sandırdı: ölçek {s0['sp']} → {s1['sp']}")
         if not s1['off'] > s0['off'] + 5: note(f"[{tag}] eski kayıt varken tek parmak kaydırmadı")
         if p.evaluate("window.__c.ptr.size") != 0: note(f"[{tag}] dokunuş bitince kayıt kaldı")
-        # 8) sayfa kaymaya başladıktan sonra ikinci parmak (yalnızca sayfa içinde)
-        if not full:
-            at(); p.evaluate("scrollTo(0, 0)"); s0 = st()
-            send(cdp, p, 'touchStart', [(0, (cx, cy + 60))])
-            for k in range(1, 9): send(cdp, p, 'touchMove', [(0, (cx, cy + 60 - 12 * k))])
-            send(cdp, p, 'touchStart', [(1, (cx + 60, cy - 30))])
-            for k in range(1, 6): send(cdp, p, 'touchMove', [(0, (cx, cy - 36 - 6 * k)), (1, (cx + 60 + 8 * k, cy - 30 - 6 * k))])
-            send(cdp, p, 'touchEnd', []); p.wait_for_timeout(250); s1 = st()
-            if not s1['sy'] > s0['sy'] + 40: note(f"[{tag}] dikey kaydırma sayfayı kaydırmadı: {s0['sy']} → {s1['sy']}")
-            if abs(s1['sp'] - s0['sp']) > 0.01: note(f"[{tag}] sayfa kayarken değen ikinci parmak grafiği yakınlaştırdı")
-            p.evaluate("scrollTo(0, 0)")
         print(tag, 'tamam')
         c.close()
+    # 8) sayfa kaymaya başladıktan sonra değen ikinci parmak (ana sayfanın küçük grafiği: orada dikey kaydırma sayfanındır)
+    c = br.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, device_scale_factor=2, timezone_id='Asia/Baku')
+    c.add_init_script("try{localStorage.setItem('ad.lang','tr')}catch(e){}"); c.add_init_script(HOOK)
+    c.route("**/*binance*/**", mock_api.handle); c.route("**/api.alternative.me/**", mock_api.handle)
+    p = c.new_page(); p.on('pageerror', lambda e: note(f"[ana] PAGEERROR: {e}"))
+    p.goto(base + "index.html"); p.wait_for_timeout(1500)
+    p.evaluate("document.getElementById('home-chart').scrollIntoView({block:'center'})"); p.wait_for_timeout(250)
+    cdp = c.new_cdp_session(p)
+    r = p.evaluate("(() => { const q = window.__c.cv.getBoundingClientRect(); return { x: q.x, y: q.y, w: q.width, h: q.height }; })()")
+    cx, cy = r['x'] + r['w'] * 0.45, r['y'] + r['h'] * 0.55
+    s0 = p.evaluate(ST)
+    send(cdp, p, 'touchStart', [(0, (cx, cy + 60))])
+    for k in range(1, 9): send(cdp, p, 'touchMove', [(0, (cx, cy + 60 - 12 * k))])
+    send(cdp, p, 'touchStart', [(1, (cx + 60, cy - 30))])
+    for k in range(1, 6): send(cdp, p, 'touchMove', [(0, (cx, cy - 36 - 6 * k)), (1, (cx + 60 + 8 * k, cy - 30 - 6 * k))])
+    send(cdp, p, 'touchEnd', []); p.wait_for_timeout(250); s1 = p.evaluate(ST)
+    if not s1['sy'] > s0['sy'] + 40: note(f"[ana] dikey kaydırma sayfayı kaydırmadı: {s0['sy']} → {s1['sy']}")
+    if abs(s1['sp'] - s0['sp']) > 0.01: note("[ana] sayfa kayarken değen ikinci parmak grafiği yakınlaştırdı")
+    print('ana sayfa tamam')
+    c.close()
     # 9) fare tekerleği: imlecin altındaki mum yerinde
     c = br.new_context(viewport={"width": 1280, "height": 860}); c.add_init_script(HOOK)
     c.route("**/*binance*/**", mock_api.handle); c.route("**/api.alternative.me/**", mock_api.handle)

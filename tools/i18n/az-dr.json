@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Cizgi seçildi: tutub sürüşdürərək köçür, uclarındakı nöqtələrdən dəyiş.",
+"ch.del": "Sil",
+"ch.delSel": "Seçilmiş cizgini sil",
+"ch.selBar": "Seçilmiş cizgi",
+"ch.arrow": "Ox",
+"ch.txt": "Mətn",
+"ch.hintA1": "Ox: başlanğıca bas və oxun ucunun duracağı yerə qədər sürüşdürüb burax.",
+"ch.hintTx": "Mətn: yazının duracağı yerə toxun.",
+"ch.txtTitle": "Qrafikə yazı əlavə et",
+"ch.txtEdit": "Yazını düzəlt",
+"ch.txtPh": "Yazını bura yaz…",
+"ch.txtAdd": "Əlavə et",
+"ch.edit": "Düzəlt",
+"ch.selHintTx": "Yazı seçildi: sürüşdürərək köçür, dəyişmək üçün bir daha toxun."
+}

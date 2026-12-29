@@ -15,6 +15,9 @@
     ray: '<path d="M4.5 18.5L21 4"/><circle cx="4.5" cy="18.5" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
     rect: '<rect x="4" y="6" width="16" height="12" rx="1.5"/>',
     fib: '<path d="M3 5h18M3 9.5h18M3 13h18M3 19h18" /><path d="M5 19L19 5" stroke-dasharray="2 2.5" opacity=".6"/>',
+    arrow: '<path d="M5 19L18 6"/><path d="M10 5.5h8.5V14" />',
+    txt: '<path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
     clear: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     snap: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -35,7 +38,7 @@
   ICON.set = ICON.gear;
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
   AD.chartIcon = svg;
-  const TOOL_KEY = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', fib: 'ch.fib' };
+  const TOOL_KEY = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', fib: 'ch.fib', arrow: 'ch.arrow', txt: 'ch.txt' };
   const PALETTE = ['#eab654', '#ffd166', '#ff9f5a', '#ff6f6f', '#ff7ac0', '#c38bff', '#8fb8ff', '#5ab8ff', '#7fe3b5', '#40de9a', '#c7d0e0', '#ffffff'];
   const MAX_SUB = 6;
   const norm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
@@ -419,6 +422,40 @@
   };
   if (document.body) document.body.classList.toggle('show-tick', !!asGet().ticker);
 
+  /* ---------------- grafiğe yazı: küçük pencere (ekle / düzenle) ---------------- */
+  let txDlg = null, txDone = null;
+  function txSheet() {
+    if (txDlg) return txDlg;
+    txDlg = document.createElement('dialog');
+    txDlg.className = 'sheet tx-sheet'; txDlg.id = 'tx-sheet'; txDlg.setAttribute('aria-labelledby', 'tx-title');
+    txDlg.innerHTML = '<form class="sheet-in" method="dialog">' +
+      '<div class="sheet-head"><h3 id="tx-title"></h3><button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
+      '<label class="sr" for="tx-in">' + esc(T('ch.txtPh')) + '</label>' +
+      '<textarea id="tx-in" class="tx-in" rows="3" maxlength="160" autocomplete="off" placeholder="' + esc(T('ch.txtPh')) + '"></textarea>' +
+      '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-tx="no">' + esc(T('pay.cancel')) + '</button><span class="grow"></span>' +
+      '<button type="submit" class="btn btn-sm" data-tx="ok"></button></div></form>';
+    document.body.appendChild(txDlg);
+    const inp = txDlg.querySelector('#tx-in');
+    const fin = ok => { const cb = txDone; txDone = null; if (txDlg.open) txDlg.close(); if (cb) cb(ok ? inp.value : null); };
+    txDlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); fin(true); });
+    txDlg.querySelector('.sheet-close').addEventListener('click', () => fin(false));
+    txDlg.querySelector('[data-tx="no"]').addEventListener('click', () => fin(false));
+    txDlg.addEventListener('click', e => { if (e.target === txDlg) fin(false); });
+    txDlg.addEventListener('cancel', e => { e.preventDefault(); fin(false); });          // Esc
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); fin(true); } });   // Enter ekler, Shift+Enter yeni satır
+    return txDlg;
+  }
+  /* cur: düzenlenecek yazı (yoksa yeni yazı); done(metin | null) */
+  AD.askChartText = function (cur, done) {
+    const d = txSheet(), inp = d.querySelector('#tx-in');
+    if (txDone) { const cb = txDone; txDone = null; cb(null); }
+    d.querySelector('#tx-title').textContent = T(cur != null ? 'ch.txtEdit' : 'ch.txtTitle');
+    d.querySelector('[data-tx="ok"]').textContent = T(cur != null ? 'tp.save' : 'ch.txtAdd');
+    inp.value = cur || ''; txDone = done;
+    if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+    setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { /* yok */ } }, 40);
+  };
+
   /* ---------------- araç çubuğu + hepsini bağlayan nesne ----------------
      AD.chartTools(chart, { bar, wrap, full, onFull, onDraw, tools, undo, onSnap, storeKey }) */
   AD.chartTools = function (chart, o) {
@@ -456,12 +493,13 @@
       (o.onSnap ? tb('snap', 'ch.snap') : '') +
       (o.onSettings ? tb('set', 'as.btn', false, ' aria-haspopup="dialog"') : '') +
       '<button type="button" class="tb" data-act="full" aria-pressed="false" title="' + esc(T('ch.full')) + '" aria-label="' + esc(T('ch.full')) + '">' + svg('full') + '<span class="tl fl">' + esc(T('ch.full')) + '</span></button>';
+    // ipucu grafiğin üstünde durur (sayfanın akışında olsaydı çıkıp kaybolunca grafik parmağın altında kayardı)
     const hint = document.createElement('div');
-    hint.className = 'ch-hint'; hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite');
-    bar.insertAdjacentElement('afterend', hint);
+    hint.className = 'ch-hint' + (o.wrap ? ' on-cv' : ''); hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite');
+    if (o.wrap) o.wrap.appendChild(hint); else bar.insertAdjacentElement('afterend', hint);
     const $b = a => bar.querySelector('[data-act="' + a + '"]');
     // tuvalin üstünde yakınlaştırma düğmeleri ve kısa bildirim
-    let zoomBox = null, toastEl = null, toastT2 = 0, toastAt = 0;
+    let zoomBox = null, toastEl = null, toastT2 = 0, toastAt = 0, drBar = null, selI = -1, hintT = 0;
     if (o.wrap) {
       zoomBox = document.createElement('div');
       zoomBox.className = 'ch-zoom'; zoomBox.setAttribute('role', 'group'); zoomBox.setAttribute('aria-label', T('ch.zoomGroup'));
@@ -476,6 +514,16 @@
       });
       toastEl = document.createElement('div'); toastEl.className = 'ch-toast'; toastEl.setAttribute('aria-hidden', 'true');
       o.wrap.appendChild(toastEl);
+      // seçili çizimin üstünde küçük düğme: sil
+      drBar = document.createElement('div');
+      drBar.className = 'dr-bar'; drBar.hidden = true; drBar.setAttribute('role', 'toolbar'); drBar.setAttribute('aria-label', T('ch.selBar'));
+      drBar.innerHTML = '<button type="button" data-dr="edit" class="dr-edit" hidden title="' + esc(T('ch.txtEdit')) + '" aria-label="' + esc(T('ch.txtEdit')) + '">' + svg('edit') + '<span>' + esc(T('ch.edit')) + '</span></button>' +
+        '<button type="button" data-dr="del" title="' + esc(T('ch.delSel')) + '" aria-label="' + esc(T('ch.delSel')) + '">' + svg('clear') + '<span>' + esc(T('ch.del')) + '</span></button>';
+      o.wrap.appendChild(drBar);
+      drBar.addEventListener('click', e => {
+        if (e.target.closest('[data-dr="del"]')) chart.deleteSel();
+        else if (e.target.closest('[data-dr="edit"]') && chart.sel >= 0) chart.o.onEditText(chart.sel);
+      });
     }
     chart.o.onView = st => {
       if (!zoomBox) return;
@@ -500,9 +548,41 @@
     }
     function setTool(tl, stage) {
       tools.forEach(k => $b(k).setAttribute('aria-pressed', String(tl === k)));
-      hint.textContent = !tl ? '' : tl === 'h' ? T('ch.hintH') : tl === 't' ? T(stage === 2 ? 'ch.hintT2' : 'ch.hintT1') : T(stage === 2 ? 'ch.hint2' : 'ch.hint1');
+      clearTimeout(hintT); hint.classList.remove('low');
+      hint.textContent = !tl ? '' : tl === 'h' ? T('ch.hintH') : tl === 'txt' ? T('ch.hintTx') : tl === 't' ? T(stage === 2 ? 'ch.hintT2' : 'ch.hintT1')
+        : tl === 'arrow' && stage !== 2 ? T('ch.hintA1') : T(stage === 2 ? 'ch.hint2' : 'ch.hint1');
     }
     chart.o.onTool = setTool;
+    // yazı aracı: metin küçük pencereden sorulur; seçili yazıya yeniden dokununca (ya da "Düzenle") değiştirilir
+    chart.o.onAskText = (cur, done) => AD.askChartText(cur, done);
+    chart.o.onEditText = i => { const d = chart.drawings[i]; if (!d || d.type !== 'txt') return; AD.askChartText(d.s, txt => { if (txt != null) chart.setText(i, txt); }); };
+    // çizim seçilince: "Sil" düğmesi çizimin üstüne (yer yoksa altına) gelir; ne yapılabileceği kısaca yazılır
+    chart.o.onSel = s => {
+      if (!drBar) return;
+      if (!s) {
+        drBar.hidden = true;
+        if (selI >= 0 && !chart.tool && hint.classList.contains('low')) { clearTimeout(hintT); hint.textContent = ''; hint.classList.remove('low'); }
+        selI = -1; return;
+      }
+      drBar.hidden = false;
+      drBar.querySelector('.dr-edit').hidden = s.type !== 'txt';
+      const bw = drBar.offsetWidth || 80, bh = drBar.offsetHeight || 36, b = s.box;
+      const cx = Math.max(bw / 2 + 4, Math.min(s.pw - bw / 2 - 4, (b.x0 + b.x1) / 2));
+      let y = b.y0 - bh - 14;
+      if (y < s.top + 2) y = b.y1 + 14;
+      y = Math.max(s.top + 2, Math.min(s.bot - bh - 2, y));
+      drBar.style.transform = 'translate(' + Math.round(cx - bw / 2) + 'px,' + Math.round(y) + 'px)';
+      if (s.i !== selI) {
+        selI = s.i;
+        // ilk birkaç seçimde ne yapılabileceği kısaca yazılır: grafiğin altında ("Sil" düğmesiyle çakışmasın)
+        let seen = 0; try { seen = +localStorage.getItem('ad.selHint') || 0; } catch (e) { /* yok */ }
+        if (seen < 3 && !chart.tool) {
+          try { localStorage.setItem('ad.selHint', String(seen + 1)); } catch (e) { /* yok */ }
+          clearTimeout(hintT); hint.classList.add('low'); hint.textContent = T(s.type === 'txt' ? 'ch.selHintTx' : 'ch.selHint');
+          hintT = setTimeout(() => { if (!chart.tool && hint.classList.contains('low')) { hint.textContent = ''; hint.classList.remove('low'); } }, 3500);
+        }
+      }
+    };
     if (o.onDraw) chart.o.onDraw = o.onDraw;
     function setFull(on) {
       on = !!on;
@@ -525,6 +605,9 @@
     }
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull) setFull(false); });
     document.addEventListener('keydown', e => {
+      const typing = e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+      if ((e.key === 'Delete' || e.key === 'Backspace') && chart.sel >= 0 && !typing) { e.preventDefault(); chart.deleteSel(); return; }
+      if (e.key === 'Escape' && chart.sel >= 0) { chart.select(-1); return; }
       if (e.key === 'Escape' && chart.tool) { chart.setTool(null); return; }
       if (e.key === 'Escape' && isFull && !document.querySelector('dialog[open]:not(#mk-dialog)')) setFull(false);
     });

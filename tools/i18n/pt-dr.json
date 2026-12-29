@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Desenho selecionado: arraste para mover e puxe as pontas para alterar.",
+"ch.del": "Apagar",
+"ch.delSel": "Apagar o desenho selecionado",
+"ch.selBar": "Desenho selecionado",
+"ch.arrow": "Seta",
+"ch.txt": "Texto",
+"ch.hintA1": "Seta: pressione onde ela começa, arraste até onde a ponta deve apontar e solte.",
+"ch.hintTx": "Texto: toque onde o texto deve ficar.",
+"ch.txtTitle": "Adicionar texto ao gráfico",
+"ch.txtEdit": "Editar o texto",
+"ch.txtPh": "Escreva seu texto aqui…",
+"ch.txtAdd": "Adicionar",
+"ch.edit": "Editar",
+"ch.selHintTx": "Texto selecionado: arraste para mover e toque de novo para editar."
+}

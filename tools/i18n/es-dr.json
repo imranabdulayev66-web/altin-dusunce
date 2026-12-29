@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Dibujo seleccionado: arrástralo para moverlo y tira de sus extremos para cambiarlo.",
+"ch.del": "Borrar",
+"ch.delSel": "Borrar el dibujo seleccionado",
+"ch.selBar": "Dibujo seleccionado",
+"ch.arrow": "Flecha",
+"ch.txt": "Texto",
+"ch.hintA1": "Flecha: pulsa donde empieza, arrastra hasta donde debe apuntar la punta y suelta.",
+"ch.hintTx": "Texto: toca donde debe ir el texto.",
+"ch.txtTitle": "Añadir texto al gráfico",
+"ch.txtEdit": "Editar el texto",
+"ch.txtPh": "Escribe aquí tu texto…",
+"ch.txtAdd": "Añadir",
+"ch.edit": "Editar",
+"ch.selHintTx": "Texto seleccionado: arrástralo para moverlo y tócalo otra vez para editarlo."
+}

@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Drawing selected: drag it to move, drag its end points to change it.",
+"ch.del": "Delete",
+"ch.delSel": "Delete the selected drawing",
+"ch.selBar": "Selected drawing",
+"ch.arrow": "Arrow",
+"ch.txt": "Text",
+"ch.hintA1": "Arrow: press where it starts and drag to where the tip should point, then let go.",
+"ch.hintTx": "Text: tap where the text should go.",
+"ch.txtTitle": "Add text to the chart",
+"ch.txtEdit": "Edit the text",
+"ch.txtPh": "Type your text here…",
+"ch.txtAdd": "Add",
+"ch.edit": "Edit",
+"ch.selHintTx": "Text selected: drag to move it, tap it again to edit."
+}

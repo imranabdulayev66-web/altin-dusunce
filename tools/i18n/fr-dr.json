@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Tracé sélectionné : fais-le glisser pour le déplacer, tire ses extrémités pour le modifier.",
+"ch.del": "Supprimer",
+"ch.delSel": "Supprimer le tracé sélectionné",
+"ch.selBar": "Tracé sélectionné",
+"ch.arrow": "Flèche",
+"ch.txt": "Texte",
+"ch.hintA1": "Flèche : appuie au départ, fais glisser jusqu’à l’endroit visé par la pointe, puis relâche.",
+"ch.hintTx": "Texte : touche l’endroit où le texte doit apparaître.",
+"ch.txtTitle": "Ajouter un texte au graphique",
+"ch.txtEdit": "Modifier le texte",
+"ch.txtPh": "Écris ton texte ici…",
+"ch.txtAdd": "Ajouter",
+"ch.edit": "Modifier",
+"ch.selHintTx": "Texte sélectionné : fais-le glisser pour le déplacer, touche-le encore pour le modifier."
+}

@@ -182,7 +182,7 @@
     $('#mk-to-chart').href = 'grafik.html#' + s;
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
     if (!dlgChart) {
-      dlgChart = new AD.Chart($('#mk-chart'), { space: 8 });
+      dlgChart = new AD.Chart($('#mk-chart'), { space: 8, touchAll: true });   // grafiğin üstünde bütün dokunuşlar grafiğin; pencere dışarıdan kaydırılır
       dlgTools = AD.chartTools(dlgChart, { bar: $('#mk-tools'), wrap: $('#mk-cv'), full: d });
       d.addEventListener('close', () => { dlgTools.setFull(false); dlgChart.setTool(null); });
     }

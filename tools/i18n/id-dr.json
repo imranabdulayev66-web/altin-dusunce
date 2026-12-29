@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Gambar dipilih: seret untuk memindahkan, seret titik ujungnya untuk mengubah.",
+"ch.del": "Hapus",
+"ch.delSel": "Hapus gambar yang dipilih",
+"ch.selBar": "Gambar yang dipilih",
+"ch.arrow": "Panah",
+"ch.txt": "Teks",
+"ch.hintA1": "Panah: tekan titik awalnya, seret ke tempat yang ingin ditunjuk ujungnya, lalu lepaskan.",
+"ch.hintTx": "Teks: ketuk tempat teks akan diletakkan.",
+"ch.txtTitle": "Tambahkan teks ke grafik",
+"ch.txtEdit": "Ubah teks",
+"ch.txtPh": "Tulis teksmu di sini…",
+"ch.txtAdd": "Tambah",
+"ch.edit": "Ubah",
+"ch.selHintTx": "Teks dipilih: seret untuk memindahkan, ketuk sekali lagi untuk mengubah."
+}

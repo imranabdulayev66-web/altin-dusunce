@@ -462,6 +462,22 @@ td.r, th.r { text-align: end; }
 @media (min-width: 600px) { .is-full .ch-tools .tl.fl { display: inline; } }
 .ch-hint { font-size: 13px; font-weight: 600; color: var(--gold-hi); margin: -2px 2px 8px; padding: 8px 12px; border-radius: 12px; background: rgba(234, 182, 84, .1); border: 1px dashed rgba(234, 182, 84, .45); }
 .ch-hint:empty { display: none; }
+/* çizim ipucu grafiğin üstünde durur (sayfayı aşağı itmez, grafik parmağın altında kaymaz); dokunuşlar alttaki grafiğe geçer */
+.ch-hint.on-cv { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; width: max-content; max-width: min(88%, 520px); text-align: center; line-height: 1.35;
+  pointer-events: none; background: rgba(30, 23, 10, .92); border-style: solid; border-color: rgba(234, 182, 84, .5); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .75); }
+.cv-wrap .ch-hint.on-cv.low { top: auto; bottom: 74px; }
+/* seçili çizimin üstündeki küçük düğme (sil) */
+.dr-bar { position: absolute; left: 0; top: 0; z-index: 4; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(9, 12, 20, .92); border: 1px solid var(--line); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8); will-change: transform; }
+.dr-bar[hidden] { display: none; }
+.dr-bar button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: #ffb1b1; font: 700 13px/1 var(--font); cursor: pointer; white-space: nowrap; }
+.dr-bar button:hover, .dr-bar button:focus-visible { background: rgba(255, 111, 111, .16); color: #ffd0d0; }
+.dr-bar svg { width: 17px; height: 17px; }
+.dr-bar button.dr-edit { color: var(--gold-hi); }
+.dr-bar button.dr-edit:hover, .dr-bar button.dr-edit:focus-visible { background: rgba(234, 182, 84, .16); color: #fff1c8; }
+.dr-bar button[hidden] { display: none; }
+/* grafiğe yazı penceresi */
+dialog.tx-sheet { width: min(460px, calc(100% - 24px)); }
+.tx-in { margin-top: 14px; min-height: 92px; }
 .ind-group { margin: 16px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 .ind-list { display: grid; gap: 6px; }
 .ind-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(170, 190, 235, .04); cursor: pointer; }
@@ -564,7 +580,10 @@ dialog.sheet.is-full .hint-p, dialog.sheet.is-full .dlg-foot { display: none; }
 .iv-row button:hover { border-color: var(--line); color: var(--gold-hi); }
 .iv-row button[aria-pressed="true"] { background: var(--metal); color: #1b1206; border-color: transparent; }
 .type-sel { width: auto; flex: none; min-height: 36px; padding: 4px 10px; font-size: 13px; font-weight: 700; border-radius: 10px; }
-.term-card .ch-tools { overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.term-card .ch-tools, #lab-tools { overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+/* Lab'ın araç çubuğu: göstergeler düğmesi ezilmez; dar ekranda yalnızca simge ve sayı (araçlar tek satıra sığsın) */
+#lab-tools .tb[data-act="ind"] { flex: none; }
+@media (max-width: 480px) { #lab-tools .tb[data-act="ind"] > span { display: none; } }
 .term-card .ch-tools .tb { flex: none; }
 .term-card .ch-tools .tb[data-act="ind"] > span { overflow: visible; }
 .term-cv { height: max(380px, calc(100dvh - 290px)); max-height: none; }
@@ -588,7 +607,10 @@ dialog.sheet.is-full .hint-p, dialog.sheet.is-full .dlg-foot { display: none; }
 .lg-pane { position: absolute; left: 6px; right: 76px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .lg-ohlc { padding: 2px 6px; border-radius: 6px; background: rgba(7, 10, 17, .6); color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .lg-ohlc .lg-when { color: var(--ink2); }
-.lg-row { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; padding: 1px 2px 1px 0; border-radius: 6px; background: rgba(7, 10, 17, .55); pointer-events: auto; }
+.lg-row { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; padding: 1px 2px 1px 0; border-radius: 6px; background: rgba(7, 10, 17, .55); pointer-events: none; }
+/* satırda yalnızca düğmeler dokunuşu alır: değer yazılarının üstünden de grafik kaydırılır, çizim yapılır */
+.lg-row button { pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) { .lg-row { pointer-events: auto; } }
 .lg-name { flex: none; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; padding: 3px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .lg-name:hover, .lg-name:focus-visible { background: rgba(234, 182, 84, .2); color: var(--gold-hi); }
 .lg-vals { display: block; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }

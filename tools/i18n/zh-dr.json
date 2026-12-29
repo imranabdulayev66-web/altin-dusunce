@@ -1,0 +1,16 @@
+{
+"ch.selHint": "已选中画线：拖动可移动，拖动端点可修改。",
+"ch.del": "删除",
+"ch.delSel": "删除选中的画线",
+"ch.selBar": "选中的画线",
+"ch.arrow": "箭头",
+"ch.txt": "文字",
+"ch.hintA1": "箭头：在起点按住，拖到箭头要指向的位置后松开。",
+"ch.hintTx": "文字：点一下文字要放的位置。",
+"ch.txtTitle": "在图表上添加文字",
+"ch.txtEdit": "编辑文字",
+"ch.txtPh": "在这里输入文字…",
+"ch.txtAdd": "添加",
+"ch.edit": "编辑",
+"ch.selHintTx": "已选中文字：拖动可移动，再点一下可编辑。"
+}

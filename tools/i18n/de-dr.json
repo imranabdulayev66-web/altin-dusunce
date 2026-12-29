@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Zeichnung ausgewählt: Ziehen verschiebt sie, Ziehen an den Endpunkten ändert sie.",
+"ch.del": "Löschen",
+"ch.delSel": "Ausgewählte Zeichnung löschen",
+"ch.selBar": "Ausgewählte Zeichnung",
+"ch.arrow": "Pfeil",
+"ch.txt": "Text",
+"ch.hintA1": "Pfeil: Drücke am Anfang, ziehe dorthin, wohin die Spitze zeigen soll, und lass los.",
+"ch.hintTx": "Text: Tippe dorthin, wo der Text stehen soll.",
+"ch.txtTitle": "Text zum Chart hinzufügen",
+"ch.txtEdit": "Text bearbeiten",
+"ch.txtPh": "Schreibe hier deinen Text…",
+"ch.txtAdd": "Hinzufügen",
+"ch.edit": "Bearbeiten",
+"ch.selHintTx": "Text ausgewählt: Ziehen verschiebt ihn, nochmal tippen bearbeitet ihn."
+}

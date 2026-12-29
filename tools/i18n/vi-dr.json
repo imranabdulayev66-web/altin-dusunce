@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Đã chọn hình vẽ: kéo để di chuyển, kéo các điểm đầu mút để thay đổi.",
+"ch.del": "Xóa",
+"ch.delSel": "Xóa hình vẽ đã chọn",
+"ch.selBar": "Hình vẽ đã chọn",
+"ch.arrow": "Mũi tên",
+"ch.txt": "Chữ",
+"ch.hintA1": "Mũi tên: nhấn vào điểm bắt đầu, kéo đến chỗ đầu mũi tên cần chỉ rồi thả ra.",
+"ch.hintTx": "Chữ: chạm vào chỗ bạn muốn đặt chữ.",
+"ch.txtTitle": "Thêm chữ vào biểu đồ",
+"ch.txtEdit": "Sửa chữ",
+"ch.txtPh": "Nhập chữ tại đây…",
+"ch.txtAdd": "Thêm",
+"ch.edit": "Sửa",
+"ch.selHintTx": "Đã chọn chữ: kéo để di chuyển, chạm thêm lần nữa để sửa."
+}

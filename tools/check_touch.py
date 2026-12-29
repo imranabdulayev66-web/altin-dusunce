@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Telefon dokunuşlarını ve yeni grafik özelliklerini tarayıcıda dener:
-- sayfayı parmakla kaydırırken grafik ölçeği bozulmaz (ana sayfa, piyasa penceresi, grafik sayfası)
-- fiyat ölçeği basılı tutup sürükleyince değişir; "Oto" düğmesi ve çift dokunuş otomatiğe döndürür
-- elle ölçekte mumlar ekrandan kaybolmaz
+- ana sayfadaki küçük grafiğin üstünden sayfa kaydırılır, grafik ölçeği bozulmaz
+- grafik sayfası ve piyasa penceresinde bütün dokunuşlar grafiğin: fiyat ölçeği tek parmakla hemen ölçeklenir, sayfa kaymaz
+- basılı tutup sürüklemek de çalışır; "Oto" düğmesi ve çift dokunuş otomatiğe döndürür
+- elle ölçekte mumlar itilip boş alan açılır ama ekrandan tamamen kaybolmaz
 - tam ekranda eksen hemen ölçeklenir; çıkış düğmesi hep görünür
 - telefon yan çevrilince grafik tam ekran olur ve ekranın çoğunu alır
 - logaritmik ve yüzde ölçek, izleme listesi, gösterge şablonları
@@ -89,9 +90,9 @@ with sync_playwright() as pw:
     btn.click(); page.wait_for_timeout(1200)
     b = page.locator('#mk-chart').bounding_box()
     if b:
-        tc.swipe(b['x'] + b['width'] - 18, b['y'] + b['height'] * 0.55, 0, -160)
+        tc.swipe(b['x'] + b['width'] - 18, b['y'] + b['height'] * 0.4, 0, 120)
         s = page.evaluate(ST, 'mk-chart')
-        if s and (not s['auto'] or abs(s['yz'] - 1) > 1e-9): note(f"piyasa penceresi: kaydırma fiyat ölçeğini değiştirdi: {s}")
+        if s and (s['auto'] or s['yz'] < 1.2): note(f"piyasa penceresi: fiyat ölçeği tek parmakla ölçeklenmedi: {s}")
         page.screenshot(path=str(OUT / "2-piyasa.png"))
     else: note("piyasa penceresi açılmadı")
     ctx.close()
@@ -100,13 +101,14 @@ with sync_playwright() as pw:
     ctx = new_ctx(br, {"width": 390, "height": 844}); page = ctx.new_page(); errs(page, 'grafik')
     page.goto(base + "grafik.html#BTCUSDT-1h"); page.wait_for_timeout(1600); tc = Touch(ctx, page)
     s = page.evaluate(ST, 'gr-chart')
-    if s['ta'] != 'pan-y': note(f"grafik: sayfadayken dokunma ayarı pan-y değil: {s['ta']}")
+    if s['ta'] != 'none': note(f"grafik: sayfadayken bütün dokunuşlar grafiğin değil: {s['ta']}")
     b = page.locator('#gr-chart').bounding_box(); ax = b['x'] + b['width'] - 16; cy = b['y'] + b['height'] * 0.35
     sy0 = page.evaluate("scrollY")
-    tc.swipe(ax, cy, 0, -200)
+    tc.swipe(ax, cy, 0, -120)
     s = page.evaluate(ST, 'gr-chart')
-    if not s['auto']: note(f"grafik: başparmakla kaydırınca elle ölçeğe geçti: {s}")
-    if page.evaluate("scrollY") - sy0 < 40: note(f"grafik: grafiğin üstünden sayfa kaymadı ({sy0} -> {page.evaluate('scrollY')})")
+    if s['auto']: note(f"grafik: fiyat ölçeği tek parmakla (beklemeden) ölçeklenmedi: {s}")
+    if abs(page.evaluate("scrollY") - sy0) > 4: note(f"grafik: fiyat ölçeğini sürüklerken sayfa kaydı ({sy0} -> {page.evaluate('scrollY')})")
+    page.evaluate("window.__c.autoScale()")
     page.evaluate("scrollTo(0,0)"); page.wait_for_timeout(250); b = page.locator('#gr-chart').bounding_box(); ax = b['x'] + b['width'] - 16; cy = b['y'] + b['height'] * 0.35
     # basılı tut + sürükle: fiyat ölçeği değişir, sayfa kaymaz
     sy0 = page.evaluate("scrollY")
@@ -129,10 +131,10 @@ with sync_playwright() as pw:
     page.evaluate("""(() => { const c = window.__c; c.fixY = { hi: c.L.th, lo: c.L.tl, m: c.L.ym }; c.autoY = false; c.yZoom = 1; c.yShift = (c.L.th - c.L.tl) * -40; c.draw(); c.draw(); })()""")
     s = page.evaluate(ST, 'gr-chart')
     span = s['hi'] - s['lo']; overlap = min(s['hi'], s['dhi']) - max(s['lo'], s['dlo'])
-    if overlap < min(span, s['dhi'] - s['dlo']) * 0.49: note(f"grafik: elle ölçekte mumlar ekrandan çıktı: görünüm {s['lo']:.0f}-{s['hi']:.0f}, mumlar {s['dlo']:.0f}-{s['dhi']:.0f}")
+    if overlap < min(span, s['dhi'] - s['dlo']) * 0.095: note(f"grafik: elle ölçekte mumlar ekrandan çıktı: görünüm {s['lo']:.0f}-{s['hi']:.0f}, mumlar {s['dlo']:.0f}-{s['dhi']:.0f}")
     page.evaluate("(() => { const c = window.__c; c.yShift = (c.L.th - c.L.tl) * 40; c.draw(); c.draw(); })()")
     s = page.evaluate(ST, 'gr-chart'); span = s['hi'] - s['lo']; overlap = min(s['hi'], s['dhi']) - max(s['lo'], s['dlo'])
-    if overlap < min(span, s['dhi'] - s['dlo']) * 0.49: note(f"grafik: elle ölçekte mumlar ekrandan (aşağı) çıktı: görünüm {s['lo']:.0f}-{s['hi']:.0f}, mumlar {s['dlo']:.0f}-{s['dhi']:.0f}")
+    if overlap < min(span, s['dhi'] - s['dlo']) * 0.095: note(f"grafik: elle ölçekte mumlar ekrandan (aşağı) çıktı: görünüm {s['lo']:.0f}-{s['hi']:.0f}, mumlar {s['dlo']:.0f}-{s['dhi']:.0f}")
     page.screenshot(path=str(OUT / "3b-mumlar-kaybolmaz.png"))
     page.evaluate("window.__c.autoScale()")
     # aşırı büyütme sınırı: mumlar çizgiye dönmez
@@ -150,7 +152,7 @@ with sync_playwright() as pw:
     if page.evaluate(ST, 'gr-chart')['auto']: note("grafik: tam ekranda eksenden sürükleyince ölçeklenmedi")
     page.screenshot(path=str(OUT / "3c-dik-tamekran.png"))
     page.click("#gr-tools [data-act='full']"); page.wait_for_timeout(300)
-    if page.evaluate(ST, 'gr-chart')['ta'] != 'pan-y': note("grafik: tam ekrandan çıkınca dokunma ayarı geri gelmedi")
+    if page.evaluate(ST, 'gr-chart')['ta'] != 'none': note("grafik: tam ekrandan çıkınca dokunuşlar grafikte kalmadı")
     page.evaluate("window.__c.autoScale()")
     # --- log ve yüzde ölçek ---
     for ym in ['log', 'pct', 'lin']:

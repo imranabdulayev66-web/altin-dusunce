@@ -155,8 +155,8 @@
     $('#lab-session').classList.remove('hide');
     $('#lab-report').classList.add('hide');
     if (!chart) {
-      chart = new AD.Chart($('#lab-chart'), { utc: true, space: 9, rightPad: 4 });
-      tools = AD.chartTools(chart, { bar: $('#lab-tools'), wrap: $('#lab-cv'), full: $('#lab-card'), onFull: fsBar, onDraw: () => save() });
+      chart = new AD.Chart($('#lab-chart'), { utc: true, space: 9, rightPad: 4, touchAll: true });   // grafiğin üstünde bütün dokunuşlar grafiğin
+      tools = AD.chartTools(chart, { bar: $('#lab-tools'), wrap: $('#lab-cv'), full: $('#lab-card'), tools: ['h', 't', 'ray', 'rect', 'fib'], undo: true, onFull: fsBar, onDraw: () => save() });
     }
     chart.offset = 0;
     chart.setTool(null);
@@ -754,6 +754,7 @@
     ['#t-size', '#t-sl', '#t-tp'].forEach(s => $(s).addEventListener('input', () => { preview(); if (S) chart.setOverlays(overlays()); }));
     AD.$$('input[name=side]').forEach(r => r.addEventListener('change', preview));
     document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && chart && !(e.target.closest && e.target.closest('input, textarea, select'))) { if (chart.undo()) e.preventDefault(); return; }
       if (e.key !== 'ArrowRight' || !S || S.done) return;
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;

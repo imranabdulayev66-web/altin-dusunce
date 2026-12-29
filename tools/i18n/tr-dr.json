@@ -1,0 +1,16 @@
+{
+"ch.selHint": "Çizim seçildi: tutup sürükleyerek taşı, uçlarındaki noktalardan değiştir.",
+"ch.del": "Sil",
+"ch.delSel": "Seçili çizimi sil",
+"ch.selBar": "Seçili çizim",
+"ch.arrow": "Ok",
+"ch.txt": "Metin",
+"ch.hintA1": "Ok: başlangıca bas ve okun ucunun duracağı yere kadar sürükleyip bırak.",
+"ch.hintTx": "Metin: yazının duracağı yere dokun.",
+"ch.txtTitle": "Grafiğe yazı ekle",
+"ch.txtEdit": "Yazıyı düzenle",
+"ch.txtPh": "Yazını buraya yaz…",
+"ch.txtAdd": "Ekle",
+"ch.edit": "Düzenle",
+"ch.selHintTx": "Yazı seçildi: sürükleyerek taşı, değiştirmek için bir kez daha dokun."
+}
