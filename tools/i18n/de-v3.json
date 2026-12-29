@@ -88,5 +88,5 @@
 "ab.e1": "Die Punktzahl (0–100) besteht aus vier Teilen: Disziplin 35, Risikokontrolle 30, Ergebnis 20, Beständigkeit 15. Stufen: Bronze 0–39, Silber 40–59, Gold 60–79, Platin 80–100.",
 "ab.e2": "Programmtyp-Vorschläge beruhen auf deinem schlechtesten Tagesverlust, dem Rückgang vom Höchststand, dem Fall unter den Start, dem Risiko pro Trade, der Stop-Loss-Nutzung, der Haltedauer und der Verteilung des Gewinns auf die Trades. Sie werden mit bei Prop-Firmen üblichen Regeltypen abgeglichen (festes oder nachlaufendes Verlustlimit, Tageslimit, Anzahl der Phasen, Halten über Nacht, Stop-Loss-Pflicht, Beständigkeitsregel).",
 "ab.e3": "Die Analyse braucht insgesamt mindestens 5 Trades und betrachtet bis zu deine letzten 10 Sitzungen gemeinsam.",
-"ab.vC": "Chart mit Indikatoren, Zeichenwerkzeuge, Vollbild; Bewertung mit Punkten und passender Programmtyp"
+"ab.vC": "Chart mit Indikatoren, Zeichenwerkzeuge, Vollbild"
 }

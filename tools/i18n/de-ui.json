@@ -310,7 +310,7 @@
 "lab.resume": "Du hast eine unvollendete Sitzung: {x}",
 "lab.resumeGo": "Dort weitermachen",
 "lab.resumeDel": "Löschen",
-"lab.disclaimer": "Challenge Lab ist eine Lernsimulation. Die Ergebnisse stammen aus einem virtuellen Konto; am echten Markt können Orders zu anderen Kursen ausgeführt werden. In dieser kostenlosen Version werden die Kerzendaten in deinen Browser geladen; in künftigen Bezahlpaketen werden die Kerzen einzeln vom Server aufgedeckt.",
+"lab.disclaimer": "Challenge Lab ist eine Lernsimulation. Die Ergebnisse stammen aus einem virtuellen Konto; am echten Markt können Orders zu anderen Kursen ausgeführt werden.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Sitzungsbeginn",
 "lab.entryLbl": "Einstieg",

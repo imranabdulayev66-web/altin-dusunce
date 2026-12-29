@@ -20,7 +20,7 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-cfg = (ROOT / 'assets' / 'js' / 'config.js').read_text(encoding='utf-8')
+cfg = mock_api.lab_cfg((ROOT / 'assets' / 'js' / 'config.js').read_text(encoding='utf-8'))   # Lab ve değerlendirme testte açık
 cfg = cfg.replace('enabled: false', 'enabled: true').replace('publicKey: ""', 'publicKey: ' + json.dumps(pub)).replace('buyUrl: ""', 'buyUrl: "https://example.com/satin-al"')
 assert 'enabled: true' in cfg and pub in cfg
 

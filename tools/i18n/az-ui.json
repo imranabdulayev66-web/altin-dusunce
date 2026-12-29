@@ -310,7 +310,7 @@
 "lab.resume": "Yarımçıq qalan sessiyan var: {x}",
 "lab.resumeGo": "Qaldığın yerdən davam et",
 "lab.resumeDel": "Sil",
-"lab.disclaimer": "Challenge Lab təhsil məqsədli simulyasiyadır. Nəticələr virtual hesabla əldə edilir; real bazarda sifarişlər fərqli qiymətlərdən icra oluna bilər. Bu pulsuz versiyada şam məlumatı brauzerinə yüklənir; gələcəkdə ödənişli paketlərdə şamlar serverdən bir-bir açılacaq.",
+"lab.disclaimer": "Challenge Lab təhsil məqsədli simulyasiyadır. Nəticələr virtual hesabla əldə edilir; real bazarda sifarişlər fərqli qiymətlərdən icra oluna bilər.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Sessiyanın başlanğıcı",
 "lab.entryLbl": "Giriş",

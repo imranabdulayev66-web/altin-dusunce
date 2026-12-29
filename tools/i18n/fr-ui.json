@@ -310,7 +310,7 @@
 "lab.resume": "Tu as une session non terminée : {x}",
 "lab.resumeGo": "Reprendre où tu t'étais arrêté",
 "lab.resumeDel": "Supprimer",
-"lab.disclaimer": "Challenge Lab est une simulation éducative. Les résultats viennent d'un compte virtuel ; sur le vrai marché, les ordres peuvent être exécutés à d'autres prix. Dans cette version gratuite, les données des bougies sont chargées dans ton navigateur ; dans les futures offres payantes, les bougies seront révélées une à une depuis le serveur.",
+"lab.disclaimer": "Challenge Lab est une simulation éducative. Les résultats viennent d'un compte virtuel ; sur le vrai marché, les ordres peuvent être exécutés à d'autres prix.",
 "lab.demoTag": "DÉMO",
 "lab.sessionStart": "Début de session",
 "lab.entryLbl": "Entrée",

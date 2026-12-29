@@ -59,7 +59,7 @@ class Touch:
 def new_ctx(br, vp, mobile=True):
     ctx = br.new_context(viewport=vp, has_touch=mobile, is_mobile=mobile, device_scale_factor=2 if mobile else 1, timezone_id='Asia/Baku')
     ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(LANG)})}}catch(e){{}}"); ctx.add_init_script(HOOK)
-    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
+    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle); mock_api.lab_open(ctx)
     return ctx
 def errs(page, tag):
     page.on("console", lambda m: m.type == "error" and 'WebSocket' not in m.text and '400' not in m.text and note(f"[{tag}] console: {m.text[:200]}"))

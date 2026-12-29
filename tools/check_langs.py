@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         return True
     # Isınma: iki oturum oynayıp geçmişi al; her dilde bu geçmişle başlanır, böylece program türü bölümü de açılır
     ctx = br.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR", timezone_id="Asia/Baku")
-    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
+    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle); mock_api.lab_open(ctx)
     page = ctx.new_page(); page.goto(base + "lab.html#ETHUSDT"); page.wait_for_timeout(700)
     for i in range(2):
         if lab_session(page):
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
             if vp_name == 'masaustu' and lang not in SHOTS: continue
             ctx = br.new_context(viewport=vp, device_scale_factor=1, locale=LOCALES[lang], timezone_id="Asia/Baku")
             ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)});if(!localStorage.getItem('ad.lab.history'))localStorage.setItem('ad.lab.history', {json.dumps(SEED or '[]')})}}catch(e){{}}")
-            ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
+            ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle); mock_api.lab_open(ctx)
             page = ctx.new_page()
             page.on("console", lambda m, l=lang: m.type == "error" and 'WebSocket' not in m.text and note(l, f"console: {m.text[:200]}"))
             page.on("pageerror", lambda e, l=lang: note(l, f"PAGEERROR: {e}"))
@@ -176,7 +176,7 @@ with sync_playwright() as pw:
         print(lang, 'tamam')
     # Dil seçici: tr ile açıp menüden English seç
     ctx = br.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR")
-    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
+    ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle); mock_api.lab_open(ctx)
     page = ctx.new_page(); page.goto(base + "index.html"); page.wait_for_timeout(800)
     page.click("#lang-btn"); page.wait_for_timeout(300)
     page.screenshot(path=str(OUT / "lang-picker-mobil.png"))

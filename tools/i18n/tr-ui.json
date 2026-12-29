@@ -310,7 +310,7 @@
 "lab.resume": "Yarım kalan bir oturumun var: {x}",
 "lab.resumeGo": "Kaldığın yerden devam et",
 "lab.resumeDel": "Sil",
-"lab.disclaimer": "Challenge Lab eğitim amaçlı bir simülasyondur. Sonuçlar sanal hesapla elde edilir; gerçek piyasada emirler farklı fiyatlardan gerçekleşebilir. Bu ücretsiz sürümde mum verisi tarayıcına yüklenir; ileride ücretli paketlerde mumlar sunucudan tek tek açılacak.",
+"lab.disclaimer": "Challenge Lab eğitim amaçlı bir simülasyondur. Sonuçlar sanal hesapla elde edilir; gerçek piyasada emirler farklı fiyatlardan gerçekleşebilir.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Oturum başlangıcı",
 "lab.entryLbl": "Giriş",

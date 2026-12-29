@@ -20,6 +20,16 @@ window.AD_CONFIG = {
   // false: kullanıcıya hata + "Demo verilerle göster" düğmesi gösterilir.
   demoAuto: false,
 
+  // Challenge Lab (sınav bölümü).
+  //   open: false iken "Oturumu başlat"a basınca oturum başlamaz, "Yakında" penceresi açılır (sınava giriş ücretli olacak).
+  //   evaluation: ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı). false iken hiçbir yerde görünmez;
+  //   yenilik olarak sonra açılacak.
+  // Değiştirince sayfaları yeniden üret: python3 tools/pages.py (Hakkında sayfası ve yol haritası buna göre yazılır).
+  lab: {
+    open: false,
+    evaluation: false
+  },
+
   // Ücretli değerlendirme (Challenge Lab raporundaki puan, seviye, program türü ve öneriler).
   // KAPALI. Açmak için: README → "Ücretli değerlendirme". Gizli anahtar asla buraya ve GitHub'a konmaz.
   pay: {

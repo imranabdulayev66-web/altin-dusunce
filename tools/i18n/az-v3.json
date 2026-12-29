@@ -88,5 +88,5 @@
 "ab.e1": "Bal (0–100) dörd hissədən ibarətdir: intizam 35, risk nəzarəti 30, nəticə 20, ardıcıllıq 15. Səviyyələr: Bürünc 0–39, Gümüş 40–59, Qızıl 60–79, Platin 80–100.",
 "ab.e2": "Proqram növü tövsiyələri ən pis gündəlik zərərə, ən yüksək nöqtədən geriləməyə, başlanğıcdan aşağı düşməyə, hər əməliyyatda riskə, stop-loss istifadəsinə, mövqe saxlama müddətinə və mənfəətin əməliyyatlar arasında bölünməsinə baxılaraq verilir. Bunlar prop firmalarda geniş yayılmış qayda növləri ilə (sabit və ya sürüşən zərər limiti, gündəlik limit, mərhələ sayı, gecə mövqe saxlama, stop məcburiyyəti, ardıcıllıq qaydası) uyğunlaşdırılır.",
 "ab.e3": "Analiz üçün cəmi ən azı 5 əməliyyat lazımdır; son 10 sessiyaya qədər birlikdə baxılır.",
-"ab.vC": "Göstəricili qrafik, çəkmə alətləri, tam ekran; ballı qiymətləndirmə və proqram növü uyğunluğu"
+"ab.vC": "Göstəricili qrafik, çəkmə alətləri, tam ekran"
 }

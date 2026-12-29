@@ -5,6 +5,7 @@ Kullanım: python3 check.py <site_klasoru> <cikti_klasoru> [mode: live|blocked|p
 import sys, json, math, random, threading, functools, pathlib, time, urllib.parse
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import mock_api   # Lab'ı testte açık sunmak için
 
 SITE = pathlib.Path(sys.argv[1]); OUT = pathlib.Path(sys.argv[2]); MODE = sys.argv[3] if len(sys.argv) > 3 else "live"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -77,7 +78,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for vp_name, vp in [("mobil", {"width": 390, "height": 844}), ("masaustu", {"width": 1280, "height": 860})]:
         ctx = br.new_context(viewport=vp, device_scale_factor=1, locale="tr-TR", timezone_id="Asia/Baku")
-        ctx.route("**/*binance*/**", handle); ctx.route("**/api.alternative.me/**", handle)
+        ctx.route("**/*binance*/**", handle); ctx.route("**/api.alternative.me/**", handle); mock_api.lab_open(ctx)
         page = ctx.new_page(); watch(page, vp_name)
         base = f"http://127.0.0.1:{PORT}/"
         for pg in ["index.html", "piyasa.html", "saatler.html", "ogren.html", "hakkinda.html"]:

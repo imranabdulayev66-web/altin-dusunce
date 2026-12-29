@@ -88,11 +88,11 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 
 - Grafik motoru (`assets/js/chart.js`) sıfırdan yazılmıştır; başka bir şirketin kodu, adı, logosu ya da tasarımı kullanılmaz.
 - Yakınlaştırma: iki parmak, fare tekerleği (Lab ve piyasa penceresinde önce grafiğe bir kez tıklanır ya da Ctrl + tekerlek; böylece sayfa kaydırması bozulmaz), grafiğin sol altındaki − + düğmeleri. Çift dokunuş ya da ↺ her şeyi sıfırlar.
-- **İki parmak:** parmakların ortasındaki mum parmakların altında kalır (TradingView gibi); en son mum ekrandayken sağ kenar sabit kalır (küçültünce sağda boşluk açılmaz). İki parmakla birlikte kaydırmak grafiği birebir kaydırır; parmaklardan biri kalkınca kalan parmakla kaydırma sıçramadan sürer. İki parmak fiyat ölçeğinin üstündeyse fiyat ölçeği yakınlaşır. Grafiğin ve üstündeki yazıların üstünde tarayıcının kendi sayfa büyütmesi (iPhone Safari dahil) çalışmaz. Fare tekerleği de imlecin altındaki mumu yerinde tutar. Telefonda en fazla yaklaşık 280 mum görünecek kadar uzaklaşılır.
+- **İki parmak:** parmakların ortasındaki mum parmakların altında kalır (yaygın grafik uygulamalarındaki gibi); en son mum ekrandayken sağ kenar sabit kalır (küçültünce sağda boşluk açılmaz). İki parmakla birlikte kaydırmak grafiği birebir kaydırır; parmaklardan biri kalkınca kalan parmakla kaydırma sıçramadan sürer. İki parmak fiyat ölçeğinin üstündeyse fiyat ölçeği yakınlaşır. Grafiğin ve üstündeki yazıların üstünde tarayıcının kendi sayfa büyütmesi (iPhone Safari dahil) çalışmaz. Fare tekerleği de imlecin altındaki mumu yerinde tutar. Telefonda en fazla yaklaşık 280 mum görünecek kadar uzaklaşılır.
 - **Dokunmatik ekranda (grafik sayfası, piyasa penceresi, Lab):** grafiğin üstündeki bütün dokunuşlar grafiğindir. Tek parmak grafiği her yöne kaydırır (belirgin dikey hareket otomatik ölçeği bırakır; yatay kaydırırken parmağın biraz kayması ölçeği bozmaz). Fiyat ölçeği sağdaki fiyatlardan tek parmakla, beklemeden sürüklenir; zaman ölçeği alttaki saatlerden. Sayfa, grafiğin dışından (üstteki düğmeler, alttaki yazılar) kaydırılır. Ana sayfanın küçük grafiğinde dikey kaydırma yine sayfanındır; orada eksen için basılı tutup sürüklenir.
 - **Boş alan:** mumlar sağa doğru ekranın sol kenarına yakın yere kadar, yukarı-aşağı ekranın kenarına kadar itilebilir (not yazmak, anlatmak için). Mumlar hiçbir zaman tamamen kaybolmaz: en az onda biri ekranda kalır.
 - Elle ölçekte sağ üstte **Oto** düğmesi çıkar (ya da ölçeğe çift dokunulur): otomatik ölçeğe döner. Dikey ölçek aşırı büyüyüp küçülmez.
-- **Çizimler (TradingView'daki gibi, kendi kodumuz):** aracı seç, ilk noktaya bas ve parmağını (fareyi) kaldırmadan sürükle; ikinci nokta parmağı izler, bırakınca çizim biter. İstersen iki ayrı dokunuşla da çizilir. Sürüklerken noktanın yerini kesik çizgiler ve eksenlerdeki fiyat-zaman etiketleri gösterir (parmak noktayı örtse de). Zaman en yakın mumun yerine oturur.
+- **Çizimler (profesyonel grafik uygulamalarındaki gibi, kendi kodumuz):** aracı seç, ilk noktaya bas ve parmağını (fareyi) kaldırmadan sürükle; ikinci nokta parmağı izler, bırakınca çizim biter. İstersen iki ayrı dokunuşla da çizilir. Sürüklerken noktanın yerini kesik çizgiler ve eksenlerdeki fiyat-zaman etiketleri gösterir (parmak noktayı örtse de). Zaman en yakın mumun yerine oturur.
   - Yeni çizim seçili kalır: uçlarında tutma noktaları çıkar, fiyatları eksende yazar. Gövdeden tutup sürüklemek bütün çizimi, uçtan tutmak yalnızca o noktayı taşır (dikdörtgende dört köşe). Çizime dokununca seçilir, boş yere dokununca seçim kalkar; seçili olmayan çizime basılı tutunca da seçilip sürüklenir. Fareyle her çizim doğrudan sürüklenir.
   - Seçili çizimin üstündeki **Sil** düğmesi (ya da Delete) siler. **Geri al** (Ctrl+Z) bütün değişiklikleri geri getirir: ekleme, taşıma, silme, hepsini silme.
   - **Ok** bir yeri göstermek, **Metin** grafiğe not yazmak için: yazının yerine dokunulur, küçük pencereden yazılır (Enter ekler, Shift+Enter yeni satır). Seçili yazıya bir kez daha dokunmak ya da **Düzenle** düğmesi değiştirir; boş bırakılırsa silinir. Ok ve metin grafik sayfasında var; Lab'da beş temel çizim aracı var.
@@ -112,9 +112,20 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 - Geniş ekranda sembol, zaman dilimi, tür ve araçlar tek satırdadır; grafik ekranın kalanını doldurur. Grafik sayfasında kayan fiyat şeridi varsayılan olarak gizlidir (ayarlardan açılır).
 - Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
 
-## Ücretli değerlendirme (kapalı)
+## Challenge Lab: şimdilik "Yakında"
 
-Alıştırma ücretsiz kalır. Açıkken Lab raporundaki ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı) bir **değerlendirme hakkı** ile açılır. Fiyat: **3 hak · 5 $** (`pay.credits`, `pay.price`). Her hak bir değerlendirme açar; test tekrar alınabilir.
+`assets/js/config.js` → `lab` (yalnızca `true` açık sayılır):
+
+- `open: false`: "Oturumu başlat"a basınca oturum başlamaz, **Yakında** penceresi açılır ("Grafiğe git" / "Kapat"). Yarım kalmış bir oturum da açılmaz. Sınava giriş ücretli olacak.
+- `evaluation: false`: ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı) hiçbir yerde görünmez: Lab raporunda, geçmiş tablosundaki Puan sütununda ve Hakkında sayfasındaki Değerlendirme bölümünde. Rapor kural uyumunu, istatistikleri ve hesap eğrisini yine gösterir. Değerlendirme yenilik olarak sonra açılacak.
+- Değiştirince `python3 tools/pages.py` çalıştır: Hakkında sayfası ve yol haritası bu bayraklara göre üretilir.
+- Tarayıcı testleri Lab'ı yalnızca kendi tarayıcılarında açar (`mock_api.lab_open`); sitedeki ayar değişmez. Kapalı hâlin denemesi: `python3 tools/check_soon.py /tmp/soon` (15 dil).
+
+## Ücretli bölüm (kapalı)
+
+**Plan (29 Aralık 2026):** ödeme açılınca hak, değerlendirme yerine **sınava giriş** için kullanılacak; bu değişiklik henüz yapılmadı. Aşağıdaki kod ve otomatik ödeme altyapısı hazırdır ve kapalıdır.
+
+Şu anki kodda: ödeme açıkken (ve `lab.evaluation` açıkken) Lab raporundaki ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı) bir **değerlendirme hakkı** ile açılır. Fiyat: **3 hak · 5 $** (`pay.credits`, `pay.price`). Her hak bir değerlendirme açar; test tekrar alınabilir.
 
 Sunucu yoktur: satıcı kodları kendi bilgisayarında **gizli anahtarla imzalar**, site yalnızca **genel anahtarı** bilir ve imzayı tarayıcıda doğrular. Bu yüzden ödeme herhangi bir yoldan alınabilir (ödeme sayfası, Binance Pay, banka kartı vb.); alıcıya kod gönderilir.
 
@@ -128,7 +139,7 @@ Sunucu yoktur: satıcı kodları kendi bilgisayarında **gizli anahtarla imzalar
 
 Sınırlar: Haklar alıcının cihazında tutulur; bir kod başka bir cihazda da eklenebilir. Küçük tutarlı bir ürün için yeterli bir korumadır.
 
-Açmadan önce: satış ve iade koşulları, iletişim adresi ve vergi kaydı (ülkedeki kurallara göre) hazır olmalı. Deneme: `python3 tools/check_pay.py /tmp/pay tr,ar` (ayarları değiştirmeden geçici anahtarla akışı dener).
+Açmadan önce: satış ve iade koşulları, iletişim adresi ve vergi kaydı (ülkedeki kurallara göre) hazır olmalı. **Kriptoyla ödeme:** Türkiye'de 30 Nisan 2021'den beri yasak (TCMB, Ödemelerde Kripto Varlıkların Kullanılmamasına Dair Yönetmelik). Azerbaycan'da "Kriptoaktivlər bazarı haqqında" yasa tasarısı (15 Aralık 2026'da birinci okumada kabul) kriptoyu ülkede ödeme aracı olarak kabul etmiyor; yasanın son hâline bakılmadan USDT ile ödeme açılmamalı, gerekirse kartla ödeme yolu seçilmeli. Deneme: `python3 tools/check_pay.py /tmp/pay tr,ar` (ayarları değiştirmeden geçici anahtarla akışı dener).
 
 ## Veri ve lisans notları
 
@@ -161,6 +172,7 @@ python3 tools/check_draw.py /tmp/draw tr            # çizimler: bas-sürükle-b
 python3 tools/check_nav.py                          # üst menü 15 dilde 861–1280 px genişlikte tek satıra sığıyor mu
 python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
+python3 tools/check_soon.py /tmp/soon               # Lab kapalıyken "Yakında" penceresi, değerlendirmesiz rapor, Hakkında (15 dil)
 python3 tools/check_pay.py /tmp/pay tr              # ödeme kodu ekranı
 python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (taklit sunucuyla)
 ```
@@ -174,9 +186,9 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V1.1 | Altın / gümüş | Altın için PAXG göstergesi; lisanslı spot veri bekleniyor |
 | V1.2 | Açıklamalı metrikler ve öğrenme merkezi | Hazır |
 | V2 | Haber akışı, aktivite ve volatilite sıralaması | Hazır (haberler yayından sonra dolar) |
-| V3 | Geçmiş veri simülatörü, mum mum ilerleme | Hazır (ücretsiz sürümde mumlar tarayıcıya yüklenir) |
-| V4 | Performans raporu, kural kategorileri | Hazır |
-| V4.1 | Göstergeli grafik, çizim, tam ekran; puanlı değerlendirme ve uygun program türü | Hazır |
+| V3 | Geçmiş veri simülatörü, mum mum ilerleme | Hazır · sitede şimdilik kapalı (Yakında) |
+| V4 | Performans raporu, kural kategorileri | Hazır · sitede şimdilik kapalı (Yakında) |
+| V4.1 | Göstergeli grafik, çizim, tam ekran; puanlı değerlendirme ve uygun program türü | Hazır · değerlendirme gizli (yenilik olarak gelecek) |
 | V4.2 | Grafik sayfası (ücretsiz), akıcı yakınlaştırma/kaydırma, uygulama olarak yükleme | Hazır |
 | V4.3 | 45 gösterge: yazarak aranan panel, ekran üstünden aç/kapa, basılı tut / çift tıkla ile ayar, renk ve kalınlık | Hazır |
 | Diller | 15 dil desteği, sağdan sola (Arapça) | Hazır |
@@ -185,8 +197,9 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.6 | Piyasa saatleri: seanslar senin saatinle, kesişimler, kriptoda en yoğun saatler (gerçek veriden), yoğunluk haritası; piyasa sayfasında seans şeridi | Hazır |
 | V4.7 | Gösterge satırlarını gizleme oku (alt pencere adlarıyla birlikte, seçim saklanır), yatay telefonda kendiliğinden gizli; grafikte seans şeritleri (ince şerit ya da arka plan, seans seans aç/kapa) | Hazır |
 | V4.8 | İki parmakla yakınlaştırma düzeltmesi (yakınlaştırma noktası hatası, kaybolan dokunuş kayıtları, biri kalkınca devam, canlı uçta sağ kenar sabit, fiyat ölçeğinde iki parmak, iPhone sayfa büyütmesi engeli); yeni renkler: gece siyahı + altın, mavi ve turkuaz vurgular | Hazır |
-| V4.9 | Çizimler TradingView gibi: basıp sürükleyerek çizme, dokununca seçme, sürükleyerek taşıma, uçlardan değiştirme, Sil düğmesi, her şeyi geri alma; ok ve metin araçları; tek parmakla fiyat ölçeği ve her yöne serbest kaydırma, boş alan açma | Hazır |
-| V5 | Ücretli değerlendirme: erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Hesaplar açılınca etkinleşir |
+| V4.9 | Çizimler profesyonel grafik uygulamalarındaki gibi: basıp sürükleyerek çizme, dokununca seçme, sürükleyerek taşıma, uçlardan değiştirme, Sil düğmesi, her şeyi geri alma; ok ve metin araçları; tek parmakla fiyat ölçeği ve her yöne serbest kaydırma, boş alan açma | Hazır |
+| V4.10 | Challenge Lab "Yakında" penceresi (sınava giriş ücretli olacak); ayrıntılı değerlendirme her yerde gizli; Lab notu ve yol haritası buna göre | Hazır |
+| V5 | Ücretli bölüm: hak sınava girişte kullanılacak (yapılacak); erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Ödeme yolu, vergi kaydı ve Binance veri izni netleşince |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 
 Bu sitedeki hiçbir içerik yatırım tavsiyesi değildir.

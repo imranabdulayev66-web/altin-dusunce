@@ -1,5 +1,23 @@
 """Binance ve Alternative.me için sahte yanıtlar (tarayıcı testleri ortak kullanır)."""
-import json, math, random, time, urllib.parse
+import json, math, pathlib, random, re, time, urllib.parse
+_CFG = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "js" / "config.js").read_text(encoding="utf-8")
+
+
+def lab_cfg(text=None, open_=True, evaluation=True):
+    """config.js metninde Challenge Lab bayraklarını değiştirir. Yalnızca testler içindir; sitedeki dosya değişmez."""
+    s = _CFG if text is None else text
+    m = re.search(r"\blab\s*:\s*\{[^}]*\}", s)
+    if not m:
+        raise SystemExit("config.js içinde lab ayarı yok")
+    b = re.sub(r"\bopen\s*:\s*(true|false)", "open: " + ("true" if open_ else "false"), m.group(0))
+    b = re.sub(r"\bevaluation\s*:\s*(true|false)", "evaluation: " + ("true" if evaluation else "false"), b)
+    return s[:m.start()] + b + s[m.end():]
+
+
+def lab_open(ctx, evaluation=True):
+    """Bu tarayıcı bağlamında Lab'ı açık sunar (sitede kapalı olsa da Lab akışı denensin)."""
+    body = lab_cfg(evaluation=evaluation)
+    ctx.route("**/assets/js/config.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=body))
 MODE = "live"
 IMS = {"1m": 6e4, "5m": 3e5, "15m": 9e5, "1h": 3.6e6, "4h": 1.44e7, "1d": 8.64e7, "1w": 6.048e8}
 BASE = {"BTCUSDT": 97000, "ETHUSDT": 3500, "BNBUSDT": 700, "SOLUSDT": 190, "XRPUSDT": 2.3, "DOGEUSDT": 0.33, "ADAUSDT": 0.9,

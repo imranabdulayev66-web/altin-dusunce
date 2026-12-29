@@ -310,7 +310,7 @@
 "lab.resume": "Bạn có một phiên chưa xong: {x}",
 "lab.resumeGo": "Tiếp tục từ chỗ dừng",
 "lab.resumeDel": "Xóa",
-"lab.disclaimer": "Challenge Lab là mô phỏng giáo dục. Kết quả đến từ tài khoản ảo; trên thị trường thật, lệnh có thể khớp ở giá khác. Ở bản miễn phí này, dữ liệu nến được tải vào trình duyệt của bạn; trong các gói trả phí sau này, nến sẽ được mở từng cây từ máy chủ.",
+"lab.disclaimer": "Challenge Lab là mô phỏng giáo dục. Kết quả đến từ tài khoản ảo; trên thị trường thật, lệnh có thể khớp ở giá khác.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Bắt đầu phiên",
 "lab.entryLbl": "Vào",

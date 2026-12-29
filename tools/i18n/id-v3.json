@@ -88,5 +88,5 @@
 "ab.e1": "Skor (0–100) terdiri dari empat bagian: disiplin 35, kontrol risiko 30, hasil 20, konsistensi 15. Level: Perunggu 0–39, Perak 40–59, Emas 60–79, Platinum 80–100.",
 "ab.e2": "Saran jenis program berdasarkan kerugian harian terburuk, penurunan dari titik tertinggi, penurunan di bawah modal awal, risiko per posisi, pemakaian stop-loss, lama menahan posisi, dan sebaran profit di antara transaksi. Semua itu dicocokkan dengan jenis aturan yang umum di prop firm (batas kerugian tetap atau mengikuti, batas harian, jumlah tahap, posisi menginap, wajib stop-loss, aturan konsistensi).",
 "ab.e3": "Analisis butuh total minimal 5 transaksi dan melihat sekaligus hingga 10 sesi terakhirmu.",
-"ab.vC": "Grafik dengan indikator, alat gambar, layar penuh; evaluasi berskor dan jenis program yang cocok"
+"ab.vC": "Grafik dengan indikator, alat gambar, layar penuh"
 }

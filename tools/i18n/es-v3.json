@@ -88,5 +88,5 @@
 "ab.e1": "La puntuación (0–100) tiene cuatro partes: disciplina 35, control del riesgo 30, resultado 20, constancia 15. Niveles: Bronce 0–39, Plata 40–59, Oro 60–79, Platino 80–100.",
 "ab.e2": "Las sugerencias de tipo de programa se basan en tu peor pérdida diaria, el retroceso desde tu máximo, la caída por debajo del inicio, el riesgo por operación, el uso del stop-loss, el tiempo de permanencia y cómo se reparte la ganancia entre operaciones. Se comparan con tipos de reglas comunes en las prop firms (límite de pérdida fijo o dinámico, límite diario, número de fases, posiciones nocturnas, stop-loss obligatorio, regla de consistencia).",
 "ab.e3": "El análisis necesita al menos 5 operaciones en total y considera juntas hasta tus últimas 10 sesiones.",
-"ab.vC": "Gráfico con indicadores, herramientas de dibujo, pantalla completa; evaluación con puntuación y tipo de programa adecuado"
+"ab.vC": "Gráfico con indicadores, herramientas de dibujo, pantalla completa"
 }

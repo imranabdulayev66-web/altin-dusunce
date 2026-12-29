@@ -88,5 +88,5 @@
 "ab.e1": "Le score (0–100) compte quatre parties : discipline 35, maîtrise du risque 30, résultat 20, régularité 15. Niveaux : Bronze 0–39, Argent 40–59, Or 60–79, Platine 80–100.",
 "ab.e2": "Les suggestions de types de programmes se basent sur ta pire perte journalière, le repli depuis ton plus haut, la baisse sous le départ, le risque par trade, l'usage du stop-loss, la durée de détention et la répartition du profit entre les trades. Elles sont rapprochées des types de règles courants chez les prop firms (limite de perte fixe ou glissante, limite journalière, nombre d'étapes, positions de nuit, stop-loss obligatoire, règle de régularité).",
 "ab.e3": "L'analyse demande au moins 5 trades au total et considère jusqu'à tes 10 dernières sessions ensemble.",
-"ab.vC": "Graphique avec indicateurs, outils de tracé, plein écran ; évaluation notée et type de programme adapté"
+"ab.vC": "Graphique avec indicateurs, outils de tracé, plein écran"
 }

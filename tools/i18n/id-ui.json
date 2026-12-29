@@ -310,7 +310,7 @@
 "lab.resume": "Ada sesi yang belum selesai: {x}",
 "lab.resumeGo": "Lanjutkan dari terakhir",
 "lab.resumeDel": "Hapus",
-"lab.disclaimer": "Challenge Lab adalah simulasi edukasi. Hasilnya berasal dari akun virtual; di pasar sungguhan, order bisa tereksekusi di harga lain. Di versi gratis ini data candle dimuat ke browser-mu; di paket berbayar nanti, candle akan dibuka satu per satu dari server.",
+"lab.disclaimer": "Challenge Lab adalah simulasi edukasi. Hasilnya berasal dari akun virtual; di pasar sungguhan, order bisa tereksekusi di harga lain.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Awal sesi",
 "lab.entryLbl": "Masuk",

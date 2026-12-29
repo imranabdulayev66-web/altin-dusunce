@@ -477,6 +477,16 @@ td.r, th.r { text-align: end; }
 .dr-bar button[hidden] { display: none; }
 /* grafiğe yazı penceresi */
 dialog.tx-sheet { width: min(460px, calc(100% - 24px)); }
+/* Challenge Lab "Yakında" penceresi */
+dialog.soon-sheet { width: min(460px, calc(100% - 24px)); text-align: center; }
+.soon-sheet .sheet-in { padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+.soon-sheet .sheet-head { align-items: center; }
+.soon-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; border: 1px solid var(--line); background: rgba(234, 182, 84, .1); }
+.soon-ic svg { width: 24px; height: 24px; fill: none; stroke: var(--gold-hi); stroke-width: 1.8; stroke-linecap: round; }
+.soon-t { margin: 6px 0 10px; font-size: clamp(32px, 9vw, 44px); line-height: 1.1; letter-spacing: .01em; }
+.soon-d { margin: 0 auto 20px; max-width: 34em; line-height: 1.55; }
+.soon-row { justify-content: center; gap: 10px; }
+.soon-row .btn { min-width: 132px; }
 .tx-in { margin-top: 14px; min-height: 92px; }
 .ind-group { margin: 16px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 .ind-list { display: grid; gap: 6px; }

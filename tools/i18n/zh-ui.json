@@ -310,7 +310,7 @@
 "lab.resume": "你有一次未完成的练习：{x}",
 "lab.resumeGo": "从上次停下的地方继续",
 "lab.resumeDel": "删除",
-"lab.disclaimer": "Challenge Lab 是教学模拟。结果来自虚拟账户；在真实市场中，订单可能以不同价格成交。在这个免费版本中，K 线数据会加载到你的浏览器里；将来的付费套餐中，K 线会由服务器逐根揭开。",
+"lab.disclaimer": "Challenge Lab 是教学模拟。结果来自虚拟账户；在真实市场中，订单可能以不同价格成交。",
 "lab.demoTag": "演示",
 "lab.sessionStart": "练习开始",
 "lab.entryLbl": "入场",

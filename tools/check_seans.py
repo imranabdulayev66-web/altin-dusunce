@@ -50,7 +50,7 @@ with sync_playwright() as pw:
             ctx = br.new_context(viewport=vp, locale=LOC.get(lang, 'en-US'), timezone_id="Asia/Baku", has_touch=vp_name == 'mobil')
             ctx.add_init_script(f"try{{localStorage.setItem('ad.lang', {json.dumps(lang)})}}catch(e){{}}")
             ctx.add_init_script(HOOK)
-            ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle)
+            ctx.route("**/*binance*/**", mock_api.handle); ctx.route("**/api.alternative.me/**", mock_api.handle); mock_api.lab_open(ctx)
             page = ctx.new_page()
             page.on("console", lambda m, t=tag: m.type == "error" and 'WebSocket' not in m.text and '400' not in m.text and note(f"[{t}] console: {m.text[:200]}"))
             page.on("pageerror", lambda e, t=tag: note(f"[{t}] PAGEERROR: {e}"))
@@ -174,7 +174,7 @@ with sync_playwright() as pw:
         print(lang, 'tamam')
     # Lab ve piyasa sayfası da seans kodunu yükler
     c = br.new_context(viewport={"width": 1280, "height": 860})
-    c.route("**/*binance*/**", mock_api.handle); c.route("**/api.alternative.me/**", mock_api.handle)
+    c.route("**/*binance*/**", mock_api.handle); c.route("**/api.alternative.me/**", mock_api.handle); mock_api.lab_open(c)
     p = c.new_page()
     for pg in ['lab.html', 'piyasa.html', 'grafik.html']:
         p.goto(base + pg); p.wait_for_timeout(900)

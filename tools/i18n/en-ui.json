@@ -310,7 +310,7 @@
 "lab.resume": "You have an unfinished session: {x}",
 "lab.resumeGo": "Continue where you left off",
 "lab.resumeDel": "Delete",
-"lab.disclaimer": "Challenge Lab is an educational simulation. Results come from a virtual account; in the real market orders can fill at different prices. In this free version candle data is loaded into your browser; in future paid packages candles will be revealed one by one from the server.",
+"lab.disclaimer": "Challenge Lab is an educational simulation. Results come from a virtual account; in the real market orders can fill at different prices.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Session start",
 "lab.entryLbl": "Entry",

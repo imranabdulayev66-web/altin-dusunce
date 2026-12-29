@@ -310,7 +310,7 @@
 "lab.resume": "끝내지 않은 세션이 있습니다: {x}",
 "lab.resumeGo": "멈춘 곳에서 계속하기",
 "lab.resumeDel": "삭제",
-"lab.disclaimer": "Challenge Lab은 교육용 시뮬레이션입니다. 결과는 가상 계좌에서 나오며, 실제 시장에서는 주문이 다른 가격에 체결될 수 있습니다. 이 무료 버전에서는 캔들 데이터가 브라우저에 불러와집니다. 앞으로의 유료 상품에서는 캔들이 서버에서 하나씩 열릴 예정입니다.",
+"lab.disclaimer": "Challenge Lab은 교육용 시뮬레이션입니다. 결과는 가상 계좌에서 나오며, 실제 시장에서는 주문이 다른 가격에 체결될 수 있습니다.",
 "lab.demoTag": "데모",
 "lab.sessionStart": "세션 시작",
 "lab.entryLbl": "진입",

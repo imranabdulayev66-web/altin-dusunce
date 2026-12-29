@@ -88,5 +88,5 @@
 "ab.e1": "Điểm (0–100) gồm bốn phần: kỷ luật 35, kiểm soát rủi ro 30, kết quả 20, ổn định 15. Cấp độ: Đồng 0–39, Bạc 40–59, Vàng 60–79, Bạch kim 80–100.",
 "ab.e2": "Gợi ý loại chương trình dựa trên mức lỗ ngày tệ nhất, mức hồi từ điểm cao nhất, mức giảm dưới số vốn ban đầu, rủi ro mỗi lệnh, việc dùng cắt lỗ, thời gian giữ lệnh và cách lợi nhuận phân bổ giữa các lệnh. Chúng được đối chiếu với các loại quy tắc phổ biến ở prop firm (giới hạn lỗ cố định hoặc trượt theo, giới hạn ngày, số giai đoạn, giữ vị thế qua đêm, bắt buộc cắt lỗ, quy tắc nhất quán).",
 "ab.e3": "Phân tích cần tổng cộng ít nhất 5 lệnh và xem cùng lúc tối đa 10 phiên gần nhất.",
-"ab.vC": "Biểu đồ có chỉ báo, công cụ vẽ, toàn màn hình; đánh giá có điểm và loại chương trình phù hợp"
+"ab.vC": "Biểu đồ có chỉ báo, công cụ vẽ, toàn màn hình"
 }

@@ -310,7 +310,7 @@
 "lab.resume": "Você tem uma sessão não terminada: {x}",
 "lab.resumeGo": "Continuar de onde parou",
 "lab.resumeDel": "Excluir",
-"lab.disclaimer": "O Challenge Lab é uma simulação educacional. Os resultados vêm de uma conta virtual; no mercado real as ordens podem ser executadas a outros preços. Nesta versão gratuita os dados dos candles são carregados no seu navegador; nos futuros pacotes pagos os candles serão revelados um a um pelo servidor.",
+"lab.disclaimer": "O Challenge Lab é uma simulação educacional. Os resultados vêm de uma conta virtual; no mercado real as ordens podem ser executadas a outros preços.",
 "lab.demoTag": "DEMO",
 "lab.sessionStart": "Início da sessão",
 "lab.entryLbl": "Entrada",

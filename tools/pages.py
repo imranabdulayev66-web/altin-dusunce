@@ -2,14 +2,25 @@
 """Altın Düşünce sayfa üretici (v2): yeni tasarım + çok dil.
 Her görünen metin data-i18n anahtarı taşır; varsayılan metin Türkçe sözlükten gelir.
 Kullanım: python3 pages.py <site_klasoru>"""
-import sys, json, html, pathlib
+import sys, json, html, pathlib, re
 
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent   # depo kökü
 I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "11"
+V = "12"
+# Challenge Lab bayrakları tek yerde: assets/js/config.js → lab: { open, evaluation } (yalnızca true açık sayılır)
+_CFG = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "js" / "config.js").read_text(encoding="utf-8")
+_LAB = re.search(r"\blab\s*:\s*\{([^}]*)\}", _CFG)
+
+
+def _flag(name):
+    m = _LAB and re.search(r"\b" + name + r"\s*:\s*(true|false)\b", _LAB.group(1))
+    return bool(m) and m.group(1) == "true"
+
+
+LAB_OPEN, EVAL_ON = _flag("open"), _flag("evaluation")
 SITE_URL = "https://imranabdulayev66-web.github.io/altin-dusunce/"
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 
@@ -416,11 +427,14 @@ def li(keys):
 
 
 ROAD = [("V0", "ab.v0", "ab.ready", "chip-up"), ("V1", "ab.v1", "ab.ready", "chip-up"), ("V1.1", "ab.v11", "ab.partial", "chip-warn"),
-        ("V1.2", "ab.v12", "ab.ready", "chip-up"), ("V2", "ab.v2", "ab.ready", "chip-up"), ("V3", "ab.v3", "ab.ready", "chip-up"),
-        ("V4", "ab.v4", "ab.ready", "chip-up"), ("i18n", "ab.vL", "ab.ready", "chip-up"), ("V4.1", "ab.vC", "ab.ready", "chip-up"), ("V4.2", "ab.vG", "ab.ready", "chip-up"), ("V5", "ab.v5", "ab.next", ""), ("V6", "ab.vP", "ab.next", "")]
+        ("V1.2", "ab.v12", "ab.ready", "chip-up"), ("V2", "ab.v2", "ab.ready", "chip-up"), ("V3", "ab.v3", *(("ab.ready", "chip-up") if LAB_OPEN else ("c.soon", "chip-gold"))),
+        ("V4", "ab.v4", *(("ab.ready", "chip-up") if LAB_OPEN else ("c.soon", "chip-gold"))), ("i18n", "ab.vL", "ab.ready", "chip-up"), ("V4.1", "ab.vC", "ab.ready", "chip-up"), ("V4.2", "ab.vG", "ab.ready", "chip-up"), ("V5", "ab.v5", "ab.next", ""), ("V6", "ab.vP", "ab.next", "")]
+EVAL_TOC = (f'<a class="chip" href="#degerlendirme" data-i18n="ab.tEval">{T("ab.tEval")}</a>') if EVAL_ON else ""   # değerlendirme kapalıyken hiç yazılmaz
+EVAL_SEC = f"""  <section id="degerlendirme">{I('h2', 'ab.tEval')}<ul class="muted">{li(['ab.e1', 'ab.e2', 'ab.e3'])}</ul><div class="note">{I('p', 'ev.nRetake')}{I('p', 'ev.nNoFirm')}{I('p', 'ev.nNoAdvice')}{I('p', 'ev.nLocal', 'style="margin:0"')}</div></section>
+""" if EVAL_ON else ""
 HAKKINDA = f"""<main id="ana" class="wrap ab">
   {ph('ab.h1', 'ab.intro')}
-  <nav class="toc"><a class="chip" href="#kaynaklar" data-i18n="ab.tSrc">{T('ab.tSrc')}</a><a class="chip" href="#yontem" data-i18n="ab.tMethod">{T('ab.tMethod')}</a><a class="chip" href="#simulasyon" data-i18n="ab.tSim">{T('ab.tSim')}</a><a class="chip" href="#kurallar" data-i18n="ab.tRules">{T('ab.tRules')}</a><a class="chip" href="#degerlendirme" data-i18n="ab.tEval">{T('ab.tEval')}</a><a class="chip" href="#risk" data-i18n="ab.tRisk">{T('ab.tRisk')}</a><a class="chip" href="#gizlilik" data-i18n="ab.tPriv">{T('ab.tPriv')}</a><a class="chip" href="#yol" data-i18n="ab.tRoad">{T('ab.tRoad')}</a></nav>
+  <nav class="toc"><a class="chip" href="#kaynaklar" data-i18n="ab.tSrc">{T('ab.tSrc')}</a><a class="chip" href="#yontem" data-i18n="ab.tMethod">{T('ab.tMethod')}</a><a class="chip" href="#simulasyon" data-i18n="ab.tSim">{T('ab.tSim')}</a><a class="chip" href="#kurallar" data-i18n="ab.tRules">{T('ab.tRules')}</a>{EVAL_TOC}<a class="chip" href="#risk" data-i18n="ab.tRisk">{T('ab.tRisk')}</a><a class="chip" href="#gizlilik" data-i18n="ab.tPriv">{T('ab.tPriv')}</a><a class="chip" href="#yol" data-i18n="ab.tRoad">{T('ab.tRoad')}</a></nav>
   <section id="kaynaklar">{I('h2', 'ab.tSrc')}
     <div class="grid g2">
       <div class="card">{I('h3', 'ab.s1t')}{I('p', 'ab.s1d', 'class="muted small" style="margin:0"')}</div>
@@ -432,8 +446,7 @@ HAKKINDA = f"""<main id="ana" class="wrap ab">
   <section id="yontem">{I('h2', 'ab.tMethod')}<ul class="muted">{li(['ab.m1', 'ab.m2', 'ab.m3', 'ab.m4', 'ab.m5', 'ab.m6'])}</ul></section>
   <section id="simulasyon">{I('h2', 'ab.tSim')}{I('p', 'ab.simD', 'class="muted"')}<ul class="muted" id="ab-conds"></ul></section>
   <section id="kurallar">{I('h2', 'ab.tRules')}{I('p', 'ab.rulesD', 'class="muted"')}<div class="grid g3" id="ab-rules"></div></section>
-  <section id="degerlendirme">{I('h2', 'ab.tEval')}<ul class="muted">{li(['ab.e1', 'ab.e2', 'ab.e3'])}</ul><div class="note">{I('p', 'ev.nRetake')}{I('p', 'ev.nNoFirm')}{I('p', 'ev.nNoAdvice')}{I('p', 'ev.nLocal', 'style="margin:0"')}</div></section>
-  <section id="risk">{I('h2', 'ab.tRisk')}<div class="note">{I('p', 'ab.r1')}{I('p', 'ab.r2')}{I('p', 'ab.r3')}{I('p', 'ab.r4', 'style="margin:0"')}</div></section>
+{EVAL_SEC}  <section id="risk">{I('h2', 'ab.tRisk')}<div class="note">{I('p', 'ab.r1')}{I('p', 'ab.r2')}{I('p', 'ab.r3')}{I('p', 'ab.r4', 'style="margin:0"')}</div></section>
   <section id="gizlilik">{I('h2', 'ab.tPriv')}<ul class="muted">{li(['ab.p1', 'ab.p2', 'ab.p3', 'ab.p4'])}</ul></section>
   <section id="yol">{I('h2', 'ab.tRoad')}<div class="road">{''.join(f'<div><b>{v}</b>{I("span", d)}<span class="chip {c}" data-i18n="{s}">{T(s)}</span></div>' for v, d, s, c in ROAD)}</div></section>
 </main>

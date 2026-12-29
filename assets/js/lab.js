@@ -5,6 +5,9 @@
   const LAB_SYMS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'PAXGUSDT'];
   const KEY_CUR = 'ad.lab.current', KEY_HIST = 'ad.lab.history';
   const Pay = window.ADPay, payOn = () => !!(Pay && Pay.enabled());   // ücretli değerlendirme (config.pay)
+  // config.lab: yalnızca açıkça true ise açık. Kapalıyken oturum başlamaz ("Yakında"), değerlendirme hiç gösterilmez.
+  const LC = () => (AD.config && AD.config.lab) || {};
+  const labOpen = () => LC().open === true, evOn = () => LC().evaluation === true;
   const DAY = 8.64e7, MIN_DATE = '2021-01-01';
   const hot = window.claude && window.claude.hot;
   let S = null, P = null, chart = null, tools = null, pendingDraw = null, posKey = '', finishArm = 0, clearArm = 0, lastHistId = null;
@@ -113,8 +116,30 @@
     $('#lab-start').addEventListener('click', () => start(readSetup(), null, true));
   }
 
+  /* ---------------- Yakında (config.lab.open = false) ---------------- */
+  function soon() {
+    let d = $('#lab-soon');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'lab-soon'; d.className = 'sheet soon-sheet'; d.setAttribute('aria-labelledby', 'soon-t');
+      document.body.appendChild(d);
+      d.addEventListener('click', e => { if (e.target === d || (e.target.closest && e.target.closest('[data-soon-x]'))) d.close(); });   // dışına basınca da kapanır
+    }
+    const sym = ($('#lab-symbol') || {}).value || '';
+    d.innerHTML = '<div class="sheet-in"><div class="sheet-head"><span class="soon-ic" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24"><rect x="5" y="9" width="3" height="8" rx=".5"/><rect x="11" y="5" width="3" height="12" rx=".5"/><path d="M18 4v16" stroke-dasharray="2 3"/></svg></span>' +
+      '<button type="button" class="sheet-close" data-soon-x aria-label="' + AD.esc(t('c.close')) + '">×</button></div>' +
+      '<h2 id="soon-t" class="soon-t goldtext">' + AD.esc(t('c.soon')) + '</h2>' +
+      '<p class="muted soon-d">' + AD.esc(t('lab.soonD')) + '</p>' +
+      '<div class="row soon-row"><a class="btn" id="soon-go" href="grafik.html' + (LAB_SYMS.indexOf(sym) >= 0 ? '#' + sym : '') + '">' + AD.esc(t('lab.soonGo')) + '</a>' +
+      '<button type="button" class="btn btn-glass" data-soon-x>' + AD.esc(t('c.close')) + '</button></div></div>';
+    if (d.open) return;
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+
   /* ---------------- Oturum başlatma ---------------- */
   async function start(p, log, scroll, draw) {
+    if (!labOpen()) { soon(); return; }
     const msg = $('#lab-start-msg');
     msg.textContent = t('lab.loading');
     $('#lab-start').disabled = true;
@@ -431,23 +456,23 @@
     if (rep.worstDD > rep.maxDD + 0.005) notes.push(t('lab.nWorst', { v: F.usd(rep.worstDD), p: F.pct(rep.worstDDPct, 2, false) }));
     notes.push(t('lab.nVirtual'));
     const ev = evalNow(sel);
-    const locked = payOn() && !!ev.sc && !Pay.isUnlocked(lastHistId);
+    const evShow = evOn(), locked = evShow && payOn() && !!ev.sc && !Pay.isUnlocked(lastHistId);
     $('#lab-report').innerHTML = '<div class="card card-gold">' +
       '<div class="spread"><h2 style="margin:0">' + AD.esc(t('lab.rep')) + '</h2><span class="row"><span class="chip">' + AD.esc(AD.asset(P.symbol).b) + ' · ' + AD.esc(F.date(utcDay(P.date), true)) + '</span>' + (P.demo ? '<span class="chip chip-warn">' + AD.esc(t('demo.chip')) + '</span>' : '') + '</span></div>' +
       '<p class="muted" style="margin:10px 0 16px">' + AD.esc(verdictText(sel)) + '</p>' +
-      (locked ? payHTML() : evalHTML(ev)) +
+      (!evShow ? '' : locked ? payHTML() : evalHTML(ev)) +
       '<h3 style="margin-top:22px">' + AD.esc(t('ev.statsTitle')) + '</h3>' +
       '<div class="metrics">' + m + '</div>' +
       '<h3 style="margin-top:20px">' + AD.esc(t('lab.eqTitle')) + '</h3>' + (closes.length > 1 ? AD.equitySvg(closes, S.initial) : '<p class="muted small">' + AD.esc(t('lab.eqNone')) + '</p>') +
       '<h3 style="margin-top:20px">' + AD.esc(t('lab.rcTitle')) + '</h3><div class="rule-cols">' + all.results.map(r => ruleCol(r, r.set.id === P.rules)).join('') + '</div>' +
       '<ul class="small muted" style="margin-top:14px">' + notes.map(x => '<li>' + AD.esc(x) + '</li>').join('') + '</ul>' +
-      '<div class="ev-legal small">' + ['ev.nRetake', 'ev.nNoFirm', 'ev.nNoAdvice', 'ev.nLocal'].map(k => '<p>' + AD.esc(t(k)) + '</p>').join('') + '</div>' +
+      '<div class="ev-legal small">' + (evShow ? ['ev.nRetake', 'ev.nNoFirm', 'ev.nNoAdvice', 'ev.nLocal'] : ['ev.nNoAdvice']).map(k => '<p>' + AD.esc(t(k)) + '</p>').join('') + '</div>' +
       '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="rep-again">' + AD.esc(t('lab.again')) + '</button><button type="button" class="btn btn-glass" id="rep-new">' + AD.esc(t('lab.new')) + '</button>' +
-      (ev.sc && !locked ? '<button type="button" class="btn btn-glass" id="rep-share">' + AD.esc(t('ev.share')) + '</button>' : '') + '<span id="rep-share-msg" class="small muted" role="status"></span></div></div>';
+      (evShow && ev.sc && !locked ? '<button type="button" class="btn btn-glass" id="rep-share">' + AD.esc(t('ev.share')) + '</button>' : '') + '<span id="rep-share-msg" class="small muted" role="status"></span></div></div>';
     $('#lab-report').classList.remove('hide');
     $('#rep-new').addEventListener('click', () => backToSetup(false));
     $('#rep-again').addEventListener('click', () => backToSetup(true));
-    if (ev.sc && !locked) $('#rep-share').addEventListener('click', () => shareCard(ev));
+    if (evShow && ev.sc && !locked) $('#rep-share').addEventListener('click', () => shareCard(ev));
     if (locked) bindPay();
   }
 
@@ -711,10 +736,10 @@
       '<h3>' + AD.esc(t('lab.hComb')) + '</h3><p class="small muted">' + AD.esc(t('lab.hCombNote', { v: F.usd(Sim.CONDITIONS.balance, 0) })) + '</p>' +
       '<div class="row" style="margin-bottom:8px">' + agg.results.map(r => '<span class="chip">' + AD.esc(ruleName(r.set.id)) + '</span>' + vchip(r.verdict)).join('<span style="width:8px"></span>') + '</div>' +
       '<p class="small muted">' + AD.esc(agg.sampleOk ? t('lab.nStrict', { s: agg.strictestOk ? ruleName(agg.strictestOk.id) : t('lab.hNoneOk') }) : t('lab.hSample', { m: Rules.MIN_TRADES, n: totalTr })) + '</p>' +
-      '<div class="scroll"><table class="stack"><thead><tr><th>' + AD.esc(H.p) + '</th><th>' + AD.esc(H.a) + '</th><th>' + AD.esc(H.s) + '</th><th class="r">' + AD.esc(H.tr) + '</th><th class="r">' + AD.esc(H.r) + '</th><th class="r">' + AD.esc(H.sc) + '</th><th>' + AD.esc(H.k) + '</th></tr></thead><tbody>' +
+      '<div class="scroll"><table class="stack"><thead><tr><th>' + AD.esc(H.p) + '</th><th>' + AD.esc(H.a) + '</th><th>' + AD.esc(H.s) + '</th><th class="r">' + AD.esc(H.tr) + '</th><th class="r">' + AD.esc(H.r) + '</th>' + (evOn() ? '<th class="r">' + AD.esc(H.sc) + '</th>' : '') + '<th>' + AD.esc(H.k) + '</th></tr></thead><tbody>' +
       h.slice(0, 15).map(x => '<tr><td data-l="' + AD.esc(H.p) + '">' + AD.esc(F.dateShort(x.at) + ' ' + F.hm(x.at)) + '</td><td data-l="' + AD.esc(H.a) + '">' + AD.esc(AD.asset(x.symbol).b + ' · ' + F.date(utcDay(x.date), true)) +
         '</td><td data-l="' + AD.esc(H.s) + '">' + AD.esc(presetName(x.preset).split(' · ').slice(0, 2).join(' · ')) + '</td><td data-l="' + AD.esc(H.tr) + '" class="r num">' + x.trades +
-        '</td><td data-l="' + AD.esc(H.r) + '" class="r num ' + (x.net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(x.net) + '</td><td data-l="' + AD.esc(H.sc) + '" class="r num">' + (x.sc == null || (payOn() && !Pay.isUnlocked(x.id)) ? '—' : x.sc + (x.m && Ev.level(x.sc) ? ' <span class="lvl lvl-' + Ev.level(x.sc).id + ' lvl-sm">' + AD.esc(t('ev.lvl.' + Ev.level(x.sc).id)) + '</span>' : '')) + '</td><td data-l="' + AD.esc(H.k) + '">' + AD.esc(ruleName(x.rules)) + ' ' + vchip(x.verdicts[x.rules]) + '</td></tr>').join('') +
+        '</td><td data-l="' + AD.esc(H.r) + '" class="r num ' + (x.net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(x.net) + '</td>' + (evOn() ? '<td data-l="' + AD.esc(H.sc) + '" class="r num">' + (x.sc == null || (payOn() && !Pay.isUnlocked(x.id)) ? '—' : x.sc + (x.m && Ev.level(x.sc) ? ' <span class="lvl lvl-' + Ev.level(x.sc).id + ' lvl-sm">' + AD.esc(t('ev.lvl.' + Ev.level(x.sc).id)) + '</span>' : '')) + '</td>' : '') + '<td data-l="' + AD.esc(H.k) + '">' + AD.esc(ruleName(x.rules)) + ' ' + vchip(x.verdicts[x.rules]) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
     $('#hist-clear').addEventListener('click', () => {
       if (Date.now() - clearArm > 4000) { clearArm = Date.now(); $('#hist-clear').textContent = t('lab.finishSure'); return; }
@@ -763,7 +788,7 @@
     if (autoPay() && (Pay.pending() || /#paid=/.test(location.hash || ''))) payPoll(true);   // ödeme sayfasından dönüş
     if (/#paid=/.test(location.hash || '')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* çerçevede izin yok */ } }
     const saved = data && data.p && data.log ? data : AD.store.get(KEY_CUR, null);
-    if (saved && saved.p && saved.log && saved.log.length) {
+    if (labOpen() && saved && saved.p && saved.log && saved.log.length) {   // kapalıyken yarım oturum da açılmaz
       if (data && data.p) { start(saved.p, saved.log, false, saved.draw); return; }
       const box = $('#lab-resume');
       box.classList.remove('hide');

@@ -88,5 +88,5 @@
 "ab.e1": "The score (0–100) has four parts: discipline 35, risk control 30, result 20, consistency 15. Levels: Bronze 0–39, Silver 40–59, Gold 60–79, Platinum 80–100.",
 "ab.e2": "Program type suggestions are based on your worst daily loss, the pullback from your highest point, the drop below the start, risk per trade, stop-loss use, holding time and how profit is spread across trades. These are matched with rule types common at prop firms (fixed or trailing loss limit, daily limit, number of phases, holding overnight, required stop-loss, consistency rule).",
 "ab.e3": "The analysis needs at least 5 trades in total and looks at up to your last 10 sessions together.",
-"ab.vC": "Chart with indicators, drawing tools, full screen; scored evaluation and program type fit"
+"ab.vC": "Chart with indicators, drawing tools, full screen"
 }

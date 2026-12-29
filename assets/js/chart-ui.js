@@ -279,7 +279,7 @@
     box.className = 'ch-legend'; box.setAttribute('dir', 'ltr');
     wrap.appendChild(box);
     // çok gösterge varsa satırlar daraltılabilir; telefonda (dar ekranda) kendiliğinden daralmış başlar
-    // gösterge satırları bir okla gizlenir (XM / TradingView'deki gibi): kapalıyken yalnızca fiyat satırı ve "˅ 3" düğmesi kalır,
+    // gösterge satırları bir okla gizlenir (yaygın grafik uygulamalarındaki gibi): kapalıyken yalnızca fiyat satırı ve "˅ 3" düğmesi kalır,
     // alt pencerelerdeki adlar (RSI, MACD…) da gizlenir. Seçim cihazda saklanır (ad.lg.hide); seçilmemişse kalabalıkta kendiliğinden kapanır.
     let sig = '', colPref = AD.store ? AD.store.get('ad.lg.hide', null) : null, room = 1e9, refocus = false;
     // kısa grafikte (yatay telefon) satırlar fiyatların üstünü kapatmasın: sığmıyorsa kendiliğinden daralır

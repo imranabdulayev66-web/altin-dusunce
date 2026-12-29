@@ -88,5 +88,5 @@
 "ab.e1": "Puan (0–100) dört parçadan oluşur: disiplin 35, risk kontrolü 30, sonuç 20, tutarlılık 15. Seviyeler: Bronz 0–39, Gümüş 40–59, Altın 60–79, Platin 80–100.",
 "ab.e2": "Program türü önerileri; en kötü günlük kayıp, en yüksek noktadan geri çekilme, başlangıcın altına düşüş, işlem başı risk, stop-loss kullanımı, pozisyon tutma süresi ve kârın işlemlere dağılımına bakılarak verilir. Bunlar prop firmalarda yaygın kural türleriyle (sabit ya da takip eden zarar limiti, günlük limit, aşama sayısı, gece pozisyon taşıma, stop zorunluluğu, tutarlılık kuralı) eşleştirilir.",
 "ab.e3": "Analiz için toplam en az 5 işlem gerekir; son 10 oturuma kadar birlikte bakılır.",
-"ab.vC": "Göstergeli grafik, çizim araçları, tam ekran; puanlı değerlendirme ve program türü uyumu"
+"ab.vC": "Göstergeli grafik, çizim araçları, tam ekran"
 }
