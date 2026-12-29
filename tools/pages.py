@@ -531,7 +531,7 @@ NF = {
   'vi': ['Không tìm thấy trang', 'Trang bạn tìm có thể đã bị chuyển hoặc không tồn tại.', 'Về trang chủ', 'Xem thị trường'],
   'id': ['Halaman tidak ditemukan', 'Halaman yang Anda cari mungkin telah dipindahkan atau tidak ada.', 'Kembali ke beranda', 'Lihat pasar'],
 }
-(ROOT / "404.html").write_text("""<!DOCTYPE html>
+(ROOT / "404.html").write_text(("""<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -549,13 +549,13 @@ a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;margi
 </style>
 </head>
 <body>
-<main><h1 id="h">Sayfa bulunamadı</h1><p id="p">Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p><a class="a1" id="home" href="/">Ana sayfaya dön</a><a class="a2" id="mk" href="/piyasa.html">Piyasaya bak</a></main>
+<main><h1 id="h">Sayfa bulunamadı</h1><p id="p">Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p><a class="a1" id="home" href="__SITE__">Ana sayfaya dön</a><a class="a2" id="mk" href="__SITE__piyasa.html">Piyasaya bak</a></main>
 <script>
 {const N=""" + json.dumps(NF, ensure_ascii=False) + """;let l='tr';try{l=localStorage.getItem('ad.lang')||l}catch(e){}if(!N[l]){const c=(navigator.language||'tr').slice(0,2).toLowerCase();l=N[c]?c:'tr'}const s=N[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';['h','p','home','mk'].forEach((id,i)=>document.getElementById(id).textContent=s[i]);const seg=location.pathname.split('/').filter(Boolean)[0];const base=/github\\.io$/.test(location.hostname)&&seg?'/'+seg+'/':'/';document.getElementById('home').href=base;document.getElementById('mk').href=base+'piyasa.html';}
 </script>
 </body>
 </html>
-""", encoding="utf-8")
+""").replace("__SITE__", SITE_URL), encoding="utf-8")   # 404 her derinlikte açılır: bağlantılar tam adresle
 SW = """/* Altın Düşünce — servis çalışanı: sayfa kabuğu çevrimdışı da açılsın.
    Piyasa verisi (Binance, alternative.me) hiçbir zaman önbelleğe alınmaz; sayfalar önce ağdan istenir. */
 const V = 'ad-""" + V + """';
