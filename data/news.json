@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T09:19:21.243Z",
+ "updated": "2026-12-30T16:14:48.331Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,77 @@
   }
  ],
  "items": [
+  {
+   "title": "Bitcoin price tests $49K as markets brace for Fed minutes",
+   "link": "https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T15:59:01.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Zcash co-founder aims to make privacy proofs quantum-resistant within weeks",
+   "link": "https://cointelegraph.com/news/zcash-co-founder-quantum-proof-private-transactions-weeks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T13:48:57.000Z",
+   "tags": []
+  },
+  {
+   "title": "Here’s what happened in crypto today",
+   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T13:20:30.000Z",
+   "tags": []
+  },
+  {
+   "title": "US judge freezes approvals for stock perps on Coinbase and Kalshi",
+   "link": "https://cointelegraph.com/news/us-judge-cftc-stock-perpetual-coinbase-bitnomial-kalshi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T13:07:52.000Z",
+   "tags": []
+  },
+  {
+   "title": "Would Bitcoin survive a zombie apocalypse? Big Questions",
+   "link": "https://cointelegraph.com/magazine/would-bitcoin-survive-a-zombie-apocalypse-big-questions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T13:03:00.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto",
+   "link": "https://cointelegraph.com/news/satoshi-nakamoto-extra-20800-bitcoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T11:44:23.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Three ways crypto could deepen its ties with Wall Street in 2027",
+   "link": "https://cointelegraph.com/magazine/three-ways-crypto-deepen-ties-wall-street-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T11:00:00.000Z",
+   "tags": []
+  },
+  {
+   "title": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
+   "link": "https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T10:25:56.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Bittensor stops producing blocks amid suspected crypto exploit",
+   "link": "https://cointelegraph.com/news/bittensor-halts-block-production-suspected-12m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T10:01:06.000Z",
+   "tags": []
+  },
   {
    "title": "What EU crypto users need to know about the Jan. 1 tax deadline",
    "link": "https://cointelegraph.com/news/eu-crypto-user-jan-1-dac8-tax-deadline?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -20,13 +91,6 @@
    "link": "https://cointelegraph.com/news/south-koreas-ftc-blocks-naver-acquisition-upbit-dunamu?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-30T07:44:17.000Z",
-   "tags": []
-  },
-  {
-   "title": "Here’s what happened in crypto today",
-   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T06:00:00.000Z",
    "tags": []
   },
   {
@@ -177,75 +241,6 @@
    "source": "Cointelegraph",
    "time": "2026-12-29T09:42:18.000Z",
    "tags": []
-  },
-  {
-   "title": "Bitcoin ETFs extend Christmas recovery with $449M in 3-day inflows",
-   "link": "https://cointelegraph.com/markets/bitcoin-etf-inflow-streak-449-million-three-day?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T08:29:09.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Coinbase hacker began prepping 19 months before attack: BitOK",
-   "link": "https://cointelegraph.com/news/coinbase-hacker-probed-crypto-exchanges-for-19-months-before-attack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T04:57:30.000Z",
-   "tags": []
-  },
-  {
-   "title": "Aave proposal seeks to accelerate $477M leveraged ETH unwind",
-   "link": "https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T00:20:45.000Z",
-   "tags": [
-    "ETH"
-   ]
-  },
-  {
-   "title": "Bitget Wallet denies breach after discovery of fake AI agent tools",
-   "link": "https://cointelegraph.com/news/bitget-wallet-denies-breach-discovery-fake-ai-agent-tools?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T21:14:45.000Z",
-   "tags": []
-  },
-  {
-   "title": "Aave approves up to $63M to settle Kelp exploit debt on Ethereum",
-   "link": "https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T20:56:12.000Z",
-   "tags": [
-    "ETH"
-   ]
-  },
-  {
-   "title": "Ethereum L2 HPP to shut down mainnet, migrate to Base",
-   "link": "https://cointelegraph.com/news/ethereum-l2-hpp-shut-down-mainnet-migrate-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T19:40:06.000Z",
-   "tags": [
-    "ETH"
-   ]
-  },
-  {
-   "title": "Gold faces worst year since 2013, Bitcoin braces for back-to-back annual losses",
-   "link": "https://cointelegraph.com/news/gold-worst-year-since-2013-bitcoin-braces-back-to-back-annual-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T19:17:10.000Z",
-   "tags": [
-    "BTC",
-    "Altın"
-   ]
-  },
-  {
-   "title": "Bitcoin holds near $48.5K as US strikes on Cuba weigh on stocks",
-   "link": "https://cointelegraph.com/markets/bitcoin-holds-48k-us-strikes-cuba-weigh-stocks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T16:43:29.000Z",
-   "tags": [
-    "BTC"
-   ]
   }
  ]
 }
