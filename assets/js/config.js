@@ -20,6 +20,12 @@ window.AD_CONFIG = {
   // false: kullanıcıya hata + "Demo verilerle göster" düğmesi gösterilir.
   demoAuto: false,
 
+  // Sahip modu: yalnızca site sahibinin cihazında Challenge Lab, ayrıntılı değerlendirme ve ileride ücretli olacak her şey açık.
+  // Burada yalnızca kodun SHA-256 özeti durur; kodun kendisi sahipte (bağlantı: …/#sahip=KOD). Yeni kod: node tools/owner.mjs
+  owner: {
+    hash: "bae8c67abe90bfd615c7fbb4b1df7d49d9574e55baf82f90fc8ea9d64dc9a48f"
+  },
+
   // Challenge Lab (sınav bölümü).
   //   open: false iken "Oturumu başlat"a basınca oturum başlamaz, "Yakında" penceresi açılır (sınava giriş ücretli olacak).
   //   evaluation: ayrıntılı değerlendirme (puan, seviye, program türleri, öneriler, sonuç kartı). false iken hiçbir yerde görünmez;

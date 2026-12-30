@@ -65,6 +65,8 @@ Daha sonra alan adı (domain) alınırsa aynı ekrandan **Custom domain** ekleni
 
 `.github/workflows/haberler.yml` iki saatte bir çalışır, `data/news-sources.json` içindeki RSS akışlarından yalnızca başlık, kaynak, saat ve bağlantıyı alır ve değişiklik varsa `data/news.json` dosyasını günceller. Elle çalıştırmak için: **Actions → Haber akışı → Run workflow**.
 
+Kaynak (30 Aralık 2026'dan beri): yalnızca **Cointelegraph**. Koşulları, kaynak açıkça gösterilerek alıntıya izin veriyor; ticari kullanım (reklam, ücretli bölüm) için önceden yazılı izin istiyor. CoinDesk (yalnızca kişisel ve ticari olmayan kullanım, izinsiz yeniden yayın yok) ve FXStreet (izinsiz çoğaltma yok, bağlantı için bile izin) çıkarıldı. Sitede reklam ya da ücretli bölüm açılmadan önce Cointelegraph'tan yazılı izin alınmalı ya da haber akışı kapatılmalı.
+
 ## Diller
 
 - Ziyaretçi ilk kez geldiğinde cihazının dili destekleniyorsa o dil açılır; değilse Türkçe. Sağ üstteki dil düğmesinden değiştirilir, seçim tarayıcıda saklanır.
@@ -112,6 +114,18 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 - Geniş ekranda sembol, zaman dilimi, tür ve araçlar tek satırdadır; grafik ekranın kalanını doldurur. Grafik sayfasında kayan fiyat şeridi varsayılan olarak gizlidir (ayarlardan açılır).
 - Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
 
+## Sahip modu
+
+Site sahibinin kendi cihazında her şey açık ve ücretsizdir: Challenge Lab (herkese "Yakında" olsa da), ayrıntılı değerlendirme ve ileride ücretli olacak bölümler (ödeme istenmez).
+
+- `assets/js/config.js` → `owner.hash`: kodun SHA-256 özeti (`"ad-owner:" + kod`). Kodun kendisi depoda ve sitede yoktur; yalnızca sahipte durur.
+- Açma: sitenin herhangi bir sayfasını bir kez `…/#sahip=KOD` ile açmak. Kod adres çubuğundan hemen silinir ve o cihazda (`ad.owner`) saklanır; her cihazda (telefon, bilgisayar) bir kez açılır.
+- Sayfanın en altında "Sahip modu" yazısı ve **Çık** düğmesi görünür.
+- Yeni kod (eskisi her cihazda geçersiz olur): `node tools/owner.mjs` → çıkan özeti `owner.hash` alanına yaz, sayfaları üret ve yükle; bağlantıyı yalnızca sahibe ver.
+- Yeni ücretli bölümler `AD.owner` doğruysa kilitsiz açılmalı.
+- Sınır: site sunucusuz olduğu için kilitler tarayıcıda çalışır; teknik bilgisi olan biri kilidi tarayıcıda atlatabilir. Sahip kodu tahmin edilemez (24 karakter), ama paylaşılırsa başkası da açar: bağlantıyı videoda gösterme, kimseye verme.
+- Deneme: `python3 tools/check_owner.py /tmp/own` (gerçek kod kullanılmaz; test kendi kodunu üretir).
+
 ## Challenge Lab: şimdilik "Yakında"
 
 `assets/js/config.js` → `lab` (yalnızca `true` açık sayılır):
@@ -146,7 +160,7 @@ Açmadan önce: satış ve iade koşulları, iletişim adresi ve vergi kaydı (�
 - **Binance açık API:** Fiyat, 24 saatlik istatistik ve mum verisi tarayıcıdan doğrudan alınır; yalnızca Binance spot piyasasını gösterir. Site önce `data-api.binance.vision` adresini, olmazsa `api.binance.com` adresini kullanır.
 - **Binance Vision koşulları (Aralık 2026 notu):** 26 Ağustos 2026 tarihli *Binance Vision Dataset Terms* (v1.0), `data.binance.vision` veri setlerini ve "ilgili uç noktaları" CC BY-NC-SA 4.0 lisansına bağlıyor: kaynak gösterilerek **ticari olmayan** kullanım serbest; ticari kullanım için Binance ile kurumsal lisans gerekiyor (data.licensing@binance.com). `data-api.binance.vision` adresinin bu kapsama girip girmediği açık değil. Site ücretsizken ve kaynak her zaman yazılıyken sorun beklenmez; **ücretli bölümler (Lab değerlendirmesi, ücretli grafik) açılmadan önce Binance'e yazılıp sorulmalı.**
 - **Alternative.me Korku ve Açgözlülük Endeksi:** Ticari kullanıma, verinin hemen yanında kaynak gösterilmesi şartıyla izin verilir; sitede kaynak her zaman verinin yanında yazılıdır.
-- **Haberler:** Yalnızca başlık + bağlantı; haber metni kopyalanmaz. Kaynakların koşulları ücretli ürüne geçmeden önce kontrol edilmeli.
+- **Haberler:** Yalnızca başlık, kaynak adı, saat ve bağlantı; haber metni ve görsel kopyalanmaz. Kaynak yalnızca Cointelegraph (bkz. "Haber akışı"); reklam ya da ücretli bölümden önce yazılı izin gerekir.
 - **Altın ve gümüş:** Spot altın (XAUUSD) ve gümüş için lisanslı kaynak seçilene kadar altın için PAXG, "altın göstergesi" etiketiyle kullanılır.
 - **Piyasa saatleri:** Seans saatleri herkese açık bilgilerdir (her merkezin yerel mesai saati). Sayfanın kodu, tasarımı ve metinleri bu projeye özgüdür; başka sitelerden metin, veri, görsel ya da kod alınmamıştır ve başka bir sitenin adı ya da logosu kullanılmaz. Kriptodaki yoğunluk Binance mumlarından ziyaretçinin tarayıcısında hesaplanır; forex hacmi için dış kaynak rakamı kullanılmaz, yalnızca "kesişimler genelde en hareketli saatlerdir" gibi genel bilgi verilir.
 - Bağlantı kurulamazsa sitede sahte rakam gösterilmez; kullanıcı isterse açıkça etiketli "Demo veri" moduna geçebilir.
@@ -172,6 +186,7 @@ python3 tools/check_draw.py /tmp/draw tr            # çizimler: bas-sürükle-b
 python3 tools/check_nav.py                          # üst menü 15 dilde 861–1280 px genişlikte tek satıra sığıyor mu
 python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
+python3 tools/check_owner.py /tmp/own               # sahip modu: bağlantıyla açma, Lab ve değerlendirme açık, çıkış, geçersiz/eski kod
 python3 tools/check_soon.py /tmp/soon               # Lab kapalıyken "Yakında" penceresi, değerlendirmesiz rapor, Hakkında (15 dil)
 python3 tools/check_pay.py /tmp/pay tr              # ödeme kodu ekranı
 python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (taklit sunucuyla)
@@ -199,6 +214,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.8 | İki parmakla yakınlaştırma düzeltmesi (yakınlaştırma noktası hatası, kaybolan dokunuş kayıtları, biri kalkınca devam, canlı uçta sağ kenar sabit, fiyat ölçeğinde iki parmak, iPhone sayfa büyütmesi engeli); yeni renkler: gece siyahı + altın, mavi ve turkuaz vurgular | Hazır |
 | V4.9 | Çizimler profesyonel grafik uygulamalarındaki gibi: basıp sürükleyerek çizme, dokununca seçme, sürükleyerek taşıma, uçlardan değiştirme, Sil düğmesi, her şeyi geri alma; ok ve metin araçları; tek parmakla fiyat ölçeği ve her yöne serbest kaydırma, boş alan açma | Hazır |
 | V4.10 | Challenge Lab "Yakında" penceresi (sınava giriş ücretli olacak); ayrıntılı değerlendirme her yerde gizli; Lab notu ve yol haritası buna göre | Hazır |
+| V4.11 | Sahip modu (sahibe her şey açık, ödemesiz); sosyal medya bağlantıları; haber kaynağı yalnızca Cointelegraph | Hazır |
 | V5 | Ücretli bölüm: hak sınava girişte kullanılacak (yapılacak); erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Ödeme yolu, vergi kaydı ve Binance veri izni netleşince |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

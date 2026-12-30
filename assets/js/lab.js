@@ -7,7 +7,7 @@
   const Pay = window.ADPay, payOn = () => !!(Pay && Pay.enabled());   // ücretli değerlendirme (config.pay)
   // config.lab: yalnızca açıkça true ise açık. Kapalıyken oturum başlamaz ("Yakında"), değerlendirme hiç gösterilmez.
   const LC = () => (AD.config && AD.config.lab) || {};
-  const labOpen = () => LC().open === true, evOn = () => LC().evaluation === true;
+  const labOpen = () => LC().open === true || AD.owner === true, evOn = () => LC().evaluation === true || AD.owner === true;   // sahip modunda hep açık
   const DAY = 8.64e7, MIN_DATE = '2021-01-01';
   const hot = window.claude && window.claude.hot;
   let S = null, P = null, chart = null, tools = null, pendingDraw = null, posKey = '', finishArm = 0, clearArm = 0, lastHistId = null;
@@ -456,7 +456,7 @@
     if (rep.worstDD > rep.maxDD + 0.005) notes.push(t('lab.nWorst', { v: F.usd(rep.worstDD), p: F.pct(rep.worstDDPct, 2, false) }));
     notes.push(t('lab.nVirtual'));
     const ev = evalNow(sel);
-    const evShow = evOn(), locked = evShow && payOn() && !!ev.sc && !Pay.isUnlocked(lastHistId);
+    const evShow = evOn(), locked = evShow && payOn() && !AD.owner && !!ev.sc && !Pay.isUnlocked(lastHistId);   // sahip ödeme yapmaz
     $('#lab-report').innerHTML = '<div class="card card-gold">' +
       '<div class="spread"><h2 style="margin:0">' + AD.esc(t('lab.rep')) + '</h2><span class="row"><span class="chip">' + AD.esc(AD.asset(P.symbol).b) + ' · ' + AD.esc(F.date(utcDay(P.date), true)) + '</span>' + (P.demo ? '<span class="chip chip-warn">' + AD.esc(t('demo.chip')) + '</span>' : '') + '</span></div>' +
       '<p class="muted" style="margin:10px 0 16px">' + AD.esc(verdictText(sel)) + '</p>' +
@@ -588,7 +588,7 @@
   function histList() { return AD.store.get(KEY_HIST, []).filter(x => !!x.demo === !!AD.demoMode); }
   function evalNow(sel) {
     const m = sessMetrics(sel), sc = Ev.score(m);
-    const others = histList().filter(x => x.id !== lastHistId && x.sc != null && (!payOn() || Pay.isUnlocked(x.id)));
+    const others = histList().filter(x => x.id !== lastHistId && x.sc != null && (!payOn() || AD.owner || Pay.isUnlocked(x.id)));
     const prev = others.length ? others[0].sc : null;
     const best = others.length ? Math.max.apply(null, others.map(x => x.sc)) : null;
     const ms = [m].concat(histList().filter(x => x.id !== lastHistId && x.m).slice(0, 9).map(x => x.m));
@@ -739,7 +739,7 @@
       '<div class="scroll"><table class="stack"><thead><tr><th>' + AD.esc(H.p) + '</th><th>' + AD.esc(H.a) + '</th><th>' + AD.esc(H.s) + '</th><th class="r">' + AD.esc(H.tr) + '</th><th class="r">' + AD.esc(H.r) + '</th>' + (evOn() ? '<th class="r">' + AD.esc(H.sc) + '</th>' : '') + '<th>' + AD.esc(H.k) + '</th></tr></thead><tbody>' +
       h.slice(0, 15).map(x => '<tr><td data-l="' + AD.esc(H.p) + '">' + AD.esc(F.dateShort(x.at) + ' ' + F.hm(x.at)) + '</td><td data-l="' + AD.esc(H.a) + '">' + AD.esc(AD.asset(x.symbol).b + ' · ' + F.date(utcDay(x.date), true)) +
         '</td><td data-l="' + AD.esc(H.s) + '">' + AD.esc(presetName(x.preset).split(' · ').slice(0, 2).join(' · ')) + '</td><td data-l="' + AD.esc(H.tr) + '" class="r num">' + x.trades +
-        '</td><td data-l="' + AD.esc(H.r) + '" class="r num ' + (x.net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(x.net) + '</td>' + (evOn() ? '<td data-l="' + AD.esc(H.sc) + '" class="r num">' + (x.sc == null || (payOn() && !Pay.isUnlocked(x.id)) ? '—' : x.sc + (x.m && Ev.level(x.sc) ? ' <span class="lvl lvl-' + Ev.level(x.sc).id + ' lvl-sm">' + AD.esc(t('ev.lvl.' + Ev.level(x.sc).id)) + '</span>' : '')) + '</td>' : '') + '<td data-l="' + AD.esc(H.k) + '">' + AD.esc(ruleName(x.rules)) + ' ' + vchip(x.verdicts[x.rules]) + '</td></tr>').join('') +
+        '</td><td data-l="' + AD.esc(H.r) + '" class="r num ' + (x.net >= 0 ? 'up' : 'down') + '">' + F.usdSigned(x.net) + '</td>' + (evOn() ? '<td data-l="' + AD.esc(H.sc) + '" class="r num">' + (x.sc == null || (payOn() && !AD.owner && !Pay.isUnlocked(x.id)) ? '—' : x.sc + (x.m && Ev.level(x.sc) ? ' <span class="lvl lvl-' + Ev.level(x.sc).id + ' lvl-sm">' + AD.esc(t('ev.lvl.' + Ev.level(x.sc).id)) + '</span>' : '')) + '</td>' : '') + '<td data-l="' + AD.esc(H.k) + '">' + AD.esc(ruleName(x.rules)) + ' ' + vchip(x.verdicts[x.rules]) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
     $('#hist-clear').addEventListener('click', () => {
       if (Date.now() - clearArm > 4000) { clearArm = Date.now(); $('#hist-clear').textContent = t('lab.finishSure'); return; }

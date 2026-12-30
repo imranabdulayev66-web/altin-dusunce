@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "13"
+V = "14"
 # Challenge Lab bayrakları tek yerde: assets/js/config.js → lab: { open, evaluation } (yalnızca true açık sayılır)
 _CFG = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "js" / "config.js").read_text(encoding="utf-8")
 _LAB = re.search(r"\blab\s*:\s*\{([^}]*)\}", _CFG)
@@ -93,7 +93,7 @@ FOOTER = f"""<footer class="ft">
     <div>{I('h4', 'foot.pages')}<ul><li><a href="piyasa.html" data-i18n="nav.market">{T('nav.market')}</a></li><li><a href="grafik.html" data-i18n="nav.chart">{T('nav.chart')}</a></li><li><a href="saatler.html" data-i18n="nav.hours">{T('nav.hours')}</a></li><li><a href="lab.html" data-i18n="nav.lab">{T('nav.lab')}</a></li><li><a href="ogren.html" data-i18n="nav.learn">{T('nav.learn')}</a></li><li><a href="hakkinda.html" data-i18n="nav.about">{T('nav.about')}</a></li></ul></div>
     <div>{I('h4', 'foot.important')}{I('p', 'foot.risk')}<p><a href="hakkinda.html#risk" data-i18n="foot.riskLink">{T('foot.riskLink')}</a> · <a href="hakkinda.html#gizlilik" data-i18n="foot.privacy">{T('foot.privacy')}</a></p></div>
   </div>
-  <div class="wrap ft-bottom"><span>© <span id="foot-year">2026</span> Altın Düşünce · İmran Abdullayev</span>{I('span', 'foot.data')}</div>
+  <div class="wrap ft-bottom"><span>© <span id="foot-year">2026</span> Altın Düşünce · İmran Abdullayev</span><span id="foot-owner" class="ft-owner"></span>{I('span', 'foot.data')}</div>
 </footer>
 """
 

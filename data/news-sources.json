@@ -1,8 +1,10 @@
 {
-  "not": "Yalnızca başlık, kaynak adı, yayın zamanı ve orijinal habere bağlantı gösterilir; haber metni kopyalanmaz. Ücretli ürüne geçmeden önce her kaynağın kullanım koşulları kontrol edilmeli.",
-  "sources": [
-    { "id": "cointelegraph", "name": "Cointelegraph", "url": "https://cointelegraph.com/rss" },
-    { "id": "coindesk", "name": "CoinDesk", "url": "https://www.coindesk.com/arc/outboundfeeds/rss/" },
-    { "id": "fxstreet", "name": "FXStreet", "url": "https://www.fxstreet.com/rss/news", "filter": "\\b(gold|silver|xau|xag|precious)" }
-  ]
+ "not": "Yalnızca başlık, kaynak adı, yayın zamanı ve orijinal habere bağlantı gösterilir; haber metni ve görsel kopyalanmaz. Cointelegraph'ın koşulları kaynak açıkça gösterilerek alıntıya izin veriyor; ticari kullanım (reklam, ücretli bölüm) için önceden yazılı izin istiyor. CoinDesk (yalnızca kişisel, ticari olmayan kullanım; izinsiz yeniden yayın yok) ve FXStreet (izinsiz çoğaltma yok, bağlantı için bile izin) 30 Aralık 2026'da çıkarıldı.",
+ "sources": [
+  {
+   "id": "cointelegraph",
+   "name": "Cointelegraph",
+   "url": "https://cointelegraph.com/rss"
+  }
+ ]
 }
