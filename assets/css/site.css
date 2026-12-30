@@ -1016,7 +1016,7 @@ dialog.wl.inline .sheet-close { width: 36px; height: 36px; font-size: 20px; }
 .dt-btn .dt-bl { white-space: nowrap; }
 .ch-tools .tb.dt-btn[aria-expanded="true"], .ch-tools .tb.dt-btn.on { background: rgba(234, 182, 84, .2); border-color: rgba(234, 182, 84, .65); color: var(--gold-hi); box-shadow: 0 0 18px -6px rgba(234, 182, 84, .7); }
 .ch-tools .tb.dt-btn.dr-off .dt-bi { opacity: .55; }
-@media (max-width: 400px) { .ch-tools .tb.dt-btn .dt-bl { display: none; } }
+@media (max-width: 560px) { .ch-tools .tb.dt-btn .dt-bl { display: none; } }
 @media (min-width: 1000px) and (max-width: 1180px) { .term-top .ch-tools .tb.dt-btn .dt-bl { display: none; } }
 @media (max-height: 520px) { .chart-card.is-full #gr-tools .tb.dt-btn .dt-bl { display: none; } }
 .dt-panel { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 8; width: min(296px, calc(100% - 56px)); display: flex; flex-direction: column;

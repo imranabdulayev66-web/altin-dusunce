@@ -366,6 +366,15 @@ def panes(br):
         if abs(q1['panes'][0]['h'] - (q['panes'][0]['h'] + 80)) > 2: note(f"fare: ayırıcı sürüklenince RSI büyümedi: {q['panes'][0]['h']} -> {q1['panes'][0]['h']}")
     ctx.close()
 
+def widths(br):
+    # telefon ve küçük tablet genişliklerinde araç satırı tek satıra sığar, tam ekran düğmesi görünür
+    for w in (360, 375, 390, 414, 430, 480, 500, 560, 600, 760):
+        ctx = new_ctx(br, {"width": w, "height": 860}); page = ctx.new_page(); errs(page, f'{w}px')
+        page.goto(base + "grafik.html#BTCUSDT-1h"); page.wait_for_timeout(1300)
+        t = page.evaluate(f"""(() => {{ const b = document.querySelector('{BAR}'), f = b.querySelector('[data-act=full]').getBoundingClientRect(); return [b.scrollWidth, b.clientWidth, f.left, f.right]; }})()""")
+        if t[0] > t[1] + 1 or t[2] < 0 or t[3] > w: note(f"{w} px: araç satırı taşıyor ya da tam ekran düğmesi görünmüyor: {t}")
+        ctx.close()
+
 def market(br):
     ctx = new_ctx(br, {"width": 375, "height": 812}); page = ctx.new_page(); errs(page, 'piyasa')
     page.goto(base + "piyasa.html"); page.wait_for_timeout(2500); page.evaluate(HELP)
@@ -424,6 +433,7 @@ with sync_playwright() as pw:
     landscape(br)
     mouse(br)
     panes(br)
+    widths(br)
     market(br)
     langs(br)
     br.close()
