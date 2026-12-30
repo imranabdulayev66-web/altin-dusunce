@@ -5,11 +5,11 @@ window.AD_CONFIG = {
 
   // Sosyal medya kanalları (boş olanlar gösterilmez)
   social: {
-    youtube: "",
-    instagram: "",
-    facebook: "",
-    tiktok: "",
-    x: ""
+    youtube: "https://www.youtube.com/channel/UC2XxVPCL5BcQngQIy9uhqsQ",
+    instagram: "https://www.instagram.com/_imranabdullayev.ad_0077",
+    facebook: "https://www.facebook.com/profile.php?id=61597296901191",
+    tiktok: "https://tiktok.com/@imranabdullayev007",
+    x: "https://x.com/00Hitman77"
   },
 
   // Sözlükteki terimlere video bağlamak için: "terim-kimligi": "video linki"
