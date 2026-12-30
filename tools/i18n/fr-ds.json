@@ -1,0 +1,17 @@
+{
+"dt.set": "Réglages du dessin",
+"dt.color": "Couleur",
+"dt.defColor": "Couleur propre de l'outil",
+"dt.custom": "Choisir une autre couleur",
+"dt.shade": "Nuance (foncé – clair)",
+"dt.alpha": "Transparence",
+"dt.width": "Épaisseur",
+"dt.style": "Type de ligne",
+"dt.solid": "Pleine",
+"dt.dashed": "Tirets",
+"dt.dotted": "Pointillés",
+"dt.lock": "Verrouiller",
+"dt.unlock": "Déverrouiller",
+"dt.locked": "Verrouillé",
+"dt.unlocked": "Déverrouillé"
+}

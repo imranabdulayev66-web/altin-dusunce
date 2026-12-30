@@ -1,0 +1,17 @@
+{
+"dt.set": "Cài đặt hình vẽ",
+"dt.color": "Màu",
+"dt.defColor": "Màu gốc của công cụ",
+"dt.custom": "Chọn màu khác",
+"dt.shade": "Sắc độ (đậm – nhạt)",
+"dt.alpha": "Độ trong suốt",
+"dt.width": "Độ dày",
+"dt.style": "Kiểu đường",
+"dt.solid": "Liền",
+"dt.dashed": "Gạch",
+"dt.dotted": "Chấm",
+"dt.lock": "Khóa",
+"dt.unlock": "Mở khóa",
+"dt.locked": "Đã khóa",
+"dt.unlocked": "Đã mở khóa"
+}

@@ -1,0 +1,17 @@
+{
+"dt.set": "绘图设置",
+"dt.color": "颜色",
+"dt.defColor": "工具默认颜色",
+"dt.custom": "选择其他颜色",
+"dt.shade": "色调（深 – 浅）",
+"dt.alpha": "透明度",
+"dt.width": "粗细",
+"dt.style": "线型",
+"dt.solid": "实线",
+"dt.dashed": "虚线",
+"dt.dotted": "点线",
+"dt.lock": "锁定",
+"dt.unlock": "解锁",
+"dt.locked": "已锁定",
+"dt.unlocked": "已解锁"
+}

@@ -1,0 +1,17 @@
+{
+"dt.set": "Çizim ayarları",
+"dt.color": "Renk",
+"dt.defColor": "Aracın kendi rengi",
+"dt.custom": "Başka renk seç",
+"dt.shade": "Ton (koyu – açık)",
+"dt.alpha": "Saydamlık",
+"dt.width": "Kalınlık",
+"dt.style": "Çizgi türü",
+"dt.solid": "Düz",
+"dt.dashed": "Kesik",
+"dt.dotted": "Noktalı",
+"dt.lock": "Kilitle",
+"dt.unlock": "Kilidi aç",
+"dt.locked": "Kilitlendi",
+"dt.unlocked": "Kilit açıldı"
+}

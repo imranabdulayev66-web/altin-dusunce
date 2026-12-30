@@ -1,0 +1,17 @@
+{
+"dt.set": "Ajustes del dibujo",
+"dt.color": "Color",
+"dt.defColor": "Color propio de la herramienta",
+"dt.custom": "Elegir otro color",
+"dt.shade": "Tono (oscuro – claro)",
+"dt.alpha": "Transparencia",
+"dt.width": "Grosor",
+"dt.style": "Tipo de línea",
+"dt.solid": "Continua",
+"dt.dashed": "Discontinua",
+"dt.dotted": "Punteada",
+"dt.lock": "Bloquear",
+"dt.unlock": "Desbloquear",
+"dt.locked": "Bloqueado",
+"dt.unlocked": "Desbloqueado"
+}

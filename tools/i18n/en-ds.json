@@ -1,0 +1,17 @@
+{
+"dt.set": "Drawing settings",
+"dt.color": "Color",
+"dt.defColor": "Tool's own color",
+"dt.custom": "Pick another color",
+"dt.shade": "Shade (dark – light)",
+"dt.alpha": "Transparency",
+"dt.width": "Thickness",
+"dt.style": "Line style",
+"dt.solid": "Solid",
+"dt.dashed": "Dashed",
+"dt.dotted": "Dotted",
+"dt.lock": "Lock",
+"dt.unlock": "Unlock",
+"dt.locked": "Locked",
+"dt.unlocked": "Unlocked"
+}

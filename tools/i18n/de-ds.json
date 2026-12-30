@@ -1,0 +1,17 @@
+{
+"dt.set": "Zeichnungseinstellungen",
+"dt.color": "Farbe",
+"dt.defColor": "Eigene Farbe des Werkzeugs",
+"dt.custom": "Andere Farbe wählen",
+"dt.shade": "Ton (dunkel – hell)",
+"dt.alpha": "Transparenz",
+"dt.width": "Stärke",
+"dt.style": "Linienart",
+"dt.solid": "Durchgezogen",
+"dt.dashed": "Gestrichelt",
+"dt.dotted": "Gepunktet",
+"dt.lock": "Sperren",
+"dt.unlock": "Entsperren",
+"dt.locked": "Gesperrt",
+"dt.unlocked": "Entsperrt"
+}

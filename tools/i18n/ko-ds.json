@@ -1,0 +1,17 @@
+{
+"dt.set": "그리기 설정",
+"dt.color": "색상",
+"dt.defColor": "도구 기본 색상",
+"dt.custom": "다른 색상 선택",
+"dt.shade": "톤 (어둡게 – 밝게)",
+"dt.alpha": "투명도",
+"dt.width": "두께",
+"dt.style": "선 종류",
+"dt.solid": "실선",
+"dt.dashed": "파선",
+"dt.dotted": "점선",
+"dt.lock": "잠금",
+"dt.unlock": "잠금 해제",
+"dt.locked": "잠금됨",
+"dt.unlocked": "잠금 해제됨"
+}

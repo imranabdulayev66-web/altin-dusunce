@@ -1,0 +1,17 @@
+{
+"dt.set": "描画の設定",
+"dt.color": "色",
+"dt.defColor": "ツール本来の色",
+"dt.custom": "ほかの色を選ぶ",
+"dt.shade": "濃淡（濃い – 淡い）",
+"dt.alpha": "透明度",
+"dt.width": "太さ",
+"dt.style": "線の種類",
+"dt.solid": "実線",
+"dt.dashed": "破線",
+"dt.dotted": "点線",
+"dt.lock": "ロック",
+"dt.unlock": "ロック解除",
+"dt.locked": "ロックしました",
+"dt.unlocked": "ロックを解除しました"
+}

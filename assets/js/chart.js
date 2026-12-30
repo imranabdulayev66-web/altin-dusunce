@@ -58,7 +58,17 @@
   const PANE_MIN = 22, PANE_SHOW = 30;                             // katlanmış alt pencere (yalnızca adı) ve çizginin çizildiği en küçük yükseklik
   const NEED = ty => (ty === 'long' || ty === 'short' ? 3 : DTOOL[ty] || 0);   // kayıttaki nokta sayısı (fırçada 0: en az iki)
   const BRUSH_MAX = 400;
-  const BOXY = { rect: 1, ell: 1, gbox: 1, prng: 1, drng: 1, meas: 1 };      // dört köşesinden tutulan araçlar
+  const BOXY = { rect: 1, ell: 1, gbox: 1, prng: 1, drng: 1, meas: 1 };      // dört köşesinden ve kenar ortalarından tutulan araçlar
+  const HEX6 = /^#[0-9a-f]{6}$/i;
+  /* Çizimin görünüşü: c renk (#rrggbb), op koyuluk (0,1–1), w kalınlık (1–4), ls çizgi türü ('d' kesik, 'p' noktalı) */
+  const pickStyle = o => {
+    const r = {}; if (!o || typeof o !== 'object') return r;
+    if (typeof o.c === 'string' && HEX6.test(o.c)) r.c = o.c.toLowerCase();
+    if (o.op != null && isFinite(o.op)) r.op = Math.round(clampN(+o.op, 0.1, 1) * 100) / 100;
+    if (o.w != null && isFinite(o.w)) r.w = clampN(Math.round(+o.w), 1, 4);
+    if (o.ls === 'd' || o.ls === 'p') r.ls = o.ls;
+    return r;
+  };
   AD.DRAW_TOOLS = Object.assign({}, DTOOL);
   const TYPES = ['candle', 'heikin', 'bars', 'line', 'area'];
   const DAY = 8.64e7;
@@ -122,6 +132,7 @@
     fib: '#eab654', fibx: '#eab654', fibt: '#eab654', gfan: '#7fe3b5', gbox: '#7fe3b5', ew5: '#ffb86b', ew3: '#ff8fa3', xabcd: '#8fb8ff',
     rect: '#8fd3ff', ell: '#c9a7ff', tri: '#ffd166', brush: '#ffe39b', txt: '#eab654', arrow: '#ff9f5a', prng: '#8fb8ff', drng: '#8fb8ff', meas: '#8fb8ff' };
   const dcol = k => (k === 'mup' || k === 'long' ? C.up : k === 'mdn' || k === 'short' ? C.down : DCOL[k] || C.gold);
+  AD.drawColor = k => dcol(k);                                    // aracın varsayılan rengi (ayar penceresi gösterir)
   const TXT_C = '#ffe39b';
   const FIBX = [0, 0.618, 1, 1.272, 1.618, 2, 2.618];                       // Fibonacci uzatma seviyeleri
   const FIBT = [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];                      // Fibonacci zaman dilimleri
@@ -178,6 +189,7 @@
       this.full = false; this.hold = 0; this._holdFx = null; this._autoR = null;
       this._aw = 0; this._dec = null; this._hl = null; this._subW = 0; this._lblW = 0;
       this.paneF = {};                     // alt pencerelerin kullanıcının ayarladığı yüksekliği (grafik yüksekliğine oranla), gösterge kimliğiyle
+      this.dstyle = {};                    // araç başına varsayılan görünüş (yeni çizimler bununla başlar)
       this._sepOn = -1; this._sepHover = -1; this._sepTap = null;
       this.coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       ALL.add(this);
@@ -262,7 +274,8 @@
       pts = pts.filter(q => Array.isArray(q) && q.length === 2 && isFinite(q[0]) && isFinite(q[1])).map(q => [+q[0], +q[1]]);
       const need = NEED(d.type);
       if (need ? pts.length !== need : pts.length < 2 || pts.length > BRUSH_MAX) return null;
-      const o = { type: d.type, pts, tm };
+      const o = Object.assign({ type: d.type, pts, tm }, pickStyle(d));
+      if (d.lk) o.lk = 1;
       if (d.type === 'txt') { if (typeof d.s !== 'string' || !d.s.trim()) return null; o.s = d.s.slice(0, 400); }
       return o;
     }
@@ -320,8 +333,26 @@
       if (txt === d.s) return false;
       this._push(JSON.stringify(this.drawings)); d.s = txt.slice(0, 400); this._drawChanged(); this.draw(); return true;
     }
+    /* Çizim ayarı: renk / koyuluk / kalınlık / çizgi türü (null verilen alan varsayılana döner). first: geri al için bir kez kaydet */
+    setStyle(i, patch, first) {
+      const d = this.drawings[i]; if (!d || !patch) return false;
+      if (first) this._push(JSON.stringify(this.drawings));
+      for (const k of ['c', 'op', 'w', 'ls']) if (k in patch) delete d[k];
+      Object.assign(d, pickStyle(Object.assign({}, patch)));
+      this._drawChanged(); this.draw(); return true;
+    }
+    /* Kilit: kilitli çizim seçilebilir (açmak, ayarlamak, silmek için) ama taşınmaz, uçlarından değişmez */
+    setLock(i, on) {
+      const d = this.drawings[i]; if (!d || !!d.lk === !!on) return false;
+      this._push(JSON.stringify(this.drawings));
+      if (on) d.lk = 1; else delete d.lk;
+      this._sbKey = null; this._drawChanged(); this.draw(); return true;
+    }
+    /* Araç başına varsayılan görünüş (kullanıcının son seçtiği): yeni çizimler bununla başlar */
+    setDefStyle(map) { this.dstyle = {}; if (map && typeof map === 'object') for (const k of Object.keys(map)) if (isTool(k)) { const st = pickStyle(map[k]); if (Object.keys(st).length) this.dstyle[k] = st; } }
     /* Yeni çizim eklenir, araç bırakılır ve çizim seçili kalır (hemen taşınıp düzeltilebilsin) */
     _add(dr) {
+      Object.assign(dr, pickStyle((this.dstyle || {})[dr.type]));
       this._push(JSON.stringify(this.drawings));
       this.drawings.push(dr); this.sel = this.drawings.length - 1;
       this.tool = null; this.pend = null; this.pp = null; this.dp = null; this.guide = null;
@@ -365,12 +396,17 @@
     }
     /* Tutma noktaları: çoğu araçta her nokta; kutularda dört köşe; pozisyonda giriş, hedef, stop ve sağ kenar */
     _handles(d, g) {
-      if (!g || !g.S) return [];
+      if (!g || !g.S || d.lk) return [];
       const S = g.S, ty = d.type;
       if (ty === 'h' || ty === 'v' || ty === 'txt' || ty === 'brush' || ty === 'mup' || ty === 'mdn') return [];
       if (ty === 'long' || ty === 'short') return [{ k: 0, x: S[0].x, y: S[0].y }, { k: 1, x: S[0].x, y: S[1].y }, { k: 2, x: S[0].x, y: S[2].y }, { k: 'w', x: S[1].x, y: S[0].y }];
       const hs = S.map((p, k) => ({ k, x: p.x, y: p.y }));
-      if (BOXY[ty]) hs.push({ k: 'ab', x: S[0].x, y: S[1].y }, { k: 'ba', x: S[1].x, y: S[0].y });
+      if (BOXY[ty]) {
+        const mx = (S[0].x + S[1].x) / 2, my = (S[0].y + S[1].y) / 2;
+        hs.push({ k: 'ab', x: S[0].x, y: S[1].y }, { k: 'ba', x: S[1].x, y: S[0].y },
+          // kenar ortaları: yalnızca o kenar oynar (üst / alt yukarı-aşağı, sol / sağ yana)
+          { k: 'ya', x: mx, y: S[0].y, m: 1 }, { k: 'yb', x: mx, y: S[1].y, m: 1 }, { k: 'xa', x: S[0].x, y: my, m: 1 }, { k: 'xb', x: S[1].x, y: my, m: 1 });
+      }
       return hs;
     }
     /* Ekrandaki nokta çizimin üstünde mi (çizgiye tol piksel, alanların içi de sayılır) */
@@ -457,7 +493,7 @@
     }
     /* Sürükleme bir çizimi taşımaya döner (eski biçimli kayıt önce zamana çevrilir) */
     _grab(dg, hit) {
-      const d = this.drawings[hit.i]; if (!d) return false;
+      const d = this.drawings[hit.i]; if (!d || d.lk) return false;
       this._toTime(d);
       dg.mode = 'move'; dg.hit = hit; dg.block = true; dg.scrub = false;
       dg.before = JSON.stringify(this.drawings); dg.orig = JSON.parse(JSON.stringify(d)); dg.g0 = this._geo(d); dg.hp = null;
@@ -483,8 +519,12 @@
         else if (part === 'w') { Q[1] = [q.t, o.pts[1][1]]; Q[2] = [q.t, o.pts[2][1]]; }
       } else if (part === 'ab') { Q[0] = [q.t, o.pts[0][1]]; Q[1] = [o.pts[1][0], q.p]; }     // köşe: ilk noktanın zamanı, ikincinin fiyatı
       else if (part === 'ba') { Q[1] = [q.t, o.pts[1][1]]; Q[0] = [o.pts[0][0], q.p]; }     // köşe: ikincinin zamanı, ilkinin fiyatı
+      else if (part === 'ya') Q[0] = [o.pts[0][0], q.p];                                     // kenar ortası: yalnızca o kenarın fiyatı
+      else if (part === 'yb') Q[1] = [o.pts[1][0], q.p];
+      else if (part === 'xa') Q[0] = [q.t, o.pts[0][1]];                                     // kenar ortası: yalnızca o kenarın zamanı
+      else if (part === 'xb') Q[1] = [q.t, o.pts[1][1]];
       else if (typeof part === 'number' && Q[part]) Q[part] = [q.t, q.p];
-      this.guide = { x: q.x, y: q.y };
+      this.guide = part === 'ya' || part === 'yb' ? { x: null, y: q.y } : part === 'xa' || part === 'xb' ? { x: q.x, y: null } : { x: q.x, y: q.y };
     }
     /* Konan noktanın yardımcı çizgileri: yatay çizgide yalnızca fiyat, dikeyde yalnızca zaman */
     _guideFor(tl, q) { return tl === 'h' ? { x: null, y: q.y } : tl === 'v' ? { x: q.x, y: null } : tl === 'brush' ? null : { x: q.x, y: q.y }; }
@@ -687,7 +727,15 @@
       const cancelLp = () => { if (this.lp) { clearTimeout(this.lp); this.lp = 0; } };
       const cancelHold = () => { if (this.hold) { clearTimeout(this.hold); this.hold = 0; } };
       const endFx = () => { if (this._holdFx) { this._holdFx = null; this.req(); } };
+      cv.addEventListener('contextmenu', e => e.preventDefault());
       cv.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button === 2) {
+          // farenin sağ tuşu: seçili aracı bırak (yarım kalan çizim de gider); araç yoksa seçili çizimi bırak
+          e.preventDefault();
+          if (this.drag) return;
+          if (this.tool) this.setTool(null); else if (this.sel >= 0) this.select(-1);
+          return;
+        }
         const p = local(e), touch = e.pointerType !== 'mouse', all = this._all();
         this.active = true; this.lastTouch = touch;
         this.stopMotion();
@@ -863,8 +911,8 @@
           } else {
             this.pp = null; this.guide = null;
             this.hover = this._idxAt(p.x);
-            const h = inPlot ? this._hitDraw(p.x, p.y, false) : null;
-            cv.style.cursor = h ? (h.part === 'body' ? 'move' : 'grab') : '';
+            const h = inPlot ? this._hitDraw(p.x, p.y, false) : null, hl = h && this.drawings[h.i] && this.drawings[h.i].lk;
+            cv.style.cursor = h ? (hl ? 'pointer' : h.part === 'body' ? 'move' : 'grab') : '';
           }
           this.req();
         }
@@ -1481,10 +1529,23 @@
         pill(txt, p.x, up ? p.y - 13 : p.y + 13, col);
       };
       const knobs = [];                                                  // tutma noktaları kırpmadan sonra çizilir (kenarda yarım kalmasın)
-      const shape = (d, preview, on) => {
-        const ty = d.type, S = d.pts.map(q => P(q, d.tm)), need = NEED(ty), col = dcol(ty), wv = on ? 0.9 : 0, lw = 1.6 + wv;
+      const shape = (d, preview, on, draft) => {
+        // görünüş: çizimin kendi ayarı; çizilmekte olanda aracın varsayılanı (kullanıcının son seçtiği)
+        const df = draft ? ((this.dstyle || {})[d.type] || {}) : {};
+        const sc = d.c || df.c, sop = d.op != null ? d.op : df.op != null ? df.op : 1, sw = d.w || df.w || 0, sls = d.ls || df.ls || '';
+        const ty = d.type, S = d.pts.map(q => P(q, d.tm)), need = NEED(ty), col = sc || dcol(ty), wv = on ? 0.9 : 0;
+        const W = base => (sw || base) + wv;                               // ana çizgilerin kalınlığı
+        const DS = sls === 'd' ? [7, 5] : sls === 'p' ? [1.2, 4] : null;   // ana çizgilerin türü
+        const lw = W(1.6);
         if (!S.length) return;
-        ctx.save(); if (preview) ctx.globalAlpha = 0.6;
+        ctx.save(); ctx.globalAlpha = (preview ? 0.6 : 1) * sop; if (sls === 'p') ctx.lineCap = 'round';
+        const L1 = (x1, y1, x2, y2, c, w) => { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; if (DS) ctx.setLineDash(DS); if (sls === 'p') ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); };
+        const PL = (Q, c, w, close) => {
+          if (Q.length < 2) return;
+          ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (DS) ctx.setLineDash(DS);
+          ctx.beginPath(); Q.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); if (close) ctx.closePath(); ctx.stroke(); ctx.restore();
+        };
+        const box = (x, y, w, h, c, lw2) => { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = lw2; if (DS) ctx.setLineDash(DS); ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w), Math.round(h)); ctx.restore(); };
         const a = S[0], b = S[1] || S[0];
         if (need > 2 && S.length < need) {                                 // yarım çizim: konan noktalar kesik çizgiyle birleşir
           poly(S, col, 1.4, [5, 4]); S.forEach(p => dot(p.x, p.y, col)); ctx.restore(); return;
@@ -1492,31 +1553,31 @@
         switch (ty) {
           case 'h': {
             const v = d.pts[0][1];
-            if (v >= lo && v <= hi) { const y = Math.round(a.y) + 0.5; seg(0, y, pw, y, col, 1.3 + wv); drawTags.push({ y, color: col, txt: axTxt(v) }); if (on) knobs.push({ x: pw / 2, y, c: col }); }
+            if (v >= lo && v <= hi) { const y = Math.round(a.y) + 0.5; L1(0, y, pw, y, col, W(1.3)); drawTags.push({ y, color: col, txt: axTxt(v) }); if (on && !d.lk) knobs.push({ x: pw / 2, y, c: col }); }
             break;
           }
           case 'hray': {
             const v = d.pts[0][1];
-            if (v >= lo && v <= hi) { const y = Math.round(a.y) + 0.5; seg(Math.max(0, a.x), y, pw, y, col, 1.3 + wv); if (!on) dot(a.x, y, col); drawTags.push({ y, color: col, txt: axTxt(v) }); }
+            if (v >= lo && v <= hi) { const y = Math.round(a.y) + 0.5; L1(Math.max(0, a.x), y, pw, y, col, W(1.3)); if (!on) dot(a.x, y, col); drawTags.push({ y, color: col, txt: axTxt(v) }); }
             break;
           }
           case 'v': {
-            const x = Math.round(a.x) + 0.5; seg(x, top, x, top + priceH, col, 1.3 + wv);
-            if (on) { knobs.push({ x, y: top + priceH * 0.5, c: col }); timeTags.push({ x, t: d.pts[0][0], c: col }); }
+            const x = Math.round(a.x) + 0.5; L1(x, top, x, top + priceH, col, W(1.3));
+            if (on) { if (!d.lk) knobs.push({ x, y: top + priceH * 0.5, c: col }); timeTags.push({ x, t: d.pts[0][0], c: col }); }
             break;
           }
           case 'cross': {
             const x = Math.round(a.x) + 0.5, y = Math.round(a.y) + 0.5;
-            seg(x, top, x, top + priceH, col, 1.2 + wv); seg(0, y, pw, y, col, 1.2 + wv);
+            L1(x, top, x, top + priceH, col, W(1.2)); L1(0, y, pw, y, col, W(1.2));
             if (on) timeTags.push({ x, t: d.pts[0][0], c: col });
             break;
           }
-          case 't': seg(a.x, a.y, b.x, b.y, col, lw); if (!on) { dot(a.x, a.y, col); dot(b.x, b.y, col); } break;
-          case 'ray': { const e = rayEnd(a, b, pw, ph); seg(a.x, a.y, e.x, e.y, col, lw); if (!on) { dot(a.x, a.y, col); dot(b.x, b.y, col); } break; }
-          case 'ext': { const e1 = rayEnd(a, b, pw, ph), e0 = rayEnd(b, a, pw, ph); seg(e0.x, e0.y, e1.x, e1.y, col, lw); if (!on) { dot(a.x, a.y, col); dot(b.x, b.y, col); } break; }
+          case 't': L1(a.x, a.y, b.x, b.y, col, lw); if (!on) { dot(a.x, a.y, col); dot(b.x, b.y, col); } break;
+          case 'ray': { const e = rayEnd(a, b, pw, ph); L1(a.x, a.y, e.x, e.y, col, lw); if (!on) { dot(a.x, a.y, col); dot(b.x, b.y, col); } break; }
+          case 'ext': { const e1 = rayEnd(a, b, pw, ph), e0 = rayEnd(b, a, pw, ph); L1(e0.x, e0.y, e1.x, e1.y, col, lw); if (!on) { dot(a.x, a.y, col); dot(b.x, b.y, col); } break; }
           case 'arrow': {
-            const ang = Math.atan2(b.y - a.y, b.x - a.x), hl = 13 + wv * 2;
-            seg(a.x, a.y, b.x - Math.cos(ang) * hl * 0.7, b.y - Math.sin(ang) * hl * 0.7, col, 2.2 + wv);
+            const ang = Math.atan2(b.y - a.y, b.x - a.x), aw2 = W(2.2), hl = 11 + aw2 * 1.5;
+            L1(a.x, a.y, b.x - Math.cos(ang) * hl * 0.7, b.y - Math.sin(ang) * hl * 0.7, col, aw2);
             ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(b.x, b.y);
             ctx.lineTo(b.x - hl * Math.cos(ang - 0.42), b.y - hl * Math.sin(ang - 0.42));
             ctx.lineTo(b.x - hl * Math.cos(ang + 0.42), b.y - hl * Math.sin(ang + 0.42));
@@ -1527,7 +1588,7 @@
           case 'chan': {
             const o = chanOff(S), a2 = { x: a.x, y: a.y + o }, b2 = { x: b.x, y: b.y + o };
             fillP([a, b, b2, a2], hexA(col, on ? 0.16 : 0.1));
-            seg(a.x, a.y, b.x, b.y, col, lw); seg(a2.x, a2.y, b2.x, b2.y, col, lw);
+            L1(a.x, a.y, b.x, b.y, col, lw); L1(a2.x, a2.y, b2.x, b2.y, col, lw);
             seg(a.x, a.y + o / 2, b.x, b.y + o / 2, hexA(col, 0.7), 1, [5, 4]);
             break;
           }
@@ -1535,11 +1596,11 @@
             if (!I) break;
             const x0 = Math.max(0, Math.min(a.x, b.x)), lv = I.fibLevels(d.pts[0][1], d.pts[1][1]);
             const y382 = yOf(lv[2].p), y618 = yOf(lv[4].p);
-            ctx.fillStyle = 'rgba(234,182,84,0.08)'; ctx.fillRect(x0, Math.min(y382, y618), pw - x0, Math.abs(y618 - y382));
-            seg(a.x, a.y, b.x, b.y, on ? 'rgba(234,182,84,0.85)' : 'rgba(234,182,84,0.55)', on ? 1.4 : 1, [4, 4]);
+            ctx.fillStyle = hexA(col, 0.08); ctx.fillRect(x0, Math.min(y382, y618), pw - x0, Math.abs(y618 - y382));
+            seg(a.x, a.y, b.x, b.y, hexA(col, on ? 0.85 : 0.55), on ? 1.4 : 1, [4, 4]);
             for (const L2 of lv) {
               const y = Math.round(yOf(L2.p)) + 0.5, strong = L2.r === 0 || L2.r === 1 || L2.r === 0.5 || L2.r === 0.618;
-              seg(x0, y, pw, y, strong ? col : 'rgba(234,182,84,0.6)', (strong ? 1.3 : 1) + wv * 0.6);
+              L1(x0, y, pw, y, strong ? col : hexA(col, 0.6), (sw || (strong ? 1.3 : 1)) + wv * 0.6);
               lab(rTxt(L2.r) + '  ' + NF(pd).format(L2.p), x0 + 4, y - 2, col);
             }
             break;
@@ -1551,7 +1612,7 @@
             ctx.fillStyle = hexA(col, 0.08); ctx.fillRect(x0, Math.min(y1, y16), pw - x0, Math.abs(y16 - y1));
             for (const r of FIBX) {
               const v = d.pts[2][1] + dP * r, y = Math.round(yOf(v)) + 0.5, strong = r === 0 || r === 1 || r === 1.618;
-              seg(x0, y, pw, y, strong ? col : hexA(col, 0.6), (strong ? 1.3 : 1) + wv * 0.6);
+              L1(x0, y, pw, y, strong ? col : hexA(col, 0.6), (sw || (strong ? 1.3 : 1)) + wv * 0.6);
               lab(rTxt(r) + '  ' + NF(pd).format(v), x0 + 4, y - 2, col);
             }
             break;
@@ -1560,7 +1621,7 @@
             const u = b.x - a.x; seg(a.x, a.y, b.x, b.y, hexA(col, 0.55), 1, [4, 4]);
             if (Math.abs(u) >= 1) for (const k of FIBT) {
               const x = Math.round(a.x + u * k) + 0.5; if (x < -2 || x > pw + 2) continue;
-              seg(x, top, x, top + priceH, k ? hexA(col, 0.7) : col, (k ? 1 : 1.3) + wv * 0.6);
+              L1(x, top, x, top + priceH, k ? hexA(col, 0.7) : col, (sw || (k ? 1 : 1.3)) + wv * 0.6);
               lab(String(k), x + 3, top + 2, col, 'left', 'top');
             }
             break;
@@ -1568,7 +1629,7 @@
           case 'gfan': {
             for (const r of fanRays(S, pw, ph)) {
               const one = r.r === '1x1';
-              seg(a.x, a.y, r.e.x, r.e.y, one ? col : hexA(col, 0.6), (one ? 1.5 : 1) + wv * 0.6);
+              L1(a.x, a.y, r.e.x, r.e.y, one ? col : hexA(col, 0.6), (sw || (one ? 1.5 : 1)) + wv * 0.6);
               const ly = clampN(r.e.y, top + 12, top + priceH - 4), lx = Math.abs(r.e.y - a.y) < 0.5 ? r.e.x : a.x + (ly - a.y) * (r.e.x - a.x) / (r.e.y - a.y);
               lab(r.r, clampN(lx + (r.e.x >= a.x ? -4 : 4), 4, pw - 4), ly, col, r.e.x >= a.x ? 'right' : 'left', 'bottom');
             }
@@ -1585,11 +1646,11 @@
               if (w > 150) lab(rTxt(r), x, y0 - 2, col, 'center', 'bottom');
             }
             seg(a.x, a.y, b.x, b.y, hexA(col, 0.75), 1); seg(a.x, b.y, b.x, a.y, hexA(col, 0.75), 1);
-            ctx.strokeStyle = col; ctx.lineWidth = 1.3 + wv; ctx.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(w), Math.round(h));
+            box(x0, y0, w, h, col, W(1.3));
             break;
           }
           case 'ew5': case 'ew3': {
-            poly(S, col, lw);
+            PL(S, col, lw);
             const names = ty === 'ew5' ? ['1', '2', '3', '4', '5'] : ['A', 'B', 'C'];
             for (let k = 1; k < S.length; k++) ptName(S, k, '(' + names[k - 1] + ')', col);
             if (!on) S.forEach(p => dot(p.x, p.y, col));
@@ -1597,7 +1658,7 @@
           }
           case 'xabcd': {
             fillP([S[0], S[1], S[2]], hexA(col, 0.14)); fillP([S[2], S[3], S[4]], hexA(col, 0.14));
-            poly(S, col, lw);
+            PL(S, col, lw);
             const pr = d.pts.map(q => q[1]), ad = (i, j) => Math.abs(pr[j] - pr[i]);
             const rat = (i, j, v, w2) => { const p = S[i], q = S[j]; seg(p.x, p.y, q.x, q.y, hexA(col, 0.7), 1, [4, 4]); if (w2 > 0) pill(NF(3).format(v / w2), (p.x + q.x) / 2, (p.y + q.y) / 2, col); };
             rat(0, 2, ad(1, 2), ad(0, 1)); rat(1, 3, ad(2, 3), ad(1, 2)); rat(2, 4, ad(3, 4), ad(2, 3)); rat(0, 4, ad(1, 4), ad(0, 1));
@@ -1606,25 +1667,25 @@
           }
           case 'rect': {
             const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
-            ctx.fillStyle = on ? 'rgba(143,211,255,0.18)' : 'rgba(143,211,255,0.12)'; ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = col; ctx.lineWidth = 1.3 + wv; ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w), Math.round(h));
+            ctx.fillStyle = hexA(col, on ? 0.18 : 0.12); ctx.fillRect(x, y, w, h);
+            box(x, y, w, h, col, W(1.3));
             break;
           }
           case 'ell': {
             const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, rx = Math.max(0.5, Math.abs(b.x - a.x) / 2), ry = Math.max(0.5, Math.abs(b.y - a.y) / 2);
             ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-            ctx.fillStyle = hexA(col, on ? 0.16 : 0.1); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.4 + wv; ctx.stroke();
+            ctx.fillStyle = hexA(col, on ? 0.16 : 0.1); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = W(1.4); if (DS) ctx.setLineDash(DS); ctx.stroke(); ctx.setLineDash([]);
             break;
           }
-          case 'tri': fillP(S, hexA(col, on ? 0.16 : 0.1)); poly(S, col, lw, null, true); break;
-          case 'brush': poly(S, col, 2.2 + wv); break;
+          case 'tri': fillP(S, hexA(col, on ? 0.16 : 0.1)); PL(S, col, lw, true); break;
+          case 'brush': PL(S, col, W(2.2)); break;
           case 'txt': {
             const q = this._txtBox(d, a);
-            ctx.fillStyle = 'rgba(9,12,20,0.86)'; ctx.strokeStyle = on ? C.gold : 'rgba(234,182,84,0.42)'; ctx.lineWidth = on ? 1.6 : 1;
+            ctx.fillStyle = 'rgba(9,12,20,0.86)'; ctx.strokeStyle = on ? (sc || C.gold) : hexA(sc || '#eab654', 0.42); ctx.lineWidth = on ? 1.6 : 1;
             rrect(q.x + 0.5, q.y + 0.5, q.w, q.h, 8);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = TXT_C; ctx.font = q.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-            if (!d.s) ctx.globalAlpha = 0.6;
+            ctx.fillStyle = sc || TXT_C; ctx.font = q.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            if (!d.s) ctx.globalAlpha *= 0.6;
             q.lines.forEach((ln, j) => ctx.fillText(ln, q.x + q.padX, q.y + q.padY + q.lh * (j + 0.5)));
             ctx.font = FONT; ctx.textBaseline = 'alphabetic';
             break;
@@ -1638,12 +1699,12 @@
           }
           case 'prng': case 'drng': case 'meas': {
             const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
-            const p0 = d.pts[0][1], p1 = d.pts[1][1], dP = p1 - p0, c2 = ty !== 'drng' && dP < 0 ? C.down : col;
+            const p0 = d.pts[0][1], p1 = d.pts[1][1], dP = p1 - p0, c2 = !sc && ty !== 'drng' && dP < 0 ? C.down : col;
             const bars = Math.round(this._tToIdx(d.pts[1][0]) - this._tToIdx(d.pts[0][0]));
             ctx.fillStyle = hexA(c2, on ? 0.18 : 0.12); ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
             const head = (x, y, ang) => { ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8 * Math.cos(ang - 0.45), y - 8 * Math.sin(ang - 0.45)); ctx.lineTo(x - 8 * Math.cos(ang + 0.45), y - 8 * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fill(); };
-            if (ty !== 'drng') { const mx = (x0 + x1) / 2; seg(mx, a.y, mx, b.y, c2, 1.3 + wv); if (Math.abs(b.y - a.y) > 10) head(mx, b.y, b.y > a.y ? Math.PI / 2 : -Math.PI / 2); }
-            if (ty !== 'prng') { const my = (y0 + y1) / 2; seg(a.x, my, b.x, my, c2, 1.3 + wv); if (Math.abs(b.x - a.x) > 10) head(b.x, my, b.x > a.x ? 0 : Math.PI); }
+            if (ty !== 'drng') { const mx = (x0 + x1) / 2; L1(mx, a.y, mx, b.y, c2, W(1.3)); if (Math.abs(b.y - a.y) > 10) head(mx, b.y, b.y > a.y ? Math.PI / 2 : -Math.PI / 2); }
+            if (ty !== 'prng') { const my = (y0 + y1) / 2; L1(a.x, my, b.x, my, c2, W(1.3)); if (Math.abs(b.x - a.x) > 10) head(b.x, my, b.x > a.x ? 0 : Math.PI); }
             const dTxt = (dP >= 0 ? '+' : '−') + NF(pd).format(Math.abs(dP)) + ' (' + PCT(p0 ? dP / p0 : 0, 2) + ')';
             const bTxt = T('lab.pBars', { n: Math.abs(bars) });
             pill(ty === 'prng' ? dTxt : ty === 'drng' ? bTxt : dTxt + ' · ' + bTxt, (x0 + x1) / 2, y1 + 14 <= top + priceH - 2 ? y1 + 12 : y0 - 12, c2);
@@ -1655,16 +1716,19 @@
             ctx.fillStyle = hexA(C.up, on ? 0.24 : 0.17); ctx.fillRect(x0, Math.min(ye, yt), w, Math.abs(yt - ye));
             ctx.fillStyle = hexA(C.down, on ? 0.24 : 0.17); ctx.fillRect(x0, Math.min(ye, ys), w, Math.abs(ys - ye));
             seg(x0, ye, x1, ye, '#c7d0e0', 1.2 + wv);
-            const rw = s * (tp - e), rk = s * (e - sl), rv = rk > 0 ? rw / rk : NaN, cx = (x0 + x1) / 2;
-            pill(T('dt.tp') + ' ' + NF(pd).format(tp) + ' (' + PCT(e ? tp / e - 1 : 0, 2) + ')', cx, yt + (yt <= ye ? -10 : 10), C.up);
-            pill(T('dt.sl') + ' ' + NF(pd).format(sl) + ' (' + PCT(e ? sl / e - 1 : 0, 2) + ')', cx, ys + (ys >= ye ? 10 : -10), C.down);
-            pill(T('dt.rr') + ' ' + (isFinite(rv) ? NF(2).format(rv) : '—'), cx, ye, TXT_C);
+            // hedef / stop / risk-ödül yazıları yalnızca seçiliyken (ya da konurken): ekran kalabalık olmasın
+            if (on || preview) {
+              const rw = s * (tp - e), rk = s * (e - sl), rv = rk > 0 ? rw / rk : NaN, cx = (x0 + x1) / 2;
+              pill(T('dt.tp') + ' ' + NF(pd).format(tp) + ' (' + PCT(e ? tp / e - 1 : 0, 2) + ')', cx, yt + (yt <= ye ? -10 : 10), C.up);
+              pill(T('dt.sl') + ' ' + NF(pd).format(sl) + ' (' + PCT(e ? sl / e - 1 : 0, 2) + ')', cx, ys + (ys >= ye ? 10 : -10), C.down);
+              pill(T('dt.rr') + ' ' + (isFinite(rv) ? NF(2).format(rv) : '—'), cx, ye, TXT_C);
+            }
             if (on) { tagP(e, '#c7d0e0'); tagP(tp, C.up); tagP(sl, C.down); }
             break;
           }
         }
         if (on) {
-          for (const h of this._handles(d, { S })) knobs.push({ x: h.x, y: h.y, c: col });
+          for (const h of this._handles(d, { S })) knobs.push({ x: h.x, y: h.y, c: col, m: h.m });
           if (ty !== 'h' && ty !== 'hray' && ty !== 'v' && ty !== 'brush' && ty !== 'long' && ty !== 'short') {
             const seen = [];
             for (const q of d.pts) { const v = q[1]; if (seen.some(w => Math.abs(yOf(w) - yOf(v)) < 1)) continue; seen.push(v); tagP(v, col); }
@@ -1673,10 +1737,10 @@
         ctx.restore();
       };
       if (!this.hideDr) this.drawings.forEach((d, i) => shape(d, false, i === this.sel && !this.dp));
-      if (this.dp) shape(this.dp, false, true);                            // parmak / fare basılıyken: çizim onu izler
+      if (this.dp) shape(this.dp, false, true, true);                      // parmak / fare basılıyken: çizim onu izler
       else if (this.pend && this.pp && this.tool && this.pp.x <= pw) {     // fareyle sıradaki nokta beklenirken önizleme
         const q = this._ptAt(this.pp.x, clampN(this.pp.y, top, top + priceH), true);
-        shape({ type: this.tool, pts: this.pend.concat([[q.t, q.p]]), tm: 1 }, true, false);
+        shape({ type: this.tool, pts: this.pend.concat([[q.t, q.p]]), tm: 1 }, true, false, true);
       }
       if (this.pend) for (const pt of this.pend) {
         const q = P(pt, true);
@@ -1687,16 +1751,17 @@
       const HR = this.lastTouch ? 6.5 : 5;
       for (const k of knobs) {
         if (k.x < -HR || k.x > pw + HR || k.y < top - HR || k.y > top + priceH + HR) continue;
+        const r = k.m ? HR - 1.2 : HR;
         ctx.save(); ctx.fillStyle = '#0a0e16'; ctx.strokeStyle = k.c; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(k.x, k.y, HR, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.arc(k.x, k.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       }
       // seçili çizimin ekrandaki kutusu: üstündeki "Sil" düğmesi onu izler
       {
         let sb = null;
         const sd = this.sel >= 0 && !this.dp && !this.hideDr ? this.drawings[this.sel] : null, g = sd ? this._geo(sd) : null;
         if (g) sb = this._selBox(sd, g, pw, top, priceH);
-        const sk = sb ? [this.sel, sb.x0, sb.y0, sb.x1, sb.y1, pw, top + priceH].map(v => Math.round(v)).join() : '';
-        if (sk !== this._sbKey) { this._sbKey = sk; if (this.o.onSel) this.o.onSel(sb ? { i: this.sel, type: sd.type, box: sb, pw, top, bot: top + priceH } : null); }
+        const sk = sb ? [this.sel, sb.x0, sb.y0, sb.x1, sb.y1, pw, top + priceH].map(v => Math.round(v)).join() + (sd.lk ? 'L' : '') : '';
+        if (sk !== this._sbKey) { this._sbKey = sk; if (this.o.onSel) this.o.onSel(sb ? { i: this.sel, type: sd.type, box: sb, pw, top, bot: top + priceH, lk: !!sd.lk } : null); }
       }
       // yatay çizgiler (giriş / stop / hedef): ad solda, fiyat eksende
       const axisTags = [];

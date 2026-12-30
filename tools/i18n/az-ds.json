@@ -1,0 +1,17 @@
+{
+"dt.set": "Cizgi ayarları",
+"dt.color": "Rəng",
+"dt.defColor": "Alətin öz rəngi",
+"dt.custom": "Başqa rəng seç",
+"dt.shade": "Ton (tünd – açıq)",
+"dt.alpha": "Şəffaflıq",
+"dt.width": "Qalınlıq",
+"dt.style": "Xəttin növü",
+"dt.solid": "Düz",
+"dt.dashed": "Qırıq",
+"dt.dotted": "Nöqtəli",
+"dt.lock": "Kilidlə",
+"dt.unlock": "Kilidi aç",
+"dt.locked": "Kilidləndi",
+"dt.unlocked": "Kilid açıldı"
+}

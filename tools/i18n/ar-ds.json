@@ -1,0 +1,17 @@
+{
+"dt.set": "إعدادات الرسم",
+"dt.color": "اللون",
+"dt.defColor": "لون الأداة الأصلي",
+"dt.custom": "اختر لونًا آخر",
+"dt.shade": "الدرجة (داكن – فاتح)",
+"dt.alpha": "الشفافية",
+"dt.width": "السُّمك",
+"dt.style": "نوع الخط",
+"dt.solid": "متصل",
+"dt.dashed": "متقطع",
+"dt.dotted": "منقّط",
+"dt.lock": "قفل",
+"dt.unlock": "فتح القفل",
+"dt.locked": "تم القفل",
+"dt.unlocked": "تم فتح القفل"
+}

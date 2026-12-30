@@ -1,0 +1,17 @@
+{
+"dt.set": "Pengaturan gambar",
+"dt.color": "Warna",
+"dt.defColor": "Warna bawaan alat",
+"dt.custom": "Pilih warna lain",
+"dt.shade": "Corak (gelap – terang)",
+"dt.alpha": "Transparansi",
+"dt.width": "Ketebalan",
+"dt.style": "Jenis garis",
+"dt.solid": "Penuh",
+"dt.dashed": "Putus-putus",
+"dt.dotted": "Titik-titik",
+"dt.lock": "Kunci",
+"dt.unlock": "Buka kunci",
+"dt.locked": "Terkunci",
+"dt.unlocked": "Kunci dibuka"
+}
