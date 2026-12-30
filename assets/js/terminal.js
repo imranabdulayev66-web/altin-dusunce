@@ -381,7 +381,7 @@
     // dokunmatikte grafiğin üstündeki bütün dokunuşlar grafiğindir: tek parmakla her yöne kaydırma, fiyat ölçeğini doğrudan sürükleme, çizim.
     // Sayfa, grafiğin dışından (üstteki düğmeler, alttaki yazılar) kaydırılır.
     chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: PAD[pf.space] != null ? PAD[pf.space] : PAD.m, utc: !!pf.utc, wheelZoom: true, touchAll: true, countdown: true, type: st.type, onNeedMore: loadMore });
-    tools = AD.chartTools(chart, { bar: $('#gr-tools'), wrap: $('#gr-cv'), full: $('#gr-card'), tools: ['h', 't', 'ray', 'rect', 'fib', 'arrow', 'txt'], undo: true, onSnap: snap, storeKey: 'ad.term.ind', onDraw: saveDraw,
+    tools = AD.chartTools(chart, { bar: $('#gr-tools'), wrap: $('#gr-cv'), full: $('#gr-card'), panel: true, undo: true, onSnap: snap, storeKey: 'ad.term.ind', onDraw: saveDraw,
       onSettings: AD.appSettings ? () => AD.appSettings.open() : null, onFull: on => { if (!on) autoFull = false; wlOnFull(on); fit(); } });
     landscape();
     document.addEventListener('ad:prefs', e => applyPrefs(e.detail || {}));

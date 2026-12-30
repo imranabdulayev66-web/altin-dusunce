@@ -17,6 +17,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent
 sys.path.insert(0, str(HERE)); import mock_api
+from drawkit import pick_tool
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].strip() else None   # boş verilirse görüntü kaydedilmez
 if OUT: OUT.mkdir(parents=True, exist_ok=True)
 LANG = sys.argv[2] if len(sys.argv) > 2 else 'tr'
@@ -35,7 +36,9 @@ HOOK = """(() => { let ad; window.__cs = [];
 # sayfanın içinde yardımcılar: grafik durumu, çizim noktasının ekrandaki yeri, ekrandaki noktanın veri karşılığı
 HELP = """(() => {
   window.__pick = id => window.__cs.find(c => c.cv.id === id);
-  window.__st = id => { const c = __pick(id); return { n: c.drawings.length, dr: JSON.parse(JSON.stringify(c.drawings)), sel: c.sel, tool: c.tool, pend: c.pend, dp: !!c.dp,
+  // çizimler { pts: [[zaman, fiyat], …] } biçiminde; denetimler için ilk iki nokta a / b, yatay çizginin fiyatı p olarak da verilir
+  const flat = d => { const o = JSON.parse(JSON.stringify(d)); if (o.pts) { o.a = o.pts[0]; if (o.pts.length > 1) o.b = o.pts[1]; if (o.type === 'h') o.p = o.pts[0][1]; } return o; };
+  window.__st = id => { const c = __pick(id); return { n: c.drawings.length, dr: c.drawings.map(flat), sel: c.sel, tool: c.tool, pend: c.pend, dp: !!c.dp,
     off: c.offset, sp: c.space, yz: c.yZoom, ys: c.yShift, auto: c.autoY, sy: scrollY, uh: c.uh.length, ta: c.cv.style.touchAction, minOff: c._minOff, hover: c.hover }; };
   window.__scr = (id, pt) => { const c = __pick(id), r = c.cv.getBoundingClientRect(), q = c._scr(pt); return [q.x + r.left, q.y + r.top]; };
   window.__pt = (id, x, y) => { const c = __pick(id), r = c.cv.getBoundingClientRect(), q = c._ptAt(x - r.left, y - r.top); return [q.t, q.p, q.x + r.left]; };
@@ -67,6 +70,9 @@ def errs(page, tag):
 def shot(page, name):
     if OUT: page.screenshot(path=str(OUT / name))
 near = lambda a, b, tol=1.6: abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+def has_tool(page, bar, k):
+    if page.locator(f"{bar} [data-act='{k}']").count(): return True
+    return page.locator(f"{bar} [data-act='draw']").count() > 0 and page.locator(f".dt-panel [data-pick='{k}']").count() > 0
 
 def suite(page, tc, cid, tag, bar):
     """Bir grafikte bütün çizim hareketleri. bar: araç çubuğunun seçicisi."""
@@ -76,7 +82,7 @@ def suite(page, tc, cid, tag, bar):
     B = page.evaluate("id => __box(id)", cid)
     X = lambda f: B['x'] + B['pw'] * f
     Y = lambda f: B['y'] + B['top'] + B['ph'] * f
-    tool = lambda k: page.click(f"{bar} [data-act='{k}']")
+    tool = lambda k: pick_tool(page, bar, k)
     calm = lambda: page.evaluate("id => { const c = __pick(id); c.select(-1); c.hover = -1; c.draw(); }", cid)   # seçim ve artı imleç kapalı
     hint = lambda: page.evaluate("(sel) => { const h = document.querySelector(sel); return h ? h.textContent : ''; }", f"{bar} ~ * .ch-hint, .cv-wrap .ch-hint")
     page.evaluate("id => __pick(id).clearDrawings()", cid); page.evaluate("id => { __pick(id).uh = []; }", cid)
@@ -158,7 +164,7 @@ def suite(page, tc, cid, tag, bar):
         d = s['dr'][0]
         if not near(scr(d['a']), (ptat(*A)[2], A[1])) or not near(scr(d['b']), (ptat(*Bp)[2], Bp[1])): note(f"[{tag}] iki dokunuş: noktalar yanlış yerde")
     # 9) Fibonacci, dikdörtgen, ışın, yatay çizgi (aracı olan grafiklerde)
-    has = lambda k: page.locator(f"{bar} [data-act='{k}']").count() > 0
+    has = lambda k: has_tool(page, bar, k)
     if has('fib'):
         tool('fib'); page.wait_for_timeout(60)
         A, Bp = (X(0.2), Y(0.85)), (X(0.5), Y(0.15)); tc.drag(A, Bp); s = S()
@@ -367,11 +373,11 @@ with sync_playwright() as pw:
     scr = lambda pt: page.evaluate("([id, pt]) => __scr(id, pt)", [cid, pt]); ptat = lambda x, y: page.evaluate("([id, x, y]) => __pt(id, x, y)", [cid, x, y])
     B = page.evaluate("id => __box(id)", cid); X = lambda f: B['x'] + B['pw'] * f; Y = lambda f: B['y'] + B['top'] + B['ph'] * f
     page.evaluate("__pick('gr-chart').clearDrawings()")
-    page.click("#gr-tools [data-act='t']"); A, Bp = (X(0.3), Y(0.7)), (X(0.6), Y(0.3))
+    pick_tool(page, '#gr-tools', 't'); A, Bp = (X(0.3), Y(0.7)), (X(0.6), Y(0.3))
     page.mouse.move(*A); page.mouse.down(); page.mouse.move(*Bp, steps=10); page.mouse.up(); page.wait_for_timeout(60); s = S()
     if s['n'] != 1 or not near(scr(s['dr'][0]['b']), (ptat(*Bp)[2], Bp[1])): note(f"fare: sürükleyerek trend çizilmedi: {s['n']}")
     # tıklayıp tıklayıp
-    page.click("#gr-tools [data-act='t']"); A2, B2 = (X(0.2), Y(0.2)), (X(0.4), Y(0.5))
+    pick_tool(page, '#gr-tools', 't'); A2, B2 = (X(0.2), Y(0.2)), (X(0.4), Y(0.5))
     page.mouse.click(*A2); page.mouse.move(*B2, steps=6); page.mouse.click(*B2); page.wait_for_timeout(60); s = S()
     if s['n'] != 2: note(f"fare: tıklayarak trend çizilmedi ({s['n']})")
     # seçili olmayanı doğrudan sürükle (önce seçimi bırak)
@@ -389,7 +395,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Control+z'); page.wait_for_timeout(40)
     if S()['n'] != 2: note("fare: Ctrl+Z silineni getirmedi")
     # fare: yazı ekle, çift tıkla düzenle
-    page.click("#gr-tools [data-act='txt']"); page.mouse.click(X(0.5), Y(0.75)); page.wait_for_timeout(120)
+    pick_tool(page, '#gr-tools', 'txt'); page.mouse.click(X(0.5), Y(0.75)); page.wait_for_timeout(120)
     page.fill('#tx-sheet #tx-in', 'Not'); page.click("#tx-sheet [data-tx='ok']"); page.wait_for_timeout(80)
     page.mouse.click(X(0.9), Y(0.05)); page.wait_for_timeout(40)
     bx = page.evaluate("(() => { const c = __pick('gr-chart'), r = c.cv.getBoundingClientRect(), g = c._geo(c.drawings[c.drawings.length - 1]); return [g.box.x + g.box.w / 2 + r.left, g.box.y + g.box.h / 2 + r.top]; })()")

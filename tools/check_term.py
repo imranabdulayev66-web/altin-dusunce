@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent
 sys.path.insert(0, str(HERE)); import mock_api
+from drawkit import pick_tool
 OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 LANGS = sys.argv[2].split(',') if len(sys.argv) > 2 else ['tr', 'ar']
 LOC = {'tr': 'tr-TR', 'ar': 'ar-SA', 'en': 'en-US', 'az': 'az-AZ', 'ru': 'ru-RU', 'de': 'de-DE', 'ja': 'ja-JP'}
@@ -75,9 +76,9 @@ with sync_playwright() as pw:
                 if vp_name == 'mobil': page.touchscreen.tap(x, y)
                 else: page.mouse.click(x, y)
                 page.wait_for_timeout(120)
-            page.click("#gr-tools [data-act='t']"); tapc(0.25, 0.30); tapc(0.6, 0.18)
-            page.click("#gr-tools [data-act='fib']"); tapc(0.3, 0.45); tapc(0.65, 0.2)
-            page.click("#gr-tools [data-act='rect']"); tapc(0.4, 0.3); tapc(0.55, 0.42)
+            pick_tool(page, '#gr-tools', 't'); tapc(0.25, 0.30); tapc(0.6, 0.18)
+            pick_tool(page, '#gr-tools', 'fib'); tapc(0.3, 0.45); tapc(0.65, 0.2)
+            pick_tool(page, '#gr-tools', 'rect'); tapc(0.4, 0.3); tapc(0.55, 0.42)
             if st(page)['draw'] != 3: note(f"[{lang}/{vp_name}] çizim sayısı 3 değil: {st(page)['draw']}")
             page.screenshot(path=str(OUT / f"{lang}-{vp_name}-3-cizim.png"))
             page.click("#gr-tools [data-act='undo']"); page.wait_for_timeout(100)

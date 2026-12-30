@@ -181,7 +181,7 @@
     $('#lab-report').classList.add('hide');
     if (!chart) {
       chart = new AD.Chart($('#lab-chart'), { utc: true, space: 9, rightPad: 4, touchAll: true });   // grafiğin üstünde bütün dokunuşlar grafiğin
-      tools = AD.chartTools(chart, { bar: $('#lab-tools'), wrap: $('#lab-cv'), full: $('#lab-card'), tools: ['h', 't', 'ray', 'rect', 'fib'], undo: true, onFull: fsBar, onDraw: () => save() });
+      tools = AD.chartTools(chart, { bar: $('#lab-tools'), wrap: $('#lab-cv'), full: $('#lab-card'), panel: true, undo: true, onFull: fsBar, onDraw: () => save() });
     }
     chart.offset = 0;
     chart.setTool(null);

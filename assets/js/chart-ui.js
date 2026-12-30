@@ -1,5 +1,6 @@
 /* Altın Düşünce — grafik araçları
-   Araç çubuğu (göstergeler, çizimler, geri al, ekran görüntüsü, tam ekran), grafik üstü yakınlaştırma düğmeleri,
+   Araç çubuğu (göstergeler, çizimler, geri al, ekran görüntüsü, tam ekran), soldan açılan çizim araçları penceresi ve
+   sürüklenebilir favori araç çubuğu, grafik üstü yakınlaştırma düğmeleri,
    ekran üstü gösterge satırları (değer, göster/gizle, ayar, kaldır), yazarak aranan gösterge paneli,
    gösterge ayar penceresi (girdiler, renk, kalınlık, seviyeler). Seçimler cihazda saklanır. */
 (function () {
@@ -33,12 +34,49 @@
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     chevU: '<path d="M6 15l6-6 6 6"/>',
-    chevD: '<path d="M6 9l6 6 6-6"/>'
+    chevD: '<path d="M6 9l6 6 6-6"/>',
+    draw: '<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/><path d="M15 20h5" opacity=".55"/>',
+    ext: '<path d="M2 20.5L22 3.5"/><circle cx="8.5" cy="15" r="2.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9" r="2.2" fill="currentColor" stroke="none"/>',
+    hray: '<path d="M7 12h15"/><circle cx="6" cy="12" r="2.4" fill="currentColor" stroke="none"/>',
+    v: '<path d="M12 3v18"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+    cross: '<path d="M12 3v18M3 12h18"/>',
+    chan: '<path d="M3 14.5L15 3.5M9 20.5L21 9.5"/><path d="M6 17.5L18 6.5" stroke-dasharray="2 2.6" opacity=".6"/>',
+    fibx: '<path d="M3 19.5l4.5-11 4.5 6.5" opacity=".75"/><path d="M13 4.5h8M13 9h8M13 13.5h8M13 19.5h8"/>',
+    fibt: '<path d="M4 4v16M6.5 4v16M9 4v16M12.5 4v16M17.5 4v16" stroke-width="1.6"/><path d="M3 20h18" opacity=".45"/>',
+    gfan: '<path d="M4 20L20 4"/><path d="M4 20L21 11.5M4 20L12.5 3" opacity=".7"/><path d="M4 20l17-3.5M4 20L7.5 3" opacity=".45"/>',
+    gbox: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 20.5l17-17M3.5 3.5l17 17" opacity=".6"/><path d="M12 3.5v17M3.5 12h17" opacity=".35"/>',
+    ew5: '<path d="M2 19.5l4-7 3.5 3L14 4l3 5.5 5-6"/>',
+    ew3: '<path d="M3 5l6.5 11 4-5.5L21 20"/>',
+    xabcd: '<path d="M3 19L8 5l4 9 4-7.5 5 12.5"/><path d="M3 19l9-5 9 5" opacity=".45"/>',
+    ell: '<ellipse cx="12" cy="12" rx="9" ry="6.2"/>',
+    tri: '<path d="M12 4.5l8.5 15h-17z"/>',
+    brush: '<path d="M3 16.5c2.3-4.3 4.4-4.5 6.2-.6s4.1 3.4 6-1.2 3.9-5.1 5.8-3"/>',
+    mup: '<path d="M12 3.5l6.5 7.5h-4v9.5h-5V11h-4z"/>',
+    mdn: '<path d="M12 20.5l6.5-7.5h-4V3.5h-5V13h-4z"/>',
+    prng: '<path d="M5 3.5h14M5 20.5h14"/><path d="M12 6.5v11M9 9.5l3-3 3 3M9 14.5l3 3 3-3"/>',
+    drng: '<path d="M3.5 5v14M20.5 5v14"/><path d="M6.5 12h11M9.5 9l-3 3 3 3M14.5 9l3 3-3 3"/>',
+    meas: '<rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6.5 7v3.5M10 7v2.5M13.5 7v3.5M17 7v2.5"/>',
+    long: '<rect x="4" y="3.5" width="16" height="8.5" rx="1.5" fill="rgba(64,222,154,.3)" stroke="none"/><rect x="4" y="12" width="16" height="8.5" rx="1.5" fill="rgba(255,111,111,.24)" stroke="none"/><path d="M4 12h16"/><path d="M9 8.5l3-3 3 3"/>',
+    short: '<rect x="4" y="3.5" width="16" height="8.5" rx="1.5" fill="rgba(255,111,111,.24)" stroke="none"/><rect x="4" y="12" width="16" height="8.5" rx="1.5" fill="rgba(64,222,154,.3)" stroke="none"/><path d="M4 12h16"/><path d="M9 15.5l3 3 3-3"/>',
+    star: '<path d="M12 3.6l2.55 5.2 5.75.83-4.15 4.05.98 5.72L12 16.7l-5.13 2.7.98-5.72L3.7 9.63l5.75-.83z"/>',
+    grip: '<circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.5" fill="currentColor" stroke="none"/>',
+    magnet: '<path d="M5 4h4.5v7a2.5 2.5 0 0 0 5 0V4H19v7a7 7 0 0 1-14 0z"/><path d="M5 8h4.5M14.5 8H19"/>',
+    pin: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5V21"/>'
   };
   ICON.set = ICON.gear;
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
   AD.chartIcon = svg;
   const TOOL_KEY = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', fib: 'ch.fib', arrow: 'ch.arrow', txt: 'ch.txt' };
+  /* Çizim araçları penceresi: gruplar ve sıra. Adlar: eski araçlarda eski anahtarlar, yenilerde dt.<araç> */
+  const DT_GROUPS = [['dt.gLine', ['t', 'ray', 'ext', 'h', 'hray', 'v', 'cross', 'chan']], ['dt.gFib', ['fib', 'fibx', 'fibt']], ['dt.gGann', ['gfan', 'gbox']],
+    ['dt.gPat', ['ew5', 'ew3', 'xabcd']], ['dt.gShape', ['rect', 'ell', 'tri', 'brush']], ['dt.gNote', ['txt', 'arrow', 'mup', 'mdn']],
+    ['dt.gMeas', ['prng', 'drng', 'meas']], ['dt.gPos', ['long', 'short']]];
+  const DT_NAME = { h: 'ch.hline', t: 'ch.tline', ray: 'ch.ray', rect: 'ch.rect', arrow: 'ch.arrow', txt: 'ch.txt' };
+  const dtName = k => T(DT_NAME[k] || 'dt.' + k);
+  const FAV_KEY = 'ad.dt.fav', FAV_DEF = ['t', 'h', 'fib'];
+  const sget = (k, d) => { const v = AD.store ? AD.store.get(k, d) : d; return v == null ? d : v; };
+  const sset = (k, v) => { if (AD.store) AD.store.set(k, v); };
+  const fine = () => !!(window.matchMedia && matchMedia('(pointer:fine)').matches);
   const PALETTE = ['#eab654', '#ffd166', '#ff9f5a', '#ff6f6f', '#ff7ac0', '#c38bff', '#8fb8ff', '#5ab8ff', '#7fe3b5', '#40de9a', '#c7d0e0', '#ffffff'];
   const MAX_SUB = 6;
   const norm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
@@ -482,11 +520,14 @@
     const apply = () => { chart.setStudies(studies); sync(); if (lib && lib.open && owner === api) renderLib(); };
 
     const bar = o.bar;
+    const panelMode = !!(o.panel && o.wrap && AD.DRAW_TOOLS);
     const tb = (act, key, label, extra) => '<button type="button" class="tb" data-act="' + act + '"' + (extra || '') + ' title="' + esc(T(key)) + '" aria-label="' + esc(T(key)) + '">' + svg(act) + (label ? '<span class="tl">' + esc(T(key)) + '</span>' : '') + '</button>';
     bar.classList.add('ch-tools'); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', T('ch.tools'));
     bar.innerHTML =
       '<button type="button" class="tb" data-act="ind" aria-haspopup="dialog">' + svg('ind') + '<span>' + esc(T('ch.ind')) + '</span><b class="cnt"></b></button>' +
-      tools.map(k => tb(k, TOOL_KEY[k], k === 'h' || k === 't', ' aria-pressed="false"')).join('') +
+      (panelMode
+        ? '<button type="button" class="tb dt-btn" data-act="draw" aria-expanded="false" title="' + esc(T('dt.title')) + '"><i class="dt-bi">' + svg('draw') + '</i><span class="dt-bl">' + esc(T('dt.btn')) + '</span></button>'
+        : tools.map(k => tb(k, TOOL_KEY[k], k === 'h' || k === 't', ' aria-pressed="false"')).join('')) +
       (o.undo ? tb('undo', 'ch.undo') : '') +
       tb('clear', 'ch.clear') +
       '<span class="grow"></span>' +
@@ -495,8 +536,13 @@
       '<button type="button" class="tb" data-act="full" aria-pressed="false" title="' + esc(T('ch.full')) + '" aria-label="' + esc(T('ch.full')) + '">' + svg('full') + '<span class="tl fl">' + esc(T('ch.full')) + '</span></button>';
     // ipucu grafiğin üstünde durur (sayfanın akışında olsaydı çıkıp kaybolunca grafik parmağın altında kayardı)
     const hint = document.createElement('div');
-    hint.className = 'ch-hint' + (o.wrap ? ' on-cv' : ''); hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite');
+    hint.className = 'ch-hint' + (o.wrap ? ' on-cv' : ''); hint.hidden = true;
+    hint.innerHTML = '<span class="ht" role="status" aria-live="polite"></span>' +
+      '<button type="button" class="hx" hidden title="' + esc(T('dt.cancel')) + '" aria-label="' + esc(T('dt.cancel')) + '">' + svg('x') + '</button>';
     if (o.wrap) o.wrap.appendChild(hint); else bar.insertAdjacentElement('afterend', hint);
+    const hTxt = hint.querySelector('.ht'), hX = hint.querySelector('.hx');
+    const setHint = (txt, low, cancel) => { hTxt.textContent = txt || ''; hint.hidden = !txt; hint.classList.toggle('low', !!txt && !!low); hX.hidden = !(txt && cancel); };
+    hX.addEventListener('click', () => chart.setTool(null));
     const $b = a => bar.querySelector('[data-act="' + a + '"]');
     // tuvalin üstünde yakınlaştırma düğmeleri ve kısa bildirim
     let zoomBox = null, toastEl = null, toastT2 = 0, toastAt = 0, drBar = null, selI = -1, hintT = 0;
@@ -525,6 +571,203 @@
         else if (e.target.closest('[data-dr="edit"]') && chart.sel >= 0) chart.o.onEditText(chart.sel);
       });
     }
+    const say = msg => {
+      if (!toastEl) return;
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT2); toastT2 = setTimeout(() => toastEl.classList.remove('show'), 1700);
+    };
+    /* ---- Çizim araçları penceresi: grafiğin solundan açılır; bütün araçlar adlarıyla, gruplar hâlinde.
+       Yıldızlanan araçlar küçük bir favori çubuğunda toplanır: çubuk araç satırında durur, tutamağından sürüklenip kartın
+       istediğin yerine bırakılır (yeri normal ve tam ekran için ayrı saklanır; araç satırının üstüne bırakınca ya da
+       tutamağa çift dokununca yeniden satıra oturur). ---- */
+    let dt = null;
+    if (panelMode) dt = (function () {
+      const ALL = DT_GROUPS.reduce((a, g) => a.concat(g[1]), []).filter(k => AD.DRAW_TOOLS[k] != null);
+      const card = o.full || o.wrap, btn = $b('draw'), pid = 'dtp-' + (bar.id || 'x'), POS_KEY = 'ad.dt.pos.' + (bar.id || 'x');
+      // seçince açık kalsın: kayıt yoksa geniş grafikte açık kalır, dar ekranda (telefon) araç seçilince kapanır
+      let pinned = sget('ad.dt.pin', null);
+      const isPinned = () => (pinned == null ? o.wrap.clientWidth >= 900 : !!pinned);
+      let favs = (() => { const v = sget(FAV_KEY, null); return Array.isArray(v) ? ALL.filter(k => v.indexOf(k) >= 0) : FAV_DEF.slice(); })();
+      let pos = (() => { const v = sget(POS_KEY, null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })();
+      let open = false;
+      btn.setAttribute('aria-controls', pid);
+      const panel = document.createElement('div');
+      panel.className = 'dt-panel'; panel.id = pid; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', T('dt.title'));
+      panel.innerHTML =
+        '<div class="dt-head"><b class="dt-title">' + esc(T('dt.title')) + '</b>' +
+          '<button type="button" class="dt-ib" data-dtp="pin" aria-pressed="false" title="' + esc(T('dt.pin')) + '" aria-label="' + esc(T('dt.pin')) + '">' + svg('pin') + '</button>' +
+          '<button type="button" class="dt-ib" data-dtp="x" title="' + esc(T('c.close')) + '" aria-label="' + esc(T('c.close')) + '">' + svg('x') + '</button></div>' +
+        '<div class="dt-body">' + DT_GROUPS.map(([gk, ks]) => '<div class="dt-grp" role="group" aria-label="' + esc(T(gk)) + '"><h4 aria-hidden="true">' + esc(T(gk)) + '</h4>' +
+          ks.filter(k => ALL.indexOf(k) >= 0).map(k => '<div class="dt-row"><button type="button" class="dt-pick" data-pick="' + k + '" aria-pressed="false"><i class="dt-i">' + svg(k) + '</i><span>' + esc(dtName(k)) + '</span></button>' +
+            '<button type="button" class="dt-star" data-star="' + k + '">' + svg('star') + '</button></div>').join('') + '</div>').join('') +
+          '<p class="dt-note">' + esc(T('dt.note')) + '</p></div>' +
+        '<div class="dt-foot">' +
+          '<button type="button" class="dt-tg" data-dtp="mag" aria-pressed="false" title="' + esc(T('dt.magnetD')) + '">' + svg('magnet') + '<span>' + esc(T('dt.magnet')) + '</span></button>' +
+          '<button type="button" class="dt-tg" data-dtp="hide"></button></div>';
+      o.wrap.appendChild(panel);
+      const favBar = document.createElement('div');
+      favBar.className = 'dt-fav'; favBar.setAttribute('role', 'toolbar'); favBar.setAttribute('aria-label', T('dt.favBar'));
+      chart.setMagnet(!!sget('ad.dt.mag', false));
+
+      function setOpen(on) {
+        on = !!on; if (on === open) return;
+        open = on;
+        panel.classList.toggle('open', on);
+        btn.setAttribute('aria-expanded', String(on));
+        if (on) {
+          sync();
+          if (fine()) setTimeout(() => { const el = panel.querySelector('.dt-pick[aria-pressed="true"]') || panel.querySelector('.dt-pick'); try { el.focus({ preventScroll: true }); } catch (e) { /* yok */ } }, 40);
+        } else if (panel.contains(document.activeElement)) { try { btn.focus({ preventScroll: true }); } catch (e) { /* yok */ } }
+      }
+      function pick(k) {
+        const on = chart.tool !== k;
+        chart.setTool(on ? k : null);
+        if (on && !isPinned()) setOpen(false);
+      }
+      function star(k) {
+        const had = favs.indexOf(k) >= 0, want = had ? favs.filter(x => x !== k) : favs.concat([k]);
+        favs = ALL.filter(x => want.indexOf(x) >= 0);
+        sset(FAV_KEY, favs);
+        renderFav(); sync();
+        say(T(had ? 'dt.favOff' : 'dt.favOn', { name: dtName(k) }));
+      }
+      function sync() {
+        const tl = chart.tool, hid = !!chart.hideDr;
+        panel.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === tl)));
+        panel.querySelectorAll('[data-star]').forEach(b => {
+          const on = favs.indexOf(b.dataset.star) >= 0, t = T(on ? 'dt.unfav' : 'dt.fav');
+          b.classList.toggle('on', on); b.title = t; b.setAttribute('aria-label', t + ' · ' + dtName(b.dataset.star));
+        });
+        favBar.querySelectorAll('[data-fav]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fav === tl)));
+        panel.querySelector('[data-dtp="pin"]').setAttribute('aria-pressed', String(isPinned()));
+        panel.querySelector('[data-dtp="mag"]').setAttribute('aria-pressed', String(!!chart.magnet));
+        const hd = panel.querySelector('[data-dtp="hide"]');
+        hd.classList.toggle('on', hid);
+        hd.innerHTML = svg(hid ? 'eye' : 'eyeOff') + '<span>' + esc(T(hid ? 'dt.show' : 'dt.hide')) + '</span>';
+        btn.classList.toggle('on', !!tl); btn.classList.toggle('dr-off', hid);
+        const bi = btn.querySelector('.dt-bi'), ik = tl && ICON[tl] ? tl : 'draw';
+        if (bi.dataset.k !== ik) { bi.dataset.k = ik; bi.innerHTML = svg(ik); }
+      }
+      // favori çubuğu: araç satırında ya da kartın üstünde serbest
+      const modeK = () => (isFull ? 'f' : 'n');
+      function dock() {
+        favBar.classList.remove('float', 'drag'); favBar.classList.add('dock');
+        favBar.style.left = favBar.style.top = favBar.style.maxWidth = '';
+        const g = bar.querySelector('.grow');
+        if (favBar.parentNode !== bar || favBar.nextSibling !== g) bar.insertBefore(favBar, g);
+      }
+      function put(x, y) {                                         // kartın içinde kalacak biçimde yerleştir
+        const cw = card.clientWidth, ch = card.clientHeight;
+        favBar.style.maxWidth = Math.max(90, cw - 8) + 'px';
+        const w = favBar.offsetWidth, h = favBar.offsetHeight;
+        x = Math.max(4, Math.min(cw - w - 4, x)); y = Math.max(4, Math.min(ch - h - 4, y));
+        favBar.style.left = Math.round(x) + 'px'; favBar.style.top = Math.round(y) + 'px';
+        return { x: Math.round(x), y: Math.round(y) };
+      }
+      const float = () => { if (favBar.parentNode !== card) card.appendChild(favBar); favBar.classList.remove('dock'); favBar.classList.add('float'); };
+      function place() {
+        const p = pos[modeK()];
+        if (!p || !isFinite(p.x) || !isFinite(p.y)) {
+          dock();
+          // araç satırı yana kayan tek satırsa (yan çevrilmiş telefonda tam ekran) ve tutamak görünmüyorsa: çubuk grafiğin altında,
+          // yakınlaştırma düğmelerinin yanında durur (yeri saklanmaz; sürükleyince saklanır)
+          const g = favBar.querySelector('.dt-grip'), cr = card.getBoundingClientRect();
+          const gr = g && !favBar.hidden ? g.getBoundingClientRect() : null;
+          if (gr && gr.width && (gr.left < cr.left || gr.right > cr.right || gr.top < cr.top || gr.bottom > cr.bottom)) {
+            float();
+            const c = pad(card), z = zoomBox && zoomBox.getBoundingClientRect(), w = o.wrap.getBoundingClientRect();
+            if (z && z.width) put(z.right - c.x + 8, z.top - c.y + (z.height - favBar.offsetHeight) / 2);
+            else put(w.left - c.x + 8, w.bottom - c.y - favBar.offsetHeight - 28);
+          }
+          return;
+        }
+        float();
+        put(p.x, p.y);
+      }
+      function renderFav() {
+        favBar.innerHTML = '<button type="button" class="dt-grip" title="' + esc(T('dt.grip')) + '" aria-label="' + esc(T('dt.grip')) + '">' + svg('grip') + '</button>' +
+          favs.map(k => '<button type="button" class="dt-fb" data-fav="' + k + '" aria-pressed="' + (chart.tool === k) + '" title="' + esc(dtName(k)) + '" aria-label="' + esc(dtName(k)) + '">' + svg(k) + '</button>').join('');
+        favBar.hidden = !favs.length;
+        place();
+      }
+      const pad = el => { const r = el.getBoundingClientRect(); return { x: r.left + el.clientLeft, y: r.top + el.clientTop }; };
+      let drag = null, moved = false;
+      favBar.addEventListener('pointerdown', e => {
+        const g = e.target.closest('.dt-grip'); if (!g || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        e.preventDefault();
+        const br = favBar.getBoundingClientRect();
+        drag = { id: e.pointerId, dx: e.clientX - br.left, dy: e.clientY - br.top, x0: e.clientX, y0: e.clientY, live: false, at: null };
+        moved = false;
+        try { g.setPointerCapture(e.pointerId); } catch (err) { /* yok */ }
+      });
+      favBar.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.live) {
+          if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
+          drag.live = true; moved = true;
+          if (!favBar.classList.contains('float')) {                // araç satırından çıkar: ekrandaki yerinde yüzmeye başlar
+            const br = favBar.getBoundingClientRect(), c0 = pad(card);
+            float(); put(br.left - c0.x, br.top - c0.y);
+          }
+          favBar.classList.add('drag');
+        }
+        const c = pad(card);
+        drag.at = put(e.clientX - c.x - drag.dx, e.clientY - c.y - drag.dy);
+      });
+      const overBar = (x, y) => { const r = bar.getBoundingClientRect(); return r.width > 0 && x >= r.left && x <= r.right && y >= r.top - 4 && y <= r.bottom + 4; };
+      const endDrag = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag; drag = null; favBar.classList.remove('drag');
+        if (!d.live) return;
+        if (e.type === 'pointerup' && overBar(e.clientX, e.clientY)) { delete pos[modeK()]; dock(); }   // araç satırına bırakıldı: yerine oturur
+        else if (d.at) pos[modeK()] = d.at;
+        sset(POS_KEY, pos);
+        setTimeout(() => { moved = false; }, 0);
+      };
+      favBar.addEventListener('pointerup', endDrag);
+      favBar.addEventListener('pointercancel', endDrag);
+      favBar.addEventListener('click', e => {
+        if (moved) return;
+        const b = e.target.closest('[data-fav]'); if (b) pick(b.dataset.fav);
+      });
+      favBar.addEventListener('dblclick', e => { if (e.target.closest('.dt-grip')) { delete pos[modeK()]; sset(POS_KEY, pos); dock(); } });
+      favBar.addEventListener('keydown', e => {                    // tutamak klavyeyle de taşınır: oklar (Shift ile daha hızlı), Home: araç satırına
+        if (!e.target.closest('.dt-grip')) return;
+        const st = e.shiftKey ? 40 : 10, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
+        if (e.key === 'Home') { e.preventDefault(); delete pos[modeK()]; sset(POS_KEY, pos); dock(); try { favBar.querySelector('.dt-grip').focus(); } catch (err) { /* yok */ } return; }
+        if (!dx && !dy) return;
+        e.preventDefault();
+        const c = pad(card), br = favBar.getBoundingClientRect();
+        float();
+        pos[modeK()] = put(br.left - c.x + dx, br.top - c.y + dy); sset(POS_KEY, pos);
+        try { favBar.querySelector('.dt-grip').focus(); } catch (err) { /* yok */ }
+      });
+      panel.addEventListener('click', e => {
+        const pk = e.target.closest('[data-pick]'); if (pk) { pick(pk.dataset.pick); return; }
+        const st = e.target.closest('[data-star]'); if (st) { star(st.dataset.star); return; }
+        const b = e.target.closest('[data-dtp]'); if (!b) return;
+        const a = b.dataset.dtp;
+        if (a === 'x') setOpen(false);
+        else if (a === 'pin') { pinned = !isPinned(); sset('ad.dt.pin', pinned); sync(); }
+        else if (a === 'mag') { chart.setMagnet(!chart.magnet); sset('ad.dt.mag', !!chart.magnet); sync(); say(T(chart.magnet ? 'dt.magOn' : 'dt.magOff')); }
+        else if (a === 'hide') chart.setHidden(!chart.hideDr);
+      });
+      // pencere açıkken başka bir yere dokununca kapanır ("açık kalsın" seçili değilse)
+      document.addEventListener('pointerdown', e => {
+        if (!open || isPinned()) return;
+        const t = e.target;
+        if (panel.contains(t) || btn.contains(t) || favBar.contains(t)) return;
+        setOpen(false);
+      }, true);
+      chart.o.onHide = on => { sync(); say(T(on ? 'dt.hidden' : 'dt.shown')); };
+      window.addEventListener('resize', () => { if (!drag) place(); });
+      if (window.ResizeObserver) new ResizeObserver(() => { if (!drag) place(); }).observe(card);
+      // yazı tipleri yüklenince üst satırdaki düğmeler genişler: araç satırındaki çubuğun görünüp görünmediği yeniden ölçülür
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!drag) place(); });
+      window.addEventListener('load', () => { if (!drag) place(); });
+      renderFav(); sync();
+      return { toggle: () => setOpen(!open), close: () => setOpen(false), isOpen: () => open, sync, place, pick, favs: () => favs.slice(), bar: favBar, panel };
+    })();
     chart.o.onView = st => {
       if (!zoomBox) return;
       zoomBox.querySelector('[data-z="latest"]').hidden = !st.scrolled;
@@ -546,11 +789,25 @@
       $b('ind').querySelector('.cnt').textContent = studies.length ? String(studies.length) : '';
       if (o.wrap) o.wrap.style.setProperty('--subs', String(studies.filter(isSub).length));
     }
+    // seçili aracın ipucu: kaçıncı noktanın konacağı (stage: sıradaki noktanın sırası; null: ilk nokta)
+    function hintFor(tl, stage) {
+      if (!tl) return '';
+      const n = AD.DRAW_TOOLS ? AD.DRAW_TOOLS[tl] : 2, name = dtName(tl);
+      if (tl === 'h') return T('ch.hintH');
+      if (tl === 'txt') return T('ch.hintTx');
+      if (tl === 't') return T(stage === 2 ? 'ch.hintT2' : 'ch.hintT1');
+      if (tl === 'arrow' && stage !== 2) return T('ch.hintA1');
+      if (tl === 'long' || tl === 'short') return T('dt.hintPos', { name });
+      if (n === 0) return T('dt.hintBr');
+      if (n === 1) return T('dt.hint1p', { name });
+      if (n > 2) return T('dt.hintN', { name, i: stage || 1, n });
+      return T(stage === 2 ? 'ch.hint2' : 'ch.hint1');
+    }
     function setTool(tl, stage) {
-      tools.forEach(k => $b(k).setAttribute('aria-pressed', String(tl === k)));
-      clearTimeout(hintT); hint.classList.remove('low');
-      hint.textContent = !tl ? '' : tl === 'h' ? T('ch.hintH') : tl === 'txt' ? T('ch.hintTx') : tl === 't' ? T(stage === 2 ? 'ch.hintT2' : 'ch.hintT1')
-        : tl === 'arrow' && stage !== 2 ? T('ch.hintA1') : T(stage === 2 ? 'ch.hint2' : 'ch.hint1');
+      if (!panelMode) tools.forEach(k => $b(k).setAttribute('aria-pressed', String(tl === k)));
+      clearTimeout(hintT);
+      setHint(hintFor(tl, stage), false, !!tl);
+      if (dt) dt.sync();
     }
     chart.o.onTool = setTool;
     // yazı aracı: metin küçük pencereden sorulur; seçili yazıya yeniden dokununca (ya da "Düzenle") değiştirilir
@@ -561,7 +818,7 @@
       if (!drBar) return;
       if (!s) {
         drBar.hidden = true;
-        if (selI >= 0 && !chart.tool && hint.classList.contains('low')) { clearTimeout(hintT); hint.textContent = ''; hint.classList.remove('low'); }
+        if (selI >= 0 && !chart.tool && hint.classList.contains('low')) { clearTimeout(hintT); setHint(''); }
         selI = -1; return;
       }
       drBar.hidden = false;
@@ -578,8 +835,8 @@
         let seen = 0; try { seen = +localStorage.getItem('ad.selHint') || 0; } catch (e) { /* yok */ }
         if (seen < 3 && !chart.tool) {
           try { localStorage.setItem('ad.selHint', String(seen + 1)); } catch (e) { /* yok */ }
-          clearTimeout(hintT); hint.classList.add('low'); hint.textContent = T(s.type === 'txt' ? 'ch.selHintTx' : 'ch.selHint');
-          hintT = setTimeout(() => { if (!chart.tool && hint.classList.contains('low')) { hint.textContent = ''; hint.classList.remove('low'); } }, 3500);
+          clearTimeout(hintT); setHint(T(s.type === 'txt' ? 'ch.selHintTx' : 'ch.selHint'), true);
+          hintT = setTimeout(() => { if (!chart.tool && hint.classList.contains('low')) setHint(''); }, 3500);
         }
       }
     };
@@ -601,12 +858,14 @@
         else if (!on && document.fullscreenElement) { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }
       } catch (e) { /* tarayıcı desteklemiyor: CSS ile tam ekran yeterli */ }
       if (o.onFull) o.onFull(on);
-      requestAnimationFrame(() => chart.draw());
+      requestAnimationFrame(() => { chart.draw(); if (dt) dt.place(); });
+      if (dt) setTimeout(() => dt.place(), 400);
     }
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull) setFull(false); });
     document.addEventListener('keydown', e => {
       const typing = e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
       if ((e.key === 'Delete' || e.key === 'Backspace') && chart.sel >= 0 && !typing) { e.preventDefault(); chart.deleteSel(); return; }
+      if (e.key === 'Escape' && dt && dt.isOpen()) { dt.close(); return; }
       if (e.key === 'Escape' && chart.sel >= 0) { chart.select(-1); return; }
       if (e.key === 'Escape' && chart.tool) { chart.setTool(null); return; }
       if (e.key === 'Escape' && isFull && !document.querySelector('dialog[open]:not(#mk-dialog)')) setFull(false);
@@ -615,6 +874,7 @@
       const b = e.target.closest('[data-act]'); if (!b) return;
       const a = b.dataset.act;
       if (a === 'ind') api.openLibrary();
+      else if (a === 'draw' && dt) dt.toggle();
       else if (TOOL_KEY[a]) chart.setTool(chart.tool === a ? null : a);
       else if (a === 'undo') chart.undo();
       else if (a === 'clear') { chart.setTool(null); chart.clearDrawings(); }
@@ -654,6 +914,7 @@
         if (window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(() => d.querySelector('#ind-q').focus(), 30);
       },
       setFull, isFull: () => isFull,
+      drawUi: () => dt,
       cfg: () => clone(studies)
     };
     if (o.wrap) legendLayer(chart, api, o.wrap);

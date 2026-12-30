@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "14"
+V = "15"
 # Challenge Lab bayrakları tek yerde: assets/js/config.js → lab: { open, evaluation } (yalnızca true açık sayılır)
 _CFG = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "js" / "config.js").read_text(encoding="utf-8")
 _LAB = re.search(r"\blab\s*:\s*\{([^}]*)\}", _CFG)
