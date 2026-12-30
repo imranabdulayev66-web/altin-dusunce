@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T16:14:48.331Z",
+ "updated": "2026-12-30T22:12:05.815Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,52 @@
   }
  ],
  "items": [
+  {
+   "title": "Fed officials float larger rate hikes as inflation progress stalls",
+   "link": "https://cointelegraph.com/news/fed-officials-float-larger-rate-hikes-asinflation-progress-stalls?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T21:46:13.000Z",
+   "tags": []
+  },
+  {
+   "title": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
+   "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T20:04:25.000Z",
+   "tags": []
+  },
+  {
+   "title": "New York overhauls stablecoin rules ahead of GENIUS Act rollout",
+   "link": "https://cointelegraph.com/news/new-york-overhauls-stablecoin-rules-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T19:38:27.000Z",
+   "tags": []
+  },
+  {
+   "title": "Ethereum researcher claims AI advance that could weaken crypto wallet security",
+   "link": "https://cointelegraph.com/news/ethereum-foundation-researcher-claims-unverified-advance-in-elliptic-curve-cryptography?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T19:09:45.000Z",
+   "tags": [
+    "ETH"
+   ]
+  },
+  {
+   "title": "Bittensor co-founder pledges to repay users after $39M hack",
+   "link": "https://cointelegraph.com/news/bittensor-co-founder-pledges-reimburse-users-following-39m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T18:25:50.000Z",
+   "tags": []
+  },
+  {
+   "title": "Why Coinbase may need a new clearinghouse for Bitcoin perpetuals",
+   "link": "https://cointelegraph.com/news/why-coinbase-may-need-new-clearinghouse-bitcoin-perpetuals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T16:21:32.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
   {
    "title": "Bitcoin price tests $49K as markets brace for Fed minutes",
    "link": "https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -195,52 +241,6 @@
    "tags": [
     "BTC"
    ]
-  },
-  {
-   "title": "South Korea’s FTC backs plan to let crypto exchanges hire market makers",
-   "link": "https://cointelegraph.com/news/south-koreas-ftc-plan-crypto-exchanges-hire-market-makers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T12:51:46.000Z",
-   "tags": []
-  },
-  {
-   "title": "Kazakhstan adds mined Bitcoin to crypto reserve, minister says",
-   "link": "https://cointelegraph.com/news/kazakhstan-mined-bitcoin-state-crypto-reserve?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T12:11:54.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Bitcoin capital outflows hit ‘record’ pace as realized cap falls 6.6%",
-   "link": "https://cointelegraph.com/markets/bitcoin-record-capital-outflows-continue-realized-cap-contracts?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T11:00:20.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Crypto’s biggest market winners and losers of 2026",
-   "link": "https://cointelegraph.com/magazine/cryptos-biggest-market-winners-losers-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T11:00:00.000Z",
-   "tags": []
-  },
-  {
-   "title": "Putin signs law requiring crypto exchanges to withhold investor taxes",
-   "link": "https://cointelegraph.com/news/putin-law-require-exchanges-withhold-taxes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T10:35:56.000Z",
-   "tags": []
-  },
-  {
-   "title": "Lido plans January governance vote for post-quantum staking transition",
-   "link": "https://cointelegraph.com/news/lido-january-vote-post-quantum-staking-transition?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T09:42:18.000Z",
-   "tags": []
   }
  ]
 }
