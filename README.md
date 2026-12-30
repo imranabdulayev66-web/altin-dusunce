@@ -107,7 +107,13 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
     - Ölçüm: fiyat aralığı, tarih aralığı, fiyat ve tarih aralığı (fark, yüzde, mum sayısı); pozisyon: uzun ve kısa pozisyon kutusu (hedef, stop, risk/ödül; noktalarından sürüklenir)
     - Üç ve daha çok noktalı araçlarda ipucu kaçıncı noktanın konacağını söyler, **Geri al** son noktayı siler; ipucundaki × aracı bırakır. **Mıknatıs** açıkken noktalar en yakın mumun açılış / en yüksek / en düşük / kapanış fiyatına yapışır. **Çizimleri gizle** hepsini geçici olarak gizler.
     - Telefonda araç seçilince pencere kapanır (grafik boşalsın), geniş ekranda açık kalır; raptiye düğmesi bunu değiştirir. Dışarı dokununca ya da Esc ile kapanır.
-  - **Favori çubuğu:** pencerede araçların yanındaki yıldız aracı küçük bir favori çubuğuna ekler (başta trend, yatay çizgi, Fibonacci). Çubuk araç satırında durur; soldaki tutamağından tutup sürükleyerek kartın istediğin yerine bırakılır (örneğin tam ekranda "Mum" seçiminin yanına). Yeri normal ve tam ekran için ayrı saklanır; araç satırının üstüne bırakınca ya da tutamağa çift dokununca yerine oturur. Klavyede tutamak oklarla taşınır, Home yerine koyar.
+  - **Favori çubuğu:** pencerede araçların yanındaki yıldız aracı küçük bir favori çubuğuna ekler (başta trend, yatay çizgi, Fibonacci). Çubuk araç satırında durur; soldaki tutamağından tutup sürükleyerek kartın istediğin yerine bırakılır (örneğin tam ekranda "Mum" seçiminin yanına). Yeri normal ve tam ekran için ayrı saklanır; araç satırının üstüne bırakınca ya da tutamağa çift dokununca yerine oturur (bu seçim de saklanır). Klavyede tutamak oklarla taşınır, Home yerine koyar. Araç satırına sığmıyorsa (telefonda) ve kayıtlı yeri yoksa grafiğin sol üstünde, gösterge listesi düğmesinin yanında başlar.
+  - **Telefonda araç satırı:** 430 px'e kadar "Göstergeler" yazısı yerine simge ve sayı görünür; satır tek satıra sığar, tam ekran düğmesi her zaman görünür (satır yine de taşarsa sağ kenarda sabit kalır).
+  - **Piyasa sayfasındaki grafik penceresi** de aynı çizim araçları penceresini ve favori çubuğunu kullanır; orada çizilenler grafik sayfasıyla ortak saklanır (`ad.term.draw.<SEMBOL>`).
+- **Hacim ve alt pencereler:**
+  - Hacim mumların penceresinin dibinde, mumların arkasında durur; ayrı yer ayırmaz, kendi ölçeği vardır (fiyatı yukarı-aşağı kaydırınca yerinde kalır, mumlar üstünden geçer). Yüksekliği hacmin ayarlarında **Yükseklik (%)** ile değişir (varsayılan %20, 5–60).
+  - Alt pencerelerin (RSI, MACD…) üstündeki ayırıcı çizgi tutulup yukarı-aşağı sürüklenir: pencere büyür / küçülür; en alta çekince katlanır (yalnızca adı kalır), yukarı çekince açılır; ayırıcıya çift dokununca varsayılan boyuna döner. Telefonda ayırıcının ortasında küçük bir tutamak görünür, fareyle üstüne gelince imleç değişir. Yükseklikler grafik yüksekliğine oranla cihazda saklanır (`<gösterge anahtarı>.pf`).
+  - Yakınlaştırma düğmeleri mum penceresinin altında durur, alt pencereleri kapatmaz.
   - Çizimler `{ type, pts: [[zaman, fiyat], …] }` biçiminde saklanır; eski kayıtlar (a / b / p) açılırken bu biçime çevrilir.
   - Gösterge satırlarının yalnızca düğmeleri dokunuşu alır; değer yazılarının üstünden de grafik kaydırılır ve çizilir. Çizim ipucu grafiğin üstünde durur (sayfayı aşağı itmez). Ekran görüntüsünde seçim noktaları görünmez.
 - Telefon yan çevrilince grafik sayfası kendiliğinden tam ekran olur (üst çubuk tek satır, sağa kayar); dik tutunca geri döner. Tam ekrandan çıkış düğmesi her zaman görünür. Kısa grafikte gösterge satırları fiyat alanının %42'sinden fazlasını kaplayacaksa kendiliğinden gizli başlar.
@@ -194,7 +200,8 @@ python3 tools/check_hours.py /tmp/hours tr,ar,en    # piyasa saatleri: seanslar,
 python3 tools/check_seans.py /tmp/seans tr,ar,en    # grafikte gösterge satırlarını gizleme oku ve seans şeritleri
 python3 tools/check_pinch.py                        # iki parmakla yakınlaştırma / kaydırma ve fare tekerleği (gerçek dokunma olaylarıyla)
 python3 tools/check_draw.py /tmp/draw tr            # çizimler: bas-sürükle-bırak, seçme, taşıma, uçlar, sil, geri al, ok, yazı; tek parmak ölçek ve serbest kaydırma
-python3 tools/check_tools.py /tmp/tools             # çizim araçları penceresi, 29 aracın hepsi parmakla, geri al, mıknatıs, gizle, favori çubuğu (sürükle, sakla), 15 dil
+python3 tools/check_tools.py /tmp/tools             # çizim araçları penceresi, 29 aracın hepsi parmakla, geri al, mıknatıs, gizle, favori çubuğu (sürükle, sakla),
+                                                    # hacim mumların penceresinde, alt pencere katla / büyüt / sakla, 375 px araç satırı, piyasa penceresi, 15 dil
 python3 tools/check_nav.py                          # üst menü 15 dilde 861–1280 px genişlikte tek satıra sığıyor mu
 python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
@@ -228,6 +235,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.10 | Challenge Lab "Yakında" penceresi (sınava giriş ücretli olacak); ayrıntılı değerlendirme her yerde gizli; Lab notu ve yol haritası buna göre | Hazır |
 | V4.11 | Sahip modu (sahibe her şey açık, ödemesiz); sosyal medya bağlantıları; haber kaynağı yalnızca Cointelegraph | Hazır |
 | V4.12 | Soldan açılan çizim araçları penceresi: 29 araç (kanal, Fibonacci uzatma / zaman, Gann, Elliott, XABCD, elips, üçgen, fırça, işaretler, ölçüm, uzun / kısa pozisyon); mıknatıs, gizle / göster; sürüklenebilir favori çubuğu | Hazır |
+| V4.13 | Hacim mumların penceresine biner (yer ayırmaz, yüksekliği ayarlanır); alt pencereler ayırıcıdan sürüklenip büyür / küçülür / katlanır; telefonda araç satırı tek satır, tam ekran düğmesi hep görünür; piyasa penceresinde de çizim araçları | Hazır |
 | V5 | Ücretli bölüm: hak sınava girişte kullanılacak (yapılacak); erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Ödeme yolu, vergi kaydı ve Binance veri izni netleşince |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

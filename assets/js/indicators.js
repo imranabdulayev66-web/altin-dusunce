@@ -416,7 +416,7 @@
         return { segs };
       } },
     // ---------------- hacim ----------------
-    vol: { cat: 'vol', abbr: 'Vol', pane: 'vol', help: 'hacim', inputs: [BOOL('showMa', true), LEN(20, 'maLen'), MAT('SMA')],
+    vol: { cat: 'vol', abbr: 'Vol', pane: 'vol', help: 'hacim', inputs: [BOOL('showMa', true), LEN(20, 'maLen'), MAT('SMA'), NUM('hPct', 20, 5, 60, 1)],
       plots: [H('v', '#40de9a', 'vol', 'Vol'), L('ma', '#eab654', { w: 1.4, lab: 'pl.ma' })], fmt: 'vol',
       calc: (R, p) => { const v = R.map(k => k.v || 0); return { v, ma: p.showMa ? maBy(p.maType, v, p.maLen) : nulls(R.length) }; } },
     vp: { cat: 'vol', abbr: 'VP', pane: 'price', kind: 'vp', inputs: [LEN(24, 'rows', 6, 120), LEN(70, 'va', 10, 95)],

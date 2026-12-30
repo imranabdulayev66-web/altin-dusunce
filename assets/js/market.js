@@ -163,6 +163,7 @@
 
   /* ---------- Grafik penceresi ---------- */
   let dlgChart = null, dlgTools = null, dlgSym = null;
+  const DKEY = 'ad.term.draw.';                                     // grafik sayfasının çizim anahtarı
   async function loadChart(iv) {
     AD.$$('#mk-iv [data-iv]').forEach(b => b.classList.toggle('btn-glass', b.dataset.iv === iv));
     dlgChart.setData([]); dlgChart.setTool(null); dlgChart.setDrawings([]);
@@ -183,9 +184,12 @@
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
     if (!dlgChart) {
       dlgChart = new AD.Chart($('#mk-chart'), { space: 8, touchAll: true });   // grafiğin üstünde bütün dokunuşlar grafiğin; pencere dışarıdan kaydırılır
-      dlgTools = AD.chartTools(dlgChart, { bar: $('#mk-tools'), wrap: $('#mk-cv'), full: d });
+      // grafik sayfasındaki aynı çizim araçları penceresi ve favori çubuğu; çizimler grafik sayfasıyla ortak saklanır (aynı sembolde ikisinde de görünür)
+      dlgTools = AD.chartTools(dlgChart, { bar: $('#mk-tools'), wrap: $('#mk-cv'), full: d, panel: true, undo: true,
+        onDraw: list => { if (!AD.store.set(DKEY + dlgSym, list || [])) AD.store.set(DKEY + dlgSym, (list || []).slice(-40)); } });
       d.addEventListener('close', () => { dlgTools.setFull(false); dlgChart.setTool(null); });
     }
+    dlgChart.setDrawings(AD.store.get(DKEY + s, []));
     loadChart('1h');
   }
 

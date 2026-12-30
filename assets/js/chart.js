@@ -55,6 +55,7 @@
     prng: 2, drng: 2, meas: 2, long: 1, short: 1
   };
   const isTool = k => Object.prototype.hasOwnProperty.call(DTOOL, k);
+  const PANE_MIN = 22, PANE_SHOW = 30;                             // katlanmış alt pencere (yalnızca adı) ve çizginin çizildiği en küçük yükseklik
   const NEED = ty => (ty === 'long' || ty === 'short' ? 3 : DTOOL[ty] || 0);   // kayıttaki nokta sayısı (fırçada 0: en az iki)
   const BRUSH_MAX = 400;
   const BOXY = { rect: 1, ell: 1, gbox: 1, prng: 1, drng: 1, meas: 1 };      // dört köşesinden tutulan araçlar
@@ -154,7 +155,7 @@
       this.ctx = canvas.getContext('2d');
       this.o = Object.assign({ volume: true, interactive: true, axisW: 'auto', timeH: 22, minSpace: 1, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
         wheelZoom: false, touchAll: false, countdown: false, type: 'candle',
-        onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null, onSel: null }, opt || {});
+        onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null, onSel: null, onPanes: null }, opt || {});
       this.type = TYPES.indexOf(this.o.type) >= 0 ? this.o.type : 'candle';
       this.data = []; this.ver = 0; this.visible = null;
       this.offset = 0;                     // sağ kenardan geriye kaç mum kaydırıldı (kesirli olabilir)
@@ -176,6 +177,9 @@
       this.kin = 0; this.anim = 0; this.rq = 0; this.lp = 0; this.lpFired = false;
       this.full = false; this.hold = 0; this._holdFx = null; this._autoR = null;
       this._aw = 0; this._dec = null; this._hl = null; this._subW = 0; this._lblW = 0;
+      this.paneF = {};                     // alt pencerelerin kullanıcının ayarladığı yüksekliği (grafik yüksekliğine oranla), gösterge kimliğiyle
+      this._sepOn = -1; this._sepHover = -1; this._sepTap = null;
+      this.coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       ALL.add(this);
       this.active = this.o.wheelZoom === true;
       this.needAt = -1; this.scrolled = null; this.manual = null;
@@ -541,6 +545,48 @@
       this.req();
     }
 
+    /* ---------- alt pencerelerin yüksekliği ----------
+       Ayırıcıdan sürükleyerek alt pencere büyür / küçülür; en alta çekince katlanır (yalnızca adı kalır), yukarı çekince açılır.
+       Ayırıcıya çift dokununca o pencere varsayılan yüksekliğine döner. Yükseklikler grafik yüksekliğine oranla saklanır. */
+    setPaneF(obj) {
+      this.paneF = {};
+      if (obj && typeof obj === 'object') for (const k of Object.keys(obj)) { const v = +obj[k]; if (fin(v) && v > 0 && v < 1) this.paneF[k] = v; }
+      this.draw();
+    }
+    _mainMin(ph) { return Math.max(60, Math.round(ph * 0.18)); }
+    _sepAt(x, y, touch) {
+      const L = this.L; if (!L || !L.panes || !L.panes.length) return -1;
+      let best = -1, bd = (touch ? 14 : 5) + 0.01;
+      L.panes.forEach((pn, j) => { const d = Math.abs(y - (pn.y0 - L.gap / 2)); if (d < bd) { bd = d; best = j; } });
+      return best;
+    }
+    _sepMove(dg, dy) {
+      const L = this.L, P = L.panes, j = dg.sep, h0 = dg.h0, ph = L.ph, gap = L.gap;
+      if (!P[j] || P.length !== h0.length) return;
+      // sürükleme başlarken bütün pencerelerin o anki yüksekliği sabitlenir: biri değişince ötekiler yerinden oynamaz
+      if (!dg.fixed) { dg.fixed = true; P.forEach((pn, k) => { this.paneF[pn.id] = h0[k] / ph; }); }
+      let hj = h0[j] - dy;
+      if (j === 0) {
+        const others = h0.reduce((t, h, k) => t + (k ? h + gap : 0), 0);
+        hj = clampN(hj, PANE_MIN, Math.max(PANE_MIN, ph - this._mainMin(ph) - gap - others));
+      } else hj = clampN(hj, PANE_MIN, h0[j] + h0[j - 1] - PANE_MIN);
+      if (hj < PANE_MIN + 10) hj = PANE_MIN;                        // en alta yakın bırakınca katlanır
+      if (j > 0) { let ha = h0[j] + h0[j - 1] - hj; if (ha < PANE_MIN + 10) { ha = PANE_MIN; hj = h0[j] + h0[j - 1] - PANE_MIN; } this.paneF[P[j - 1].id] = ha / ph; }
+      this.paneF[P[j].id] = hj / ph;
+    }
+    _sepReset(j) {
+      const L = this.L, pn = L && L.panes[j]; if (!pn) return;
+      delete this.paneF[pn.id];
+      if (j > 0) delete this.paneF[L.panes[j - 1].id];
+      this._panesChanged(); this.draw();
+    }
+    _panesChanged() {
+      if (!this.o.onPanes) return;
+      const ids = new Set(this.studies.map(s => s.id)), out = {};
+      for (const k of Object.keys(this.paneF)) if (ids.has(k)) out[k] = Math.round(this.paneF[k] * 10000) / 10000;
+      this.o.onPanes(out);
+    }
+
     /* ---------- görünüm ---------- */
     count() { return this.visible == null ? this.data.length : Math.min(this.visible, this.data.length); }
     resetView() { this.stopMotion(); this.offset = 0; this.space = this.o.space; this.autoY = true; this.fixY = null; this.yZoom = 1; this.yShift = 0; this.draw(); }
@@ -651,7 +697,15 @@
         this.lpFired = false;
         cancelLp(); cancelHold();
         const L = this.L;
-        if (this.ptr.size === 1) {
+        let sj = this.ptr.size === 1 && L ? this._sepAt(p.x, p.y, touch) : -1;
+        // mum penceresinin dibinde bir çizimin ucu / gövdesi varsa önce o tutulur (ayırıcı onun altında kalır)
+        if (sj >= 0 && p.y <= L.mainH && !this.tool && this._hitDraw(p.x, p.y, touch)) sj = -1;
+        if (sj >= 0 && !(this.tool && p.x <= L.pw && p.y <= L.mainH)) {
+          // pencere ayırıcısı: yukarı-aşağı sürükleyince alt pencere büyür / küçülür
+          this.hover = -1;
+          this.drag = { x: p.x, y: p.y, moved: false, mode: 'sep', touch, all, held: false, block: true, axis: null, scrub: false, sep: sj, h0: L.panes.map(q => q.y1 - q.y0), hist: [] };
+          this._sepOn = sj; this.req();
+        } else if (this.ptr.size === 1) {
           const onAxis = !!(L && p.x > L.pw && p.y < L.mainH), onTime = !!(L && p.y > L.ph);
           if (this.tool && L && p.x <= L.pw && p.y <= L.mainH) {
             // çizim aracı: basılan yer ilk nokta; parmak (fare) kaldırılmadan sürüklenince ikinci nokta onu izler, bırakınca çizim biter
@@ -742,6 +796,12 @@
           return;
         }
         const dg = this.drag;
+        if (dg && this.ptr.size === 1 && dg.mode === 'sep') {
+          if (!this.ptr.has(e.pointerId)) return;
+          if (!dg.moved && Math.abs(p.y - dg.y) > (dg.touch ? 3 : 1)) { dg.moved = true; cancelLp(); cancelHold(); }
+          if (dg.moved) { this._sepMove(dg, p.y - dg.y); this.req(); }
+          return;
+        }
         if (dg && this.ptr.size === 1 && (dg.mode === 'draw' || dg.mode === 'move')) {
           if (!this.ptr.has(e.pointerId)) return;
           if (!dg.moved && Math.hypot(p.x - dg.x, p.y - dg.y) > (dg.touch ? 4 : 2)) {
@@ -791,6 +851,10 @@
         if (e.pointerType === 'mouse' && !dg) {
           this.hx = p.x; this.hy = p.y;
           const L = this.L, inPlot = !!(L && p.x <= L.pw && p.y <= L.mainH);
+          let sh = L ? this._sepAt(p.x, p.y, false) : -1;
+          if (sh >= 0 && inPlot && !this.tool && this._hitDraw(p.x, p.y, false)) sh = -1;
+          if (sh !== this._sepHover) { this._sepHover = sh; this.req(); }
+          if (sh >= 0 && !(this.tool && inPlot)) { this.hover = -1; this.pp = null; this.guide = null; cv.style.cursor = 'row-resize'; this.req(); return; }
           if (this.tool) {
             // araç seçili: imleç noktanın düşeceği yeri yardımcı çizgilerle gösterir
             this.hover = -1; this.pp = inPlot ? p : null;
@@ -807,6 +871,16 @@
       });
       const end = e => {
         const p = local(e), d = this.drag;
+        if (d && d.mode === 'sep' && this.ptr.has(e.pointerId)) {
+          this.ptr.delete(e.pointerId); this.drag = null; this._sepOn = -1;
+          if (d.moved) this._panesChanged();
+          else {                                                    // ayırıcıya çift dokunuş: varsayılan yükseklik
+            const t = now(), q = this._sepTap;
+            if (q && q.j === d.sep && t - q.t < 380) { this._sepTap = null; this._sepReset(d.sep); return; }
+            this._sepTap = { j: d.sep, t };
+          }
+          this.req(); return;
+        }
         if (d && (d.mode === 'draw' || d.mode === 'move') && this.ptr.size === 1 && this.ptr.has(e.pointerId)) {
           cancelLp(); cancelHold();
           this.ptr.delete(e.pointerId); this.drag = null;
@@ -833,6 +907,7 @@
         const d = this.drag;
         if (d && d.mode === 'draw') { this.dp = null; this.guide = null; this.req(); }
         if (d && d.mode === 'move') { this.guide = null; if (d.moved) this._drawChanged(); this.req(); }
+        if (d && d.mode === 'sep') { this._sepOn = -1; if (d.moved) this._panesChanged(); this.req(); }
         const hadPinch = !!this.pinch;
         this.ptr.delete(e.pointerId); if (this.ptr.size < 2) this.pinch = null;
         if (hadPinch && this.ptr.size === 1) this._resume();
@@ -851,7 +926,7 @@
       const host = cv.parentElement || cv;
       ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => host.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
       if (host !== cv) host.addEventListener('touchstart', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
-      cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !this.drag) { this.hover = -1; this.pp = null; this.guide = null; cv.style.cursor = ''; this.active = this.o.wheelZoom === true; this.req(); } });
+      cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !this.drag) { this.hover = -1; this.pp = null; this.guide = null; this._sepHover = -1; cv.style.cursor = ''; this.active = this.o.wheelZoom === true; this.req(); } });
       cv.addEventListener('contextmenu', e => { if (this.lpFired || this.lp) e.preventDefault(); });
       cv.addEventListener('wheel', e => {
         if (!(this.o.wheelZoom === true || this.active || e.ctrlKey || e.metaKey)) { if (this.o.onWheelHint) this.o.onWheelHint(); return; }
@@ -944,7 +1019,10 @@
         }
         if (best) return best;
       }
-      if (L.volArea && y >= L.volArea.y0 && y <= L.volArea.y1 && L.volArea.id) return L.volArea.id;
+      if (L.volArea && L.volArea.id && L.volArea.h && y >= L.volArea.y0 - 4 && y <= L.volArea.y1 && x <= L.pw) {
+        const i = Math.round(fi);                                   // hacim mumların arkasında: yalnızca çubuğun kendisine dokununca
+        if (i >= 0 && i < this.data.length && y >= L.volArea.y1 - L.volArea.h(i) - 4) return L.volArea.id;
+      }
       for (const pn of L.panes) {
         if (y < pn.y0 || y > pn.y1 || !pn.yf) continue;
         const s = this.studies.find(q => q.id === pn.id); if (!s || s.hide) return null;
@@ -1012,21 +1090,29 @@
       let subH = cnt ? clampN(Math.round(ph * (cnt === 1 ? 0.23 : cnt === 2 ? 0.19 : 0.16)), 40, 170) : 0;
       const minMain = ph < 320 ? ph * 0.6 : Math.max(150, ph * 0.4);   // kısa grafikte (yatay telefon) fiyat penceresi ezilmesin
       if (cnt && ph - cnt * (subH + gap) < minMain) subH = Math.max(30, Math.floor((ph - minMain) / cnt) - gap);
-      const mainH = ph - cnt * (subH + gap);
+      // kullanıcı ayırıcıyı sürükleyerek bir pencerenin yüksekliğini değiştirdiyse o kullanılır (katlanmış pencere yalnızca adını gösterir)
+      const minMainU = this._mainMin(ph);
+      let hs = subSt.map(a => { const f = this.paneF[a.s.id]; return fin(f) ? Math.max(PANE_MIN, Math.round(f * ph)) : subH; });
+      let over = minMainU - (ph - hs.reduce((t, h) => t + h + gap, 0));
+      if (over > 0) {                                               // sığmıyorsa katlanmamış pencereler orantılı küçülür
+        const flex = hs.map(h => Math.max(0, h - PANE_MIN)), fs = flex.reduce((t, v) => t + v, 0);
+        if (fs > 0) hs = hs.map((h, j) => Math.max(PANE_MIN, Math.round(h - Math.min(over, fs) * flex[j] / fs)));
+      }
+      const mainH = ph - hs.reduce((t, h) => t + h + gap, 0);
 
       // Heikin Ashi değerleri (yalnızca o tür seçiliyse)
-      let hs = null;
+      let hk = null;
       if (this.type === 'heikin' && I) {
         const key = this.ver + '|' + this.data.length;
         if (this.haKey !== key) { this.ha = I.heikin(this.data); this.haKey = key; }
-        hs = this.ha;
+        hk = this.ha;
       }
       const lineT = this.type === 'line' || this.type === 'area';
       // görünen aralıkta en yüksek / en düşük (göstergeler ve fiyat çizgileri dahil)
       let hi = -Infinity, lo = Infinity;
       for (let i = start; i <= end; i++) {
         const k = this.data[i];
-        const a = hs ? hs.h[i] : lineT ? k.c : k.h, b = hs ? hs.l[i] : lineT ? k.c : k.l;
+        const a = hk ? hk.h[i] : lineT ? k.c : k.h, b = hk ? hk.l[i] : lineT ? k.c : k.l;
         if (a > hi) hi = a; if (b < lo) lo = b;
       }
       const dHi = hi, dLo = lo;                                     // yalnızca mumlar: elle ölçekte bunlar ekranda kalmalı
@@ -1086,13 +1172,15 @@
         }
       }
       hi = itf(tHi); lo = itf(tLo);
-      const volH = volSt ? Math.round(mainH * 0.17) : 0;
-      const top = 8, priceH = mainH - volH - top - (volH ? 6 : 0) - SH;
+      const top = 8, priceH = mainH - top - SH;
+      // hacim mumların penceresinin dibinde, mumların arkasında durur: yer ayırmaz, kendi ölçeği vardır (fiyatı kaydırınca yerinde kalır)
+      const volH = volSt ? Math.round(priceH * clampN((fin(+volSt.q.hPct) ? +volSt.q.hPct : 20) / 100, 0.05, 0.6)) : 0, vb = top + priceH;
       const yOf = p => top + (tHi - tf(p)) / (tHi - tLo) * priceH;
       const pOf = y => itf(tHi - (y - top) / priceH * (tHi - tLo));
       const base = ym === 'pct' ? (this.data[start] && this.data[start].c) || this.data[n - 1].c : null;   // yüzde ölçeğinin sıfırı
-      const panes = subSt.map((a, j) => { const y0 = mainH + gap + j * (subH + gap); return { id: a.s.id, a, y0, y1: y0 + subH }; });
-      const L = this.L = { start, end, R, pw, ph, top, priceH, mainH, hi, lo, th: tHi, tl: tLo, bh: tf(dHi), bl: tf(dLo), ym, base, xOf, yOf, pOf, panes, volArea: volSt ? { id: volSt.s.id, y0: mainH - volH, y1: mainH } : null, vp: null,
+      let yAcc = mainH;
+      const panes = subSt.map((a, j) => { const y0 = yAcc + gap, y1 = y0 + hs[j]; yAcc = y1; return { id: a.s.id, a, y0, y1, mini: hs[j] < PANE_SHOW }; });
+      const L = this.L = { start, end, R, pw, ph, top, priceH, mainH, gap, hi, lo, th: tHi, tl: tLo, bh: tf(dHi), bl: tf(dLo), ym, base, xOf, yOf, pOf, panes, volArea: volSt ? { id: volSt.s.id, y0: vb - volH, y1: vb, h: null } : null, vp: null,
         sess: SH ? { id: sess.id, y0: top + priceH + 2, y1: top + priceH + SH } : null };
 
       // ızgara + fiyat ekseni
@@ -1162,7 +1250,7 @@
         const x = Math.round(xOf(vl.index) - sp / 2) + 0.5;
         ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = vl.color || C.gold; ctx.globalAlpha = 0.7;
         ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, mainH); ctx.stroke(); ctx.restore();
-        if (vl.label) { ctx.fillStyle = vl.color || C.gold; ctx.textAlign = 'left'; ctx.fillText(vl.label, x + 5, mainH - volH - 8); }
+        if (vl.label) { ctx.fillStyle = vl.color || C.gold; ctx.textAlign = 'left'; ctx.fillText(vl.label, x + 5, vb - volH - 8); }
       }
       const bw = Math.max(1, sp * 0.68);
       const path = (arr, yf, sh) => {
@@ -1218,12 +1306,13 @@
         let vmax = 0;
         for (let i = start; i <= end; i++) { if (va[i] > vmax) vmax = va[i]; if (stM.on && fin(ma[i]) && ma[i] > vmax) vmax = ma[i]; }
         if (vmax > 0) {
-          const y0 = mainH - volH, vy = v => mainH - v / vmax * (volH - 2);
+          const y0 = vb - volH, vy = v => vb - v / vmax * (volH - 2);
+          L.volArea.h = i => (va[i] || 0) / vmax * (volH - 2);       // dokunulan hacim çubuğu (ayarlarını açmak için)
           ctx.save(); ctx.beginPath(); ctx.rect(0, y0, pw, volH); ctx.clip();
           if (stV.on) for (let i = start; i <= end; i++) {
             const k = this.data[i], h = Math.max(1, (va[i] || 0) / vmax * (volH - 2));
             ctx.fillStyle = k.c >= k.o ? C.volUp : C.volDown;
-            ctx.fillRect(Math.round(xOf(i) - bw / 2), mainH - h, Math.max(1, Math.round(bw)), h);
+            ctx.fillRect(Math.round(xOf(i) - bw / 2), vb - h, Math.max(1, Math.round(bw)), h);
           }
           if (stM.on && volSt.q.showMa) line(ma, stM.c, stM.w, null, vy, 0);
           ctx.restore();
@@ -1307,7 +1396,7 @@
         const bars = this.type === 'bars', tick = Math.max(2, Math.round(bw / 2));
         for (let i = start; i <= end; i++) {
           const k = this.data[i];
-          const o = hs ? hs.o[i] : k.o, c = hs ? hs.c[i] : k.c, h = hs ? hs.h[i] : k.h, l = hs ? hs.l[i] : k.l;
+          const o = hk ? hk.o[i] : k.o, c = hk ? hk.c[i] : k.c, h = hk ? hk.h[i] : k.h, l = hk ? hk.l[i] : k.l;
           const x = Math.round(xOf(i)), col = c >= o ? C.up : C.down;
           ctx.strokeStyle = col; ctx.fillStyle = col;
           if (bars) {
@@ -1680,10 +1769,19 @@
       let subW = 0;
       const hv = this.hover >= start && this.hover <= end ? this.hover : -1;
       const at = hv >= 0 ? hv : n - 1;
+      panes.forEach((pn, j) => {
+        // ayırıcı: tutup yukarı-aşağı sürükleyince pencere büyür / küçülür (en alta çekince katlanır, yalnızca adı kalır)
+        const sy = Math.round(pn.y0 - gap / 2) + 0.5, on = this._sepOn === j || this._sepHover === j;
+        ctx.strokeStyle = on ? 'rgba(234,182,84,0.75)' : C.sep; ctx.lineWidth = on ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke(); ctx.lineWidth = 1;
+        if (on || this.coarse || this.lastTouch) {
+          ctx.save(); ctx.fillStyle = on ? C.gold : 'rgba(234,182,84,0.42)';
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(pw / 2 - 17, sy - 2, 34, 4, 2); else ctx.rect(pw / 2 - 17, sy - 2, 34, 4); ctx.fill(); ctx.restore();
+        }
+      });
       for (const pn of panes) {
         const a = pn.a, { y0, y1 } = pn, h = y1 - y0;
-        ctx.strokeStyle = C.sep; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(0, y0 - gap / 2 + 0.5); ctx.lineTo(W, y0 - gap / 2 + 0.5); ctx.stroke();
+        if (pn.mini) { pn.yf = null; pn.inv = null; pn.fmt = v => NF(2).format(v); continue; }   // katlanmış: çizgiler çizilmez, adı görünür
         const lvls = (a.s.lv || a.m.levels || []).filter(fin);
         let mn, mx;
         if (a.m.range) { mn = a.m.range[0]; mx = a.m.range[1]; }
@@ -1829,7 +1927,11 @@
       if (this.o.axisW === 'auto' && aw < 130 && Math.ceil(Math.max(subW, lblW) + (FS <= 11 ? 12 : 16)) > aw) this.req();
       // görünüm değişti mi (araç çubuğundaki "son muma git" düğmesi için)
       const scrolled = this.offset > 1.5, manual = !this.autoY;
-      if (this.o.onView && (scrolled !== this.scrolled || manual !== this.manual)) { this.scrolled = scrolled; this.manual = manual; this.o.onView({ scrolled, manual }); }
+      // yakınlaştırma düğmelerinin yeri: en alttaki açık pencerenin dibi (katlanmış pencerelerin adını kapatmasın)
+      let yb = ph;
+      for (let j = panes.length - 1; j >= 0 && panes[j].mini; j--) yb = panes[j].y0 - gap;
+      const bot = Math.round(H - yb);
+      if (this.o.onView && (scrolled !== this.scrolled || manual !== this.manual || bot !== this._bot)) { this.scrolled = scrolled; this.manual = manual; this._bot = bot; this.o.onView({ scrolled, manual, bot }); }
     }
     /* Fiyat ölçeğinin genişliği: sabit sayı ya da 'auto' (en uzun fiyat etiketi + boşluk; küçük değişimlerde titremez) */
     _axisW(ctx, n) {

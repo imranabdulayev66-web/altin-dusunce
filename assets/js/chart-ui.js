@@ -348,6 +348,7 @@
       }
       box.innerHTML = html;
       if (refocus) { refocus = false; const b = box.querySelector('.lg-tog'); if (b) b.focus(); }
+      wrap.dispatchEvent(new Event('ad-legend'));                  // favori çubuğu (yeri saklanmamışsa) gösterge düğmesinin yanına yerleşsin
     }
     chart.o.onFrame = f => {
       if (!f) { box.innerHTML = ''; sig = ''; return; }
@@ -514,6 +515,9 @@
       return list.filter(s => s && I.CAT[s.type]).map(norm1);
     }
     let studies = load();
+    // alt pencerelerin elle ayarlanan yüksekliği (ayırıcıdan sürükleyerek) cihazda saklanır
+    chart.o.onPanes = f => { if (AD.store) { AD.store.set(KEY + '.pf', f); save(); } };
+    chart.setPaneF(AD.store ? AD.store.get(KEY + '.pf', {}) : {});
     let saveT = 0;
     const save = () => { clearTimeout(saveT); saveT = 0; if (AD.store) AD.store.set(KEY, { v: 2, list: studies }); };
     const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
@@ -667,17 +671,19 @@
       const float = () => { if (favBar.parentNode !== card) card.appendChild(favBar); favBar.classList.remove('dock'); favBar.classList.add('float'); };
       function place() {
         const p = pos[modeK()];
+        if (p === 'dock') { dock(); return; }                      // kullanıcı araç satırına koydu: sığmasa da orada kalır (satır kayar)
         if (!p || !isFinite(p.x) || !isFinite(p.y)) {
           dock();
-          // araç satırı yana kayan tek satırsa (yan çevrilmiş telefonda tam ekran) ve tutamak görünmüyorsa: çubuk grafiğin altında,
-          // yakınlaştırma düğmelerinin yanında durur (yeri saklanmaz; sürükleyince saklanır)
+          // çubuk araç satırına sığmıyorsa (telefonda satır yana taşar, tam ekran düğmesi görünmez olur) ya da tutamak görünmüyorsa:
+          // çubuk grafiğin sol üstünde, gösterge listesi düğmesinin yanında durur (yeri saklanmaz; sürükleyince saklanır)
           const g = favBar.querySelector('.dt-grip'), cr = card.getBoundingClientRect();
           const gr = g && !favBar.hidden ? g.getBoundingClientRect() : null;
-          if (gr && gr.width && (gr.left < cr.left || gr.right > cr.right || gr.top < cr.top || gr.bottom > cr.bottom)) {
+          const spill = !favBar.hidden && bar.scrollWidth > bar.clientWidth + 1;
+          if (gr && gr.width && (spill || gr.left < cr.left || gr.right > cr.right || gr.top < cr.top || gr.bottom > cr.bottom)) {
             float();
-            const c = pad(card), z = zoomBox && zoomBox.getBoundingClientRect(), w = o.wrap.getBoundingClientRect();
-            if (z && z.width) put(z.right - c.x + 8, z.top - c.y + (z.height - favBar.offsetHeight) / 2);
-            else put(w.left - c.x + 8, w.bottom - c.y - favBar.offsetHeight - 28);
+            const c = pad(card), w = o.wrap.getBoundingClientRect(), tg = o.wrap.querySelector('.lg-tog'), t = tg && tg.getBoundingClientRect();
+            if (t && t.width) put(t.right - c.x + 8, t.top - c.y + (t.height - favBar.offsetHeight) / 2);
+            else put(w.left - c.x + 8, w.top - c.y + 30);
           }
           return;
         }
@@ -719,7 +725,7 @@
         if (!drag || e.pointerId !== drag.id) return;
         const d = drag; drag = null; favBar.classList.remove('drag');
         if (!d.live) return;
-        if (e.type === 'pointerup' && overBar(e.clientX, e.clientY)) { delete pos[modeK()]; dock(); }   // araç satırına bırakıldı: yerine oturur
+        if (e.type === 'pointerup' && overBar(e.clientX, e.clientY)) { pos[modeK()] = 'dock'; dock(); }   // araç satırına bırakıldı: yerine oturur
         else if (d.at) pos[modeK()] = d.at;
         sset(POS_KEY, pos);
         setTimeout(() => { moved = false; }, 0);
@@ -730,11 +736,11 @@
         if (moved) return;
         const b = e.target.closest('[data-fav]'); if (b) pick(b.dataset.fav);
       });
-      favBar.addEventListener('dblclick', e => { if (e.target.closest('.dt-grip')) { delete pos[modeK()]; sset(POS_KEY, pos); dock(); } });
+      favBar.addEventListener('dblclick', e => { if (e.target.closest('.dt-grip')) { pos[modeK()] = 'dock'; sset(POS_KEY, pos); dock(); } });
       favBar.addEventListener('keydown', e => {                    // tutamak klavyeyle de taşınır: oklar (Shift ile daha hızlı), Home: araç satırına
         if (!e.target.closest('.dt-grip')) return;
         const st = e.shiftKey ? 40 : 10, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
-        if (e.key === 'Home') { e.preventDefault(); delete pos[modeK()]; sset(POS_KEY, pos); dock(); try { favBar.querySelector('.dt-grip').focus(); } catch (err) { /* yok */ } return; }
+        if (e.key === 'Home') { e.preventDefault(); pos[modeK()] = 'dock'; sset(POS_KEY, pos); dock(); try { favBar.querySelector('.dt-grip').focus(); } catch (err) { /* yok */ } return; }
         if (!dx && !dy) return;
         e.preventDefault();
         const c = pad(card), br = favBar.getBoundingClientRect();
@@ -765,6 +771,12 @@
       // yazı tipleri yüklenince üst satırdaki düğmeler genişler: araç satırındaki çubuğun görünüp görünmediği yeniden ölçülür
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!drag) place(); });
       window.addEventListener('load', () => { if (!drag) place(); });
+      // varsayılan yerdeyken gösterge listesi değişince (satır eklenir, değerler uzar) çubuk da düğmenin yanında kalır
+      const lgRO = window.ResizeObserver ? new ResizeObserver(() => { if (!drag && !pos[modeK()]) place(); }) : null;
+      o.wrap.addEventListener('ad-legend', () => {
+        if (lgRO) { lgRO.disconnect(); const m = o.wrap.querySelector('.lg-main'); if (m) lgRO.observe(m); }
+        if (!drag && !pos[modeK()]) place();
+      });
       renderFav(); sync();
       return { toggle: () => setOpen(!open), close: () => setOpen(false), isOpen: () => open, sync, place, pick, favs: () => favs.slice(), bar: favBar, panel };
     })();
@@ -772,6 +784,7 @@
       if (!zoomBox) return;
       zoomBox.querySelector('[data-z="latest"]').hidden = !st.scrolled;
       zoomBox.querySelector('[data-z="reset"]').classList.toggle('on', st.manual);
+      if (st.bot != null) zoomBox.style.bottom = (st.bot + 6) + 'px';  // katlanmış alt pencerelerin üstünde: adlarını kapatmaz
     };
     chart.o.onWheelHint = () => {
       if (!toastEl) return;

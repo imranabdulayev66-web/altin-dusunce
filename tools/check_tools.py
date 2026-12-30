@@ -9,7 +9,11 @@
 - yıldız aracı favori çubuğuna ekler, çubuktan araç seçilir; çubuk tutamağından sürüklenip bırakılır, yeri saklanır
   (normal ve tam ekran ayrı), araç satırına geri bırakınca yerine oturur; çubuğu sürüklerken grafik kaymaz;
 - eski biçimli kayıtlar (a / b / p) yeni biçime çevrilir; çizimler yenileyince geri gelir;
-- 15 dilde pencerede adlar kesilmez, düğmeler taşmaz; Arapçada pencere sağdan (başlangıç tarafından) açılır.
+- 15 dilde pencerede adlar kesilmez, düğmeler taşmaz; Arapçada pencere sağdan (başlangıç tarafından) açılır;
+- telefonda (375 px) araç satırı tek satıra sığar, tam ekran düğmesi görünür; favori çubuğu sığmıyorsa grafiğin sol üstünde başlar;
+- hacim mumların penceresinin dibine biner (yer ayırmaz, yüksekliği ayardan değişir); alt pencere (RSI) ayırıcısından sürüklenip
+  katlanır / büyür, yenileyince yerinde kalır, çift dokununca eski boyuna döner, sürüklerken grafik kaymaz; fareyle imleç değişir;
+- piyasa sayfasındaki grafik penceresinde de çizim araçları penceresi var; orada çizilen çizim grafik sayfasında da görünür.
 Kullanım: python3 tools/check_tools.py [çıktı-klasörü]"""
 import sys, json, threading, functools, pathlib
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -214,7 +218,9 @@ def phone(br):
     g1 = page.locator('.dt-fav .dt-grip').bounding_box(); tb = page.locator(BAR).bounding_box()
     tc.drag((g1['x'] + g1['width'] / 2, g1['y'] + g1['height'] / 2), (tb['x'] + tb['width'] * 0.6, tb['y'] + tb['height'] / 2), steps=14); page.wait_for_timeout(80)
     if not page.evaluate(f"document.querySelector('.dt-fav').classList.contains('dock') && document.querySelector('.dt-fav').parentElement === document.querySelector('{BAR}')"): note("telefon: araç satırına bırakınca favori çubuğu yerine oturmadı")
-    if 'n' in json.loads(page.evaluate("localStorage.getItem('ad.dt.pos.gr-tools')") or '{}'): note("telefon: yerine oturunca saklanan yer silinmedi")
+    if json.loads(page.evaluate("localStorage.getItem('ad.dt.pos.gr-tools')") or '{}').get('n') != 'dock': note("telefon: araç satırına koyma seçimi saklanmadı")
+    page.reload(); page.wait_for_timeout(1700); page.evaluate(HELP)
+    if not page.evaluate(f"document.querySelector('.dt-fav').parentElement === document.querySelector('{BAR}')"): note("telefon: yenileyince favori çubuğu araç satırında kalmadı")
     # 11) eski biçimli kayıtlar çevrilir
     old = page.evaluate("""id => { const c = __pick(id), n = c.data.length;
       c.setDrawings([{ type: 't', a: [n - 30, c.data[n - 30].c], b: [n - 10, c.data[n - 10].c] }, { type: 'h', p: c.data[n - 1].c }, { type: 'zz', a: [1, 2], b: [3, 4] }, { type: 'fib', a: [1, 2] }]);
@@ -238,11 +244,11 @@ def landscape(br):
     else:
         e, t_, sl = [q[1] for q in s['dr'][0]['pts']]
         if not (t_ < e < sl): note(f"yatay: kısa pozisyonda hedef altta, stop üstte değil: {t_} {e} {sl}")
-    # tek satırlık kayan üst çubukta favori çubuğu görünmüyorsa grafiğin altında, yakınlaştırma düğmelerinin yanında başlar
+    # tek satırlık kayan üst çubukta favori çubuğu görünmüyorsa grafiğin sol üstünde, gösterge listesi düğmesinin yanında başlar
     g = page.locator('.dt-fav .dt-grip').bounding_box()
     if not g or g['x'] < 0 or g['x'] + g['width'] > 844 or g['y'] + g['height'] > 390: note(f"yatay: favori çubuğunun tutamağı ekranda değil: {g}")
-    zb = page.locator('#gr-cv .ch-zoom').bounding_box(); fb0 = page.locator('.dt-fav').bounding_box()
-    if zb and (fb0['x'] < zb['x'] + zb['width'] or abs((fb0['y'] + fb0['height'] / 2) - (zb['y'] + zb['height'] / 2)) > 3): note(f"yatay: favori çubuğu yakınlaştırma düğmelerinin yanında değil: {fb0} {zb}")
+    lt = page.locator('#gr-cv .lg-tog').bounding_box(); fb0 = page.locator('.dt-fav').bounding_box()
+    if lt and (fb0['x'] < lt['x'] + lt['width'] or abs((fb0['y'] + fb0['height'] / 2) - (lt['y'] + lt['height'] / 2)) > 3): note(f"yatay: favori çubuğu gösterge düğmesinin yanında değil: {fb0} {lt}")
     shot(page, "yatay-1b-cubuk.png")
     # favori çubuğunu "Mum" seçiminin yanına bırak: tam ekranın yeri ayrı saklanır
     ts = page.locator('#gr-type').bounding_box()
@@ -294,6 +300,96 @@ def mouse(br):
     if not page.evaluate(f"document.querySelector('.dt-fav').parentElement === document.querySelector('{BAR}')"): note("fare: çift tıklayınca favori çubuğu yerine oturmadı")
     ctx.close()
 
+PANES = """id => { const c = __pick(id), L = c.L, r = c.cv.getBoundingClientRect();
+  return { panes: L.panes.map(p => ({ id: p.id, h: p.y1 - p.y0, mini: !!p.mini, sep: r.top + p.y0 - L.gap / 2 })), mainH: L.mainH, top: L.top, priceH: L.priceH, ph: L.ph,
+           vol: L.volArea ? { y0: L.volArea.y0, y1: L.volArea.y1 } : null, sess: L.sess, x: r.left, y: r.top, pw: L.pw, off: c.offset, n: c.drawings.length }; }"""
+
+def panes(br):
+    ctx = new_ctx(br, {"width": 375, "height": 812}); page = ctx.new_page(); errs(page, 'pencereler')
+    load(page); tc = Touch(ctx, page)
+    P = lambda: page.evaluate(PANES, CID)
+    # araç satırı telefona sığar, tam ekran düğmesi görünür
+    t = page.evaluate(f"""(() => {{ const b = document.querySelector('{BAR}'), f = b.querySelector('[data-act=full]').getBoundingClientRect(); return [b.scrollWidth, b.clientWidth, f.right, f.left]; }})()""")
+    if t[0] > t[1] + 1 or t[2] > 375 or t[3] < 0: note(f"375 px: araç satırı taşıyor ya da tam ekran düğmesi görünmüyor: {t}")
+    if not page.evaluate("document.querySelector('.dt-fav').classList.contains('float')"): note("375 px: favori çubuğu araç satırını taşırıyor (yüzer başlamalıydı)")
+    # hacim: fiyat penceresinin dibinde, yer ayırmadan
+    q = P()
+    if not q['vol'] or abs(q['vol']['y1'] - (q['top'] + q['priceH'])) > 0.5 or abs(q['priceH'] - (q['mainH'] - q['top'])) > 0.5: note(f"hacim mumların penceresine binmedi: {q}")
+    elif abs((q['vol']['y1'] - q['vol']['y0']) - round(q['priceH'] * 0.2)) > 1: note(f"hacim yüksekliği varsayılan %20 değil: {q['vol']}")
+    page.evaluate("""id => { const c = __pick(id); c.setStudies(c.studies.map(s => s.type === 'vol' ? Object.assign({}, s, { p: Object.assign({}, s.p, { hPct: 40 }) }) : s)); }""", CID)
+    q2 = P()
+    if abs((q2['vol']['y1'] - q2['vol']['y0']) - round(q2['priceH'] * 0.4)) > 1: note(f"hacim yüksekliği ayarı işlemedi: {q2['vol']}")
+    page.evaluate("""id => { const c = __pick(id); c.setStudies(c.studies.map(s => s.type === 'vol' ? Object.assign({}, s, { p: Object.assign({}, s.p, { hPct: 20 }) }) : s)); }""", CID)
+    if not q['panes']: note("RSI penceresi yok (pencere denetimi yapılamadı)"); ctx.close(); return
+    h0 = q['panes'][0]['h']; x = q['x'] + q['pw'] * 0.5
+    # katla: ayırıcıyı en alta çek; grafik kaymaz
+    tc.drag((x, q['panes'][0]['sep']), (x, q['y'] + q['ph'] + 40), steps=12); page.wait_for_timeout(100); q1 = P()
+    if q1['panes'][0]['h'] != 22 or not q1['panes'][0]['mini']: note(f"RSI en alta çekince katlanmadı: {q1['panes'][0]}")
+    if abs(q1['off'] - q['off']) > 1e-6 or q1['n'] != q['n']: note("ayırıcıyı sürüklerken grafik kaydı ya da çizim yapıldı")
+    if q1['mainH'] <= q['mainH']: note("RSI katlanınca mum penceresi büyümedi")
+    pf = json.loads(page.evaluate("localStorage.getItem('ad.term.ind.pf')") or '{}')
+    if not pf: note("pencere yüksekliği saklanmadı")
+    zb = page.locator('#gr-cv .ch-zoom').bounding_box()
+    if zb and abs((zb['y'] + zb['height']) - (q1['y'] + q1['mainH'] - 6)) > 2: note(f"yakınlaştırma düğmeleri katlanmış pencerenin üstünde değil: {zb['y'] + zb['height']:.0f} ~ {q1['y'] + q1['mainH'] - 6:.0f}")
+    shot(page, "pencere-1-katli.png")
+    # aç: yukarı çek
+    tc.drag((x, q1['panes'][0]['sep']), (x, q1['panes'][0]['sep'] - 200), steps=12); page.wait_for_timeout(100); q3 = P()
+    if abs(q3['panes'][0]['h'] - 222) > 2 or q3['panes'][0]['mini']: note(f"RSI yukarı çekince açılmadı: {q3['panes'][0]}")
+    zb = page.locator('#gr-cv .ch-zoom').bounding_box()
+    if zb and abs((zb['y'] + zb['height']) - (q3['y'] + q3['ph'] - 6)) > 2: note("pencere açıkken yakınlaştırma düğmeleri grafiğin altında değil")
+    page.reload(); page.wait_for_timeout(1700); page.evaluate(HELP); q4 = P()
+    if not q4['panes'] or abs(q4['panes'][0]['h'] - q3['panes'][0]['h']) > 2: note(f"yenileyince RSI yüksekliği korunmadı: {q3['panes'][0]['h']} -> {q4['panes'][0]['h'] if q4['panes'] else '-'}")
+    shot(page, "pencere-2-buyuk.png")
+    # çift dokunuş: varsayılan yükseklik
+    sp = q4['panes'][0]['sep']; tc.tap(x, sp); page.wait_for_timeout(120); tc.tap(x, sp); page.wait_for_timeout(150); q5 = P()
+    if abs(q5['panes'][0]['h'] - h0) > 2: note(f"ayırıcıya çift dokununca RSI eski boyuna dönmedi: {q5['panes'][0]['h']} (varsayılan {h0})")
+    if json.loads(page.evaluate("localStorage.getItem('ad.term.ind.pf')") or '{}'): note("çift dokunuştan sonra saklanan yükseklik silinmedi")
+    # fiyatı aşağı itince mumlar hacmin üstüne gelir (kesilmez): fiyat alanı hacmin tabanına kadar
+    if abs(q5['priceH'] - (q5['mainH'] - q5['top'])) > 0.5: note("mumların alanı hacmin önünde kesiliyor")
+    # ayırıcının hemen üstünde bir çizimin ucu varsa önce o tutulur (pencere boyu değişmez)
+    S, X, Y, is_open, open_panel, pick, last, hit, clear, hint = kit(page, tc)
+    clear(); pick('t'); sepY = q5['panes'][0]['sep']
+    tc.drag((X(0.3), Y(0.4)), (X(0.6), sepY - 8)); page.wait_for_timeout(60)
+    e0 = last(); h5 = P()['panes'][0]['h']
+    tc.drag((e0[1][0], e0[1][1]), (e0[1][0], e0[1][1] - 40)); page.wait_for_timeout(60)
+    e1 = last(); h6 = P()['panes'][0]['h']
+    if abs(e1[1][1] - (e0[1][1] - 40)) > 1.6 or h6 != h5: note(f"ayırıcının yanındaki çizim ucu tutulmadı (uç {e0[1][1]:.0f}->{e1[1][1]:.0f}, pencere {h5}->{h6})")
+    ctx.close()
+    # fare: ayırıcının üstünde imleç değişir, sürükleyince boy değişir
+    ctx = new_ctx(br, {"width": 1366, "height": 768}, mobile=False); page = ctx.new_page(); errs(page, 'pencereler-fare')
+    load(page); q = page.evaluate(PANES, CID)
+    if q['panes']:
+        x = q['x'] + q['pw'] * 0.4; sy = q['panes'][0]['sep']
+        page.mouse.move(x, sy - 30); page.mouse.move(x, sy, steps=3); page.wait_for_timeout(60)
+        if page.evaluate("document.getElementById('gr-chart').style.cursor") != 'row-resize': note("fare: ayırıcının üstünde imleç değişmedi")
+        page.mouse.down(); page.mouse.move(x, sy - 80, steps=6); page.mouse.up(); page.wait_for_timeout(80); q1 = page.evaluate(PANES, CID)
+        if abs(q1['panes'][0]['h'] - (q['panes'][0]['h'] + 80)) > 2: note(f"fare: ayırıcı sürüklenince RSI büyümedi: {q['panes'][0]['h']} -> {q1['panes'][0]['h']}")
+    ctx.close()
+
+def market(br):
+    ctx = new_ctx(br, {"width": 375, "height": 812}); page = ctx.new_page(); errs(page, 'piyasa')
+    page.goto(base + "piyasa.html"); page.wait_for_timeout(2500); page.evaluate(HELP)
+    tc = Touch(ctx, page)
+    btn = page.locator(".mk-asset").filter(has_text="BTC").locator("button, a").filter(has_text="Grafik").first
+    if not btn.count(): btn = page.locator(".mk-asset button, .mk-asset a").filter(has_text="Grafik").first
+    btn.click(); page.wait_for_timeout(1500); page.evaluate(HELP); page.evaluate("__still()")
+    t = page.evaluate("""(() => { const b = document.getElementById('mk-tools'), f = b.querySelector('[data-act=full]'); return [!!b.querySelector('[data-act=draw]'), b.scrollWidth, b.clientWidth, f ? f.getBoundingClientRect().right : 0]; })()""")
+    if not t[0]: note("piyasa penceresi: çizim araçları düğmesi yok")
+    if t[1] > t[2] + 1 or t[3] > 375: note(f"piyasa penceresi: araç satırı taşıyor / tam ekran görünmüyor: {t}")
+    tc.tap(*mid(page, "#mk-tools [data-act='draw']")); page.wait_for_timeout(330)
+    if not page.locator('#mk-cv .dt-panel.open').count(): note("piyasa penceresi: çizim araçları penceresi açılmadı")
+    else:
+        tc.tap(*mid(page, "#mk-cv .dt-panel.open [data-pick='t']")); page.wait_for_timeout(330)
+        q = page.evaluate("id => __box(id)", 'mk-chart')
+        a = (q['x'] + q['pw'] * 0.3, q['y'] + q['top'] + q['ph'] * 0.6); b = (q['x'] + q['pw'] * 0.7, q['y'] + q['top'] + q['ph'] * 0.3)
+        tc.drag(a, b); page.wait_for_timeout(100)
+        saved = json.loads(page.evaluate("localStorage.getItem('ad.term.draw.BTCUSDT')") or '[]')
+        if len(saved) != 1 or saved[0].get('type') != 't': note(f"piyasa penceresi: çizim saklanmadı ({saved})")
+        shot(page, "piyasa-cizim.png")
+        page.goto(base + "grafik.html#BTCUSDT-1h"); page.wait_for_timeout(1700); page.evaluate(HELP)
+        if page.evaluate("id => __pick(id).drawings.length", CID) != 1: note("piyasa penceresinde çizilen çizim grafik sayfasında görünmüyor")
+    ctx.close()
+
 def langs(br):
     for lang in LANGS:
         for name, vp, mob in [("tel", {"width": 390, "height": 844}, True), ("masa", {"width": 1366, "height": 768}, False)]:
@@ -327,6 +423,8 @@ with sync_playwright() as pw:
     phone(br)
     landscape(br)
     mouse(br)
+    panes(br)
+    market(br)
     langs(br)
     br.close()
 srv.shutdown()
