@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T23:44:55.588Z",
+ "updated": "2026-12-30T06:42:47.883Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -19,17 +19,68 @@
  ],
  "items": [
   {
-   "title": "21Shares to shutter 9 US crypto ETFs in January",
-   "link": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T23:02:40.000Z",
+   "title": "India names CoinSwitch in $5 billion crypto foreign exchange investigation",
+   "link": "https://www.coindesk.com/policy/2026/12/30/india-names-coinswitch-in-usd5-billion-crypto-foreign-exchange-investigation",
+   "source": "CoinDesk",
+   "time": "2026-12-30T06:01:00.000Z",
    "tags": []
   },
   {
    "title": "Here’s what happened in crypto today",
    "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
-   "time": "2026-12-29T22:19:46.000Z",
+   "time": "2026-12-30T06:00:00.000Z",
+   "tags": []
+  },
+  {
+   "title": "Here's how bitcoin and XRP bear markets keep getting deeper",
+   "link": "https://www.coindesk.com/markets/2026/12/30/here-s-how-bitcoin-and-xrp-bear-markets-have-become-progressively-worse",
+   "source": "CoinDesk",
+   "time": "2026-12-30T05:47:16.000Z",
+   "tags": [
+    "BTC",
+    "XRP"
+   ]
+  },
+  {
+   "title": "21Shares shuts dogecoin, ether and SOL ETFs as it cuts most of its U.S. lineup",
+   "link": "https://www.coindesk.com/markets/2026/12/30/21shares-shuts-dogecoin-ether-and-sol-etfs-as-it-cuts-most-of-its-u-s-lineup",
+   "source": "CoinDesk",
+   "time": "2026-12-30T05:04:37.000Z",
+   "tags": [
+    "ETH",
+    "DOGE"
+   ]
+  },
+  {
+   "title": "Bitcoin and gold slide as Cuba fears lift yields, ZEC jumps 7%",
+   "link": "https://www.coindesk.com/markets/2026/12/30/bitcoin-slips-under-usd48-000-with-gold-as-cuba-fears-lift-yields-zec-jumps-7",
+   "source": "CoinDesk",
+   "time": "2026-12-30T04:50:01.000Z",
+   "tags": [
+    "BTC",
+    "Altın"
+   ]
+  },
+  {
+   "title": "Coinbase confirms $87.5M loss from Christmas Day exploit",
+   "link": "https://cointelegraph.com/news/coinbase-confirms-875m-loss-from-christmas-day-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T03:58:16.000Z",
+   "tags": []
+  },
+  {
+   "title": "Microsoft AI CEO calls for ‘outright ban’ on self-sustaining AI agents",
+   "link": "https://cointelegraph.com/news/microsoft-ai-ceo-calls-for-outright-ban-on-self-sustaining-ai-agents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T01:54:18.000Z",
+   "tags": []
+  },
+  {
+   "title": "21Shares to shutter 9 US crypto ETFs in January",
+   "link": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-29T23:02:40.000Z",
    "tags": []
   },
   {
@@ -290,54 +341,6 @@
    "tags": [
     "BTC",
     "Altın"
-   ]
-  },
-  {
-   "title": "Bitcoin holds near $48.5K as US strikes on Cuba weigh on stocks",
-   "link": "https://cointelegraph.com/markets/bitcoin-holds-48k-us-strikes-cuba-weigh-stocks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T16:43:29.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Strategy pauses Bitcoin purchases, buys back $243M in STRC shares",
-   "link": "https://cointelegraph.com/news/strategy-skips-bitcoin-buy-243m-strc-repurchase?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T14:17:03.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Vietnam grants first crypto exchange license to SCEX",
-   "link": "https://cointelegraph.com/news/vietnam-first-crypto-exchange-license-scex?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T13:48:41.000Z",
-   "tags": []
-  },
-  {
-   "title": "South Korea plans quantum-risk checks for crypto listings in H2 2027",
-   "link": "https://cointelegraph.com/news/south-korea-quantum-risk-checks-crypto-listings-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T13:02:24.000Z",
-   "tags": []
-  },
-  {
-   "title": "eCash warns Cashtab breach may have exposed users’ seed phrases",
-   "link": "https://cointelegraph.com/news/ecash-warns-malicious-wallet-exposed-users-seed-phrases?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-28T12:16:09.000Z",
-   "tags": []
-  },
-  {
-   "title": "Lido moves $400 million in ether after contractor breach cuts staking returns",
-   "link": "https://www.coindesk.com/markets/2026/12/28/lido-moves-usd400-million-in-ether-after-contractor-breach-cuts-staking-returns",
-   "source": "CoinDesk",
-   "time": "2026-12-28T10:20:49.000Z",
-   "tags": [
-    "ETH"
    ]
   }
  ]
