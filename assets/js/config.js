@@ -17,7 +17,7 @@ window.AD_CONFIG = {
   videos: {},
 
   // Gizlilik bölümünde görünecek iletişim e-postası (boşsa görünmez). KVKK başvuruları için bir iletişim yolu iyi olur.
-  contactEmail: "",
+  contactEmail: "merkezmedya000@gmail.com",
 
   // Canlı veri alınamazsa demo veriye kendiliğinden geçilsin mi?
   // false: kullanıcıya hata + "Demo verilerle göster" düğmesi gösterilir.

@@ -13,8 +13,9 @@ if OUT: OUT.mkdir(parents=True, exist_ok=True)
 PORT = 8814
 LANGS = ['tr', 'az', 'en', 'ru', 'de', 'fr', 'es', 'pt', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id']
 base_cfg = (ROOT / 'assets' / 'js' / 'config.js').read_text(encoding='utf-8')
-assert 'contactEmail: ""' in base_cfg
-cfg_mail = base_cfg.replace('contactEmail: ""', 'contactEmail: "test@example.com"')
+REAL = re.search(r'contactEmail:\s*"([^"]*)"', base_cfg).group(1)               # sitedeki gerçek adres (boş olabilir)
+with_mail = lambda v: re.sub(r'(contactEmail:\s*")[^"]*(")', lambda m: m.group(1) + v + m.group(2), base_cfg)
+cfg_mail = with_mail("test@example.com")
 
 class Q(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -83,9 +84,18 @@ with sync_playwright() as pw:
     ctx = new_ctx(br, 'tr', cfg_mail); page = ctx.new_page(); page.goto(URL); page.wait_for_timeout(600)
     if page.locator("#priv-owner a[href='mailto:test@example.com']").count() != 1: note("e-posta: config.js'teki e-posta görünmüyor")
     ctx.close()
-    ctx = new_ctx(br, 'tr', base_cfg.replace('contactEmail: ""', 'contactEmail: "<b>x</b>"')); page = ctx.new_page(); page.goto(URL); page.wait_for_timeout(600)
+    ctx = new_ctx(br, 'tr', with_mail("<b>x</b>")); page = ctx.new_page(); page.goto(URL); page.wait_for_timeout(600)
     if page.locator("#priv-owner a, #priv-owner b").count(): note("e-posta: geçersiz değer sayfaya yazıldı")
     ctx.close()
+    # sitedeki gerçek adres: tam yazıldığı gibi (küçük harf, boşluksuz) görünür
+    if REAL:
+        ctx = new_ctx(br, 'tr'); page = ctx.new_page(); page.goto(URL); page.wait_for_timeout(600)
+        a = page.locator("#priv-owner a")
+        if a.count() != 1 or a.get_attribute('href') != 'mailto:' + REAL or a.text_content() != REAL: note(f"e-posta: sitedeki adres yanlış görünüyor ({a.count() and a.text_content()!r})")
+        tt = page.evaluate("getComputedStyle(document.querySelector('#priv-owner a')).textTransform") if a.count() else ''
+        if tt not in ('none', ''): note(f"e-posta: yazı biçimi adresi değiştiriyor ({tt})")
+        if OUT: page.locator('#gizlilik').screenshot(path=str(OUT / "gizlilik-eposta.png"))
+        ctx.close()
     br.close()
 srv.shutdown()
 print("\n".join(problems) if problems else "Sorun yok.")
