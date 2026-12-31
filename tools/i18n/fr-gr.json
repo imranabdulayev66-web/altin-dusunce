@@ -25,7 +25,7 @@
 "gr.hint": "Fais glisser le graphique dans tous les sens avec un doigt (tu peux pousser les bougies sur le côté pour faire de la place) ; pince ou utilise la molette pour zoomer. Pour changer l’échelle de prix, fais glisser les prix à droite vers le haut ou le bas. Le bouton « Auto » ou un double appui sur l’échelle rétablit l’échelle automatique. Touche un tracé pour le sélectionner : fais-le glisser pour le déplacer, tire ses extrémités pour le modifier. Pour faire défiler la page, glisse en dehors du graphique. Tourne ton téléphone pour un graphique en plein écran. Les bougies plus anciennes se chargent quand tu défiles vers la gauche.",
 "gr.keys": "Clavier : ← → défiler, + − zoomer, Ctrl+Z annuler, Échap lâcher l’outil.",
 "gr.note": "Données : marché spot de Binance ; le PAXG sert d’indicateur pour l’or. Ce graphique est éducatif et ne constitue pas un conseil en investissement. Tes réglages et tracés sont enregistrés uniquement sur cet appareil.",
-"gr.soon": "Bientôt dans la version payante : alertes de prix, rejeu du passé bougie par bougie et plusieurs graphiques à la fois.",
+"gr.soon": "Bientôt dans la version payante : alertes de prix, rejeu du passé bougie par bougie, plusieurs graphiques à la fois et un compte démo avec journal de trading.",
 "gr.snapOk": "Image téléchargée.",
 "gr.install": "Installer comme application",
 "gr.installD": "Ajoute-le à ton écran d’accueil et ouvre le graphique en plein écran comme une application.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Ligne",
 "ch.tArea": "Aire",
 "ab.vG": "Page graphique : données en direct, unités de temps, types de graphique, indicateurs, tracés ; installation comme application",
-"ab.vP": "Version payante : alertes de prix, rejeu du passé, plusieurs graphiques"
+"ab.vP": "Version payante : alertes de prix, rejeu du passé, plusieurs graphiques, compte démo et journal de trading"
 }

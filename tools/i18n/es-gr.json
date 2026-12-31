@@ -25,7 +25,7 @@
 "gr.hint": "Arrastra el gráfico en cualquier dirección con un dedo (puedes apartar las velas para dejar espacio libre); pellizca o usa la rueda del ratón para acercar. Para cambiar la escala de precio, arrastra los precios de la derecha hacia arriba o abajo. El botón «Auto» o un doble toque en la escala vuelve a la escala automática. Toca un dibujo para seleccionarlo: arrástralo para moverlo y tira de sus extremos para cambiarlo. Para desplazar la página, desliza fuera del gráfico. Gira el móvil para ver el gráfico a pantalla completa. Al desplazarte a la izquierda se cargan velas antiguas.",
 "gr.keys": "Teclado: ← → desplazar, + − zoom, Ctrl+Z deshacer, Esc soltar la herramienta.",
 "gr.note": "Datos: mercado spot de Binance; para el oro se usa el indicador PAXG. El gráfico es educativo y no es una recomendación de inversión. Tus ajustes y dibujos se guardan solo en este dispositivo.",
-"gr.soon": "Pronto en la versión de pago: alertas de precio, repetición del pasado vela a vela y varios gráficos a la vez.",
+"gr.soon": "Pronto en la versión de pago: alertas de precio, repetición del pasado vela a vela, varios gráficos a la vez y una cuenta demo con diario de trading.",
 "gr.snapOk": "Imagen descargada.",
 "gr.install": "Instalar como app",
 "gr.installD": "Añádelo a tu pantalla de inicio y abre el gráfico a pantalla completa como una app.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Línea",
 "ch.tArea": "Área",
 "ab.vG": "Página de gráfico: datos en vivo, temporalidades, tipos de gráfico, indicadores, dibujos; instalación como app",
-"ab.vP": "Versión de pago: alertas de precio, repetición del pasado, varios gráficos"
+"ab.vP": "Versión de pago: alertas de precio, repetición del pasado, varios gráficos, cuenta demo y diario de trading"
 }

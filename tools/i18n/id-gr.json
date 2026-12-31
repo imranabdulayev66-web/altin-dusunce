@@ -25,7 +25,7 @@
 "gr.hint": "Seret grafik ke segala arah dengan satu jari (kamu bisa menggeser candle ke samping untuk membuat ruang kosong); cubit atau pakai roda mouse untuk memperbesar. Untuk mengubah skala harga, seret harga di kanan ke atas atau ke bawah. Tombol “Oto” atau ketuk dua kali pada skala mengembalikan skala otomatis. Ketuk gambar untuk memilihnya: seret untuk memindahkan, seret ujungnya untuk mengubah. Untuk menggulir halaman, usap di luar grafik. Putar ponsel ke samping untuk grafik layar penuh. Candle lama dimuat saat kamu menggeser ke kiri.",
 "gr.keys": "Keyboard: ← → geser, + − perbesar, Ctrl+Z urungkan, Esc lepas alat.",
 "gr.note": "Data: pasar spot Binance; PAXG dipakai sebagai indikator emas. Grafik ini untuk edukasi, bukan saran investasi. Pengaturan dan gambarmu hanya disimpan di perangkat ini.",
-"gr.soon": "Segera di versi berbayar: peringatan harga, putar ulang masa lalu candle demi candle, dan beberapa grafik sekaligus.",
+"gr.soon": "Segera di versi berbayar: peringatan harga, putar ulang masa lalu candle demi candle, beberapa grafik sekaligus, dan akun demo dengan jurnal trading.",
 "gr.snapOk": "Gambar diunduh.",
 "gr.install": "Pasang sebagai aplikasi",
 "gr.installD": "Tambahkan ke layar utama dan buka grafik layar penuh seperti aplikasi.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Garis",
 "ch.tArea": "Area",
 "ab.vG": "Halaman grafik: data langsung, kerangka waktu, jenis grafik, indikator, gambar; pasang sebagai aplikasi",
-"ab.vP": "Versi berbayar: peringatan harga, putar ulang masa lalu, beberapa grafik"
+"ab.vP": "Versi berbayar: peringatan harga, putar ulang masa lalu, beberapa grafik, akun demo dan jurnal trading"
 }

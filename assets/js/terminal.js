@@ -40,6 +40,7 @@
     allCharts().forEach(x => { if (x.c !== src && x.s === s) x.c.setDrawings(list || []); });
   }
   const alertOn = () => AD.owner === true && !!AD.alerts;
+  const ptOn = () => AD.owner === true && !!AD.paper;               // demo hesap (sahip modu)
   const parseWs = k => ({ t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v, ct: +k.T, qv: +k.q, n: +k.n, tbb: +k.V, tbq: +k.Q });
 
   /* ---------------- durum satırı ---------------- */
@@ -90,6 +91,7 @@
     noMore = false; loadingMore = false;
     lastTicker = null;
     head(); wlRender();
+    if (ptOn() && AD.paper.isOpen()) AD.paper.refresh();
     setMode(AD.demoMode ? 'demo' : 'conn', '');
     $('#gr-err').innerHTML = '';
     chart.setDrawings([]);
@@ -472,8 +474,11 @@
     rpCutAt(Math.max(0, kOfNow(rp.full, now)), true); paintState();
   }
   // canlı mumlar: geri alırken arkadaki tam listeye yazılır, kesik grafik değişmez
-  function feedLast(k) { if (alertOn()) AD.alerts.tick(st.sym, k.c); if (rpCut()) rpPutTail([k]); else chart.updateLast(k); }
-  function feedTail(rows) { if (rpCut()) rpPutTail(rows); else chart.mergeTail(rows); }
+  function feedLast(k) { if (alertOn()) AD.alerts.tick(st.sym, k.c); if (ptOn()) AD.paper.tick(st.sym, k.c); if (rpCut()) rpPutTail([k]); else chart.updateLast(k); }
+  function feedTail(rows) {
+    if (ptOn() && rows && rows.length) AD.paper.tick(st.sym, rows[rows.length - 1].c);
+    if (rpCut()) rpPutTail(rows); else chart.mergeTail(rows);
+  }
   function rpPutTail(rows) {
     const d = rp.full; if (!d || !d.length || !rows || !rows.length) return;
     const n0 = d.length;
@@ -498,12 +503,18 @@
   /* ---------------- fiyat alarmı (yalnızca sahip modunda): pencere alerts.js'te; burada grafik çizgileri ve canlı fiyat ---------------- */
   // canlı fiyat (geri alırken de: arkadaki tam listenin son mumu)
   const livePx = () => { const d = rpCut() ? rp.full : chart && chart.data; return d && d.length ? d[d.length - 1].c : lastTicker ? lastTicker.price : null; };
+  const ovFor = s => ({ lines: (alertOn() ? AD.alerts.lines(s) : []).concat(ptOn() ? AD.paper.lines(s) : []), markers: ptOn() ? AD.paper.markers(s) : [] });
   function alertLines() {
     if (!chart) return;
-    allCharts().forEach(x => x.c.setOverlays({ lines: alertOn() ? AD.alerts.lines(x.s) : [] }));
+    allCharts().forEach(x => x.c.setOverlays(ovFor(x.s)));
     const b = document.querySelector('#gr-tools [data-act="x-al"]');
     if (b && alertOn()) { const n = AD.alerts.count(); b.classList.toggle('has', n > 0); b.dataset.n = n > 9 ? '9+' : String(n); }
+    const pb = document.querySelector('#gr-tools [data-act="x-pt"]');
+    if (pb && ptOn()) { const n = AD.paper.count(); pb.classList.toggle('has', n > 0); pb.dataset.n = n > 9 ? '9+' : String(n); }
   }
+  // demo işlemin çizgisi sürüklenip bırakıldı: yeni stop / hedef / emir fiyatı (geçersizse eski yerine döner)
+  const lineDrag = (id, p) => { if (ptOn()) AD.paper.drag(id, p); alertLines(); };
+  const lineTap = id => { if (ptOn() && /^pt:/.test(id || '')) AD.paper.open('open', String(id).split(':')[1]); };
 
   /* ---------------- çoklu grafik (yalnızca sahip modunda): ana grafiğin yanında 1 ya da 3 grafik daha ----------------
      Her küçük grafiğin kendi sembolü, zaman dilimi, göstergeleri ve canlı akışı var; çizimler sembolle ortak saklanır. */
@@ -536,9 +547,10 @@
     prev.insertAdjacentElement('afterend', card);
     m.card = card;
     m.chart = new AD.Chart(card.querySelector('canvas'), { space: 7, rightPad: PAD[pf0.space] != null ? PAD[pf0.space] : PAD.m, utc: !!pf0.utc, wheelZoom: true, touchAll: true, countdown: true, type: 'candle',
-      onNeedMore: () => miniMore(m) });
+      onNeedMore: () => miniMore(m), onLineDrag: lineDrag, onLineTap: lineTap });
     m.tools = AD.chartTools(m.chart, { bar: card.querySelector('.mc-tools'), wrap: card.querySelector('.mc-cv'), full: card, panel: true, undo: true, storeKey: 'ad.mc.ind.' + n,
-      onDraw: list => saveDrawFor(m.s, list, m.chart), onLineAlarm: alertOn() ? p => AD.alerts.open(m.s, miniPx(m), p) : null, onFull: () => fitSoon() });
+      onDraw: list => saveDrawFor(m.s, list, m.chart), onLineAlarm: alertOn() ? p => AD.alerts.open(m.s, miniPx(m), p) : null, onFull: () => fitSoon(),
+      unit: () => base(m.s), livePx: () => miniPx(m), onPosTrade: ptOn() ? v => AD.paper.fromPos(m.s, v, miniPx(m)) : null });
     const sel = card.querySelector('.mc-sym'), ivs = card.querySelector('.mc-iv');
     miniSymOpts(m); ivs.value = m.iv;
     sel.addEventListener('change', () => { if (!validSym(sel.value)) return; m.s = sel.value; mcSave(); miniLoad(m); });
@@ -561,7 +573,7 @@
     const my = ++m.req;
     miniStop(m); m.noMore = false; m.more = false; m.loaded = true;
     m.chart.setTool(null); m.chart.setDrawings([]); m.chart.setData([]); miniHead(m); miniState(m, 'conn');
-    m.chart.setOverlays({ lines: alertOn() ? AD.alerts.lines(m.s) : [] });
+    m.chart.setOverlays(ovFor(m.s));
     try {
       const r = await AD.data.klines(m.s, m.iv, { limit: PAGE });
       if (my !== m.req) return;
@@ -596,6 +608,7 @@
       if (!j || !j.k) return;
       const k = parseWs(j.k); m.chart.updateLast(k);
       if (alertOn()) AD.alerts.tick(m.s, k.c);
+      if (ptOn()) AD.paper.tick(m.s, k.c);
       miniHeadSoon(m);
     };
     m.ws.onclose = () => {
@@ -617,7 +630,13 @@
   async function miniTail(m) {
     if (!m.chart.data.length) return;
     const my = m.req;
-    try { const r = await AD.data.klines(m.s, m.iv, { limit: 100 }); if (my === m.req) { m.chart.mergeTail(r.rows); if (alertOn() && r.rows.length) AD.alerts.tick(m.s, r.rows[r.rows.length - 1].c); } }
+    try {
+      const r = await AD.data.klines(m.s, m.iv, { limit: 100 });
+      if (my === m.req) {
+        m.chart.mergeTail(r.rows);
+        if (r.rows.length) { const c = r.rows[r.rows.length - 1].c; if (alertOn()) AD.alerts.tick(m.s, c); if (ptOn()) AD.paper.tick(m.s, c); }
+      }
+    }
     catch (e) { /* sonra */ }
   }
   function miniStop(m) {
@@ -648,6 +667,7 @@
     const b = document.querySelector('#gr-tools [data-act="x-mc"]');
     if (b) { b.setAttribute('aria-pressed', String(n > 1)); b.dataset.n = n > 1 ? String(n) : ''; }
     mcSave(); alertLines();
+    if (ptOn()) AD.paper.redock();                                   // demo hesap penceresi yeni düzene göre yerleşir
     if (n <= 1) { const r2 = $('.term-row'); if (r2) r2.style.removeProperty('--mc-h'); }
     fit();
     setTimeout(fit, 80);
@@ -759,17 +779,23 @@
     // dokunmatikte grafiğin üstündeki bütün dokunuşlar grafiğindir: tek parmakla her yöne kaydırma, fiyat ölçeğini doğrudan sürükleme, çizim.
     // Sayfa, grafiğin dışından (üstteki düğmeler, alttaki yazılar) kaydırılır.
     chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: PAD[pf.space] != null ? PAD[pf.space] : PAD.m, utc: !!pf.utc, wheelZoom: true, touchAll: true, countdown: true, type: st.type, onNeedMore: loadMore,
-      onCut: i => { if (rp.on && rp.pick) rpCutAt(i); } });
+      onCut: i => { if (rp.on && rp.pick) rpCutAt(i); }, onLineDrag: lineDrag, onLineTap: lineTap });
     // sahip modunda: zamanı geri alma (ücretli sürümün özellikleri sahibe açık)
     const own = AD.owner === true;
     pf0 = pf;
-    const extra = own ? [{ act: 'rp', icon: 'history', title: t('rp.btn') }, { act: 'al', icon: 'bell', title: t('al.btn') }, { act: 'mc', icon: 'grid', title: t('mc.btn') }] : null;
+    const extra = own ? [{ act: 'rp', icon: 'history', title: t('rp.btn') }, { act: 'al', icon: 'bell', title: t('al.btn') }, { act: 'mc', icon: 'grid', title: t('mc.btn') }]
+      .concat(AD.paper ? [{ act: 'pt', icon: 'wallet', title: t('pt.title') }] : []) : null;
     tools = AD.chartTools(chart, { bar: $('#gr-tools'), wrap: $('#gr-cv'), full: $('#gr-card'), panel: true, undo: true, onSnap: snap, storeKey: 'ad.term.ind', onDraw: saveDraw,
-      extra, onExtra: (act, btn) => { if (act === 'rp') rpToggle(); else if (act === 'al' && alertOn()) AD.alerts.open(st.sym, livePx()); else if (act === 'mc') mcMenu(btn); },
+      extra, onExtra: (act, btn) => {
+        if (act === 'rp') rpToggle(); else if (act === 'al' && alertOn()) AD.alerts.open(st.sym, livePx()); else if (act === 'mc') mcMenu(btn);
+        else if (act === 'pt' && ptOn()) { if (AD.paper.isOpen()) document.getElementById('pt-sheet').close(); else AD.paper.open(); }
+      },
       onLineAlarm: own && AD.alerts ? p => AD.alerts.open(st.sym, livePx(), p) : null,
+      unit: () => base(st.sym), livePx: () => livePx(), onPosTrade: own && AD.paper ? v => AD.paper.fromPos(st.sym, v, livePx()) : null,
       onSettings: AD.appSettings ? () => AD.appSettings.open() : null, onFull: on => { if (!on) autoFull = false; wlOnFull(on); fit(); } });
     if (own) { const a = $('#gr-soon'), b = $('#gr-own'); if (a) a.hidden = true; if (b) b.hidden = false; }
     if (alertOn()) AD.alerts.init({ onChange: alertLines });
+    if (ptOn()) AD.paper.init({ onChange: alertLines, sym: () => st.sym, px: () => livePx(), onPick: s => pickSym(s) });
     landscape();
     document.addEventListener('ad:prefs', e => applyPrefs(e.detail || {}));
     fit();

@@ -25,7 +25,7 @@
 "gr.hint": "Ziehe den Chart mit einem Finger in jede Richtung (du kannst die Kerzen zur Seite schieben und Platz schaffen); mit zwei Fingern oder dem Mausrad zoomen. Um die Preisskala zu ändern, ziehe die Preise rechts nach oben oder unten. Die Schaltfläche „Auto“ oder Doppeltippen auf die Skala stellt die automatische Skalierung wieder her. Tippe auf eine Zeichnung, um sie auszuwählen: Ziehen verschiebt sie, Ziehen an den Enden ändert sie. Um die Seite zu scrollen, wische außerhalb des Charts. Handy quer drehen für den Vollbild-Chart. Beim Scrollen nach links laden ältere Kerzen.",
 "gr.keys": "Tastatur: ← → verschieben, + − zoomen, Strg+Z rückgängig, Esc Werkzeug ablegen.",
 "gr.note": "Daten: Binance-Spotmarkt; für Gold dient PAXG als Indikator. Der Chart dient der Bildung und ist keine Anlageberatung. Einstellungen und Zeichnungen werden nur auf diesem Gerät gespeichert.",
-"gr.soon": "Bald in der kostenpflichtigen Version: Preisalarme, Kerze-für-Kerze-Wiedergabe der Vergangenheit und mehrere Charts gleichzeitig.",
+"gr.soon": "Bald in der kostenpflichtigen Version: Preisalarme, Kerze-für-Kerze-Wiedergabe der Vergangenheit, mehrere Charts gleichzeitig und ein Demokonto mit Trading-Journal.",
 "gr.snapOk": "Bild heruntergeladen.",
 "gr.install": "Als App installieren",
 "gr.installD": "Zum Startbildschirm hinzufügen und den Chart wie eine App im Vollbild öffnen.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Linie",
 "ch.tArea": "Fläche",
 "ab.vG": "Chart-Seite: Live-Daten, Zeitrahmen, Chart-Typen, Indikatoren, Zeichnungen; als App installierbar",
-"ab.vP": "Kostenpflichtige Version: Preisalarme, Wiedergabe der Vergangenheit, mehrere Charts"
+"ab.vP": "Kostenpflichtige Version: Preisalarme, Wiedergabe der Vergangenheit, mehrere Charts, Demokonto und Trading-Journal"
 }

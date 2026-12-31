@@ -185,7 +185,7 @@
     if (!dlgChart) {
       dlgChart = new AD.Chart($('#mk-chart'), { space: 8, touchAll: true });   // grafiğin üstünde bütün dokunuşlar grafiğin; pencere dışarıdan kaydırılır
       // grafik sayfasındaki aynı çizim araçları penceresi ve favori çubuğu; çizimler grafik sayfasıyla ortak saklanır (aynı sembolde ikisinde de görünür)
-      dlgTools = AD.chartTools(dlgChart, { bar: $('#mk-tools'), wrap: $('#mk-cv'), full: d, panel: true, undo: true,
+      dlgTools = AD.chartTools(dlgChart, { bar: $('#mk-tools'), wrap: $('#mk-cv'), full: d, panel: true, undo: true, unit: () => AD.asset(dlgSym || 'BTCUSDT').b,
         onDraw: list => { if (!AD.store.set(DKEY + dlgSym, list || [])) AD.store.set(DKEY + dlgSym, (list || []).slice(-40)); } });
       d.addEventListener('close', () => { dlgTools.setFull(false); dlgChart.setTool(null); });
     }

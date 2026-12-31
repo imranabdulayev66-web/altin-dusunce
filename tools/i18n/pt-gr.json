@@ -25,7 +25,7 @@
 "gr.hint": "Arraste o gráfico em qualquer direção com um dedo (você pode afastar os candles para abrir espaço); use dois dedos ou a roda do mouse para dar zoom. Para mudar a escala de preço, arraste os preços à direita para cima ou para baixo. O botão “Auto” ou um toque duplo na escala volta à escala automática. Toque num desenho para selecioná-lo: arraste para mover e puxe as pontas para alterar. Para rolar a página, deslize fora do gráfico. Gire o celular para ver o gráfico em tela cheia. Candles mais antigos carregam quando você rola para a esquerda.",
 "gr.keys": "Teclado: ← → rolar, + − zoom, Ctrl+Z desfazer, Esc soltar a ferramenta.",
 "gr.note": "Dados: mercado à vista da Binance; para o ouro é usado o indicador PAXG. O gráfico é educativo e não é recomendação de investimento. Suas configurações e desenhos ficam salvos só neste dispositivo.",
-"gr.soon": "Em breve na versão paga: alertas de preço, replay do passado candle a candle e vários gráficos ao mesmo tempo.",
+"gr.soon": "Em breve na versão paga: alertas de preço, replay do passado candle a candle, vários gráficos ao mesmo tempo e uma conta demo com diário de trading.",
 "gr.snapOk": "Imagem baixada.",
 "gr.install": "Instalar como app",
 "gr.installD": "Adicione à tela inicial e abra o gráfico em tela cheia como um app.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Linha",
 "ch.tArea": "Área",
 "ab.vG": "Página de gráfico: dados ao vivo, tempos gráficos, tipos de gráfico, indicadores, desenhos; instalação como app",
-"ab.vP": "Versão paga: alertas de preço, replay do passado, vários gráficos"
+"ab.vP": "Versão paga: alertas de preço, replay do passado, vários gráficos, conta demo e diário de trading"
 }

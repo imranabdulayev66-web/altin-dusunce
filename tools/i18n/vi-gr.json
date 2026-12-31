@@ -25,7 +25,7 @@
 "gr.hint": "Kéo biểu đồ theo mọi hướng bằng một ngón tay (có thể đẩy nến sang một bên để có khoảng trống); chụm hai ngón hoặc dùng con lăn chuột để phóng to. Để đổi thang giá, kéo vùng giá bên phải lên hoặc xuống. Nút “Tự động” hoặc chạm đúp vào thang sẽ quay lại thang tự động. Chạm vào hình vẽ để chọn: kéo để di chuyển, kéo các đầu mút để thay đổi. Để cuộn trang, hãy vuốt bên ngoài biểu đồ. Xoay ngang điện thoại để xem biểu đồ toàn màn hình. Khi cuộn sang trái, nến cũ hơn sẽ được tải.",
 "gr.keys": "Bàn phím: ← → cuộn, + − phóng to, Ctrl+Z hoàn tác, Esc bỏ công cụ.",
 "gr.note": "Dữ liệu: thị trường giao ngay của Binance; PAXG được dùng làm chỉ báo cho vàng. Biểu đồ nhằm mục đích giáo dục, không phải lời khuyên đầu tư. Cài đặt và hình vẽ của bạn chỉ được lưu trên thiết bị này.",
-"gr.soon": "Sắp có trong bản trả phí: cảnh báo giá, phát lại quá khứ từng nến và nhiều biểu đồ cùng lúc.",
+"gr.soon": "Sắp có trong bản trả phí: cảnh báo giá, phát lại quá khứ từng nến, nhiều biểu đồ cùng lúc và tài khoản demo có nhật ký giao dịch.",
 "gr.snapOk": "Đã tải ảnh xuống.",
 "gr.install": "Cài như ứng dụng",
 "gr.installD": "Thêm vào màn hình chính và mở biểu đồ toàn màn hình như một ứng dụng.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Đường",
 "ch.tArea": "Vùng",
 "ab.vG": "Trang biểu đồ: dữ liệu trực tiếp, khung thời gian, loại biểu đồ, chỉ báo, hình vẽ; cài như ứng dụng",
-"ab.vP": "Bản trả phí: cảnh báo giá, phát lại quá khứ, nhiều biểu đồ"
+"ab.vP": "Bản trả phí: cảnh báo giá, phát lại quá khứ, nhiều biểu đồ, tài khoản demo và nhật ký giao dịch"
 }

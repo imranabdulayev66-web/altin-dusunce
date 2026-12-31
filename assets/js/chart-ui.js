@@ -73,7 +73,10 @@
     stepf: '<path d="M5.5 5.8v12.4l8.6-6.2z" fill="currentColor"/><path d="M18.2 5.6v12.8" stroke-width="2.4"/>',
     stepb: '<path d="M18.5 5.8v12.4l-8.6-6.2z" fill="currentColor"/><path d="M5.8 5.6v12.8" stroke-width="2.4"/>',
     cut: '<circle cx="6.2" cy="6.8" r="2.6"/><circle cx="6.2" cy="17.2" r="2.6"/><path d="M8.4 8.3L20 17.6M8.4 15.7L20 6.4"/>',
-    live: '<path d="M4.5 12h11.5"/><path d="M11.5 6.5L17 12l-5.5 5.5"/><path d="M20 5v14"/>'
+    live: '<path d="M4.5 12h11.5"/><path d="M11.5 6.5L17 12l-5.5 5.5"/><path d="M20 5v14"/>',
+    // pozisyon hesabı ve demo hesap
+    calc: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.2 6.6h7.6"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M8.6 17.8h.01M12 17.8h.01" stroke-width="2.6"/><path d="M15.4 14.2v3.8"/>',
+    wallet: '<path d="M4.5 7.6V6.8A2.3 2.3 0 0 1 6.8 4.5h9.7v3"/><rect x="3.5" y="7.6" width="17" height="11.9" rx="2.4"/><path d="M15.8 12.4h4.7v3h-4.7a1.5 1.5 0 0 1 0-3z"/>'
   };
   ICON.set = ICON.gear;
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
@@ -99,6 +102,25 @@
   const abbrOf = m => (m.labKey ? T(m.labKey) : m.abbr);
   const plotStyle = (st, pl) => { const s = (st.st && st.st[pl.k]) || {}; return { c: s.c || pl.c, w: s.w || pl.w || 1.5, on: s.on !== false }; };
   const clone = o => JSON.parse(JSON.stringify(o));
+  /* Yazılan sayı: "106000", "106.000", "106,000.5", "106.000,5" (dilin ondalık işaretine göre) */
+  AD.parseNum = AD.parseNum || function (v) {
+    let s = String(v == null ? '' : v).trim().replace(/[\s\u00a0\u202f'$%]/g, '').replace(/[\u2212\u2012\u2013]/g, '-');
+    if (!s) return NaN;
+    const neg = s[0] === '-'; if (neg) s = s.slice(1);
+    const loc = AD.fmtLocale || AD.locale || 'en';
+    let dec = '.'; try { dec = new Intl.NumberFormat(loc).format(1.5).replace(/\d/g, '')[0] || '.'; } catch (e) { /* nokta */ }
+    if (dec !== '.' && dec !== ',') dec = '.';                      // ör. Arapça ondalık işareti: yazarken nokta ya da virgül kullanılır
+    const other = dec === ',' ? '.' : ',';
+    const hasD = s.indexOf(dec) >= 0, hasO = s.indexOf(other) >= 0;
+    if (hasD && hasO) s = s.lastIndexOf(dec) > s.lastIndexOf(other) ? s.split(other).join('').replace(dec, '.') : s.split(dec).join('').replace(other, '.');
+    else if (hasD) s = s.split(dec).length === 2 ? s.replace(dec, '.') : s.split(dec).join('');
+    else if (hasO) {                                                 // öbür işaret: binlik ayırıcı mı ondalık mı? ("1.550" binlik, "1550.81" ondalık)
+      const parts = s.split(other);
+      s = parts.length === 2 && (parts[1].length !== 3 || parts[0].length > 3 || /^0*$/.test(parts[0])) ? parts.join('.') : parts.join('');
+    }
+    if (!/^\d*\.?\d+$/.test(s)) return NaN;
+    return neg ? -s : +s;
+  };
   let seq = 0;
   const newId = () => 's' + Date.now().toString(36) + (seq++).toString(36);
   const isSub = s => IND().CAT[s.type] && IND().CAT[s.type].pane === 'sub';
@@ -483,29 +505,189 @@
       '<div class="sheet-head"><h3 id="tx-title"></h3><button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
       '<label class="sr" for="tx-in">' + esc(T('ch.txtPh')) + '</label>' +
       '<textarea id="tx-in" class="tx-in" rows="3" maxlength="160" autocomplete="off" placeholder="' + esc(T('ch.txtPh')) + '"></textarea>' +
-      '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-tx="no">' + esc(T('pay.cancel')) + '</button><span class="grow"></span>' +
+      '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-tx="no">' + esc(T('pay.cancel')) + '</button>' +
+      '<button type="button" class="btn btn-dark btn-sm tx-rm" data-tx="rm" hidden></button><span class="grow"></span>' +
       '<button type="submit" class="btn btn-sm" data-tx="ok"></button></div></form>';
     document.body.appendChild(txDlg);
     const inp = txDlg.querySelector('#tx-in');
-    const fin = ok => { const cb = txDone; txDone = null; if (txDlg.open) txDlg.close(); if (cb) cb(ok ? inp.value : null); };
+    const fin = ok => { const cb = txDone; txDone = null; if (txDlg.open) txDlg.close(); if (cb) cb(ok === 'rm' ? '' : ok ? inp.value : null); };
     txDlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); fin(true); });
     txDlg.querySelector('.sheet-close').addEventListener('click', () => fin(false));
     txDlg.querySelector('[data-tx="no"]').addEventListener('click', () => fin(false));
+    txDlg.querySelector('[data-tx="rm"]').addEventListener('click', () => fin('rm'));    // metni kaldır (yazı aracında: yazıyı sil)
     txDlg.addEventListener('click', e => { if (e.target === txDlg) fin(false); });
     txDlg.addEventListener('cancel', e => { e.preventDefault(); fin(false); });          // Esc
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); fin(true); } });   // Enter ekler, Shift+Enter yeni satır
     return txDlg;
   }
-  /* cur: düzenlenecek yazı (yoksa yeni yazı); done(metin | null) */
-  AD.askChartText = function (cur, done) {
-    const d = txSheet(), inp = d.querySelector('#tx-in');
+  /* cur: düzenlenecek yazı (yoksa yeni yazı); done(metin | null). opt.label: çizimin üstündeki metin (boş = metin kalkar) */
+  AD.askChartText = function (cur, done, opt) {
+    const d = txSheet(), inp = d.querySelector('#tx-in'), lbl = !!(opt && opt.label), has = !!(cur && String(cur).trim());
     if (txDone) { const cb = txDone; txDone = null; cb(null); }
-    d.querySelector('#tx-title').textContent = T(cur != null ? 'ch.txtEdit' : 'ch.txtTitle');
-    d.querySelector('[data-tx="ok"]').textContent = T(cur != null ? 'tp.save' : 'ch.txtAdd');
+    d.querySelector('#tx-title').textContent = T(lbl ? (has ? 'ch.lblEdit' : 'ch.lblAdd') : cur != null ? 'ch.txtEdit' : 'ch.txtTitle');
+    d.querySelector('[data-tx="ok"]').textContent = T(has || (!lbl && cur != null) ? 'tp.save' : 'ch.txtAdd');
+    const rm = d.querySelector('[data-tx="rm"]');
+    rm.hidden = !has; rm.textContent = T(lbl ? 'ch.lblDel' : 'ch.del');
     inp.value = cur || ''; txDone = done;
     if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
     setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { /* yok */ } }, 40);
   };
+
+  /* ---------------- pozisyon hesabı: risk / lot penceresi ----------------
+     Giriş / stop / hedef (grafikten gelir, elle de yazılır), kasa, risk ($ ya da kasanın %'si) ya da lot, bir lotun kaç birim olduğu.
+     Sonuç yazdıkça hesaplanır: lot, pozisyon değeri, stopta kayıp, hedefte kazanç, risk/ödül. Kaydedince çizim güncellenir ve
+     ayar sonraki pozisyonların varsayılanı olur. Sahip modunda aynı pencereden demo hesapta işlem açılır. */
+  const POS_KEY = 'ad.pos', CS_KEY = 'ad.pos.cs';
+  let posDlg = null, posCur = null;
+  const LOCF = () => AD.fmtLocale || AD.locale || 'tr-TR';
+  const nfx = {};
+  const nf = (v, max, min) => { const k = LOCF() + max + '-' + (min || 0); return (nfx[k] || (nfx[k] = new Intl.NumberFormat(LOCF(), { minimumFractionDigits: min || 0, maximumFractionDigits: max }))).format(v); };
+  const PX = v => (AD.fmt && AD.fmt.price ? AD.fmt.price(v) : String(v));
+  const USD = (v, sign) => { const d = Math.abs(v) >= 1000 ? 0 : 2; return AD.fmt ? (sign ? AD.fmt.usdSigned(v, d) : AD.fmt.usd(v, d)) : (sign && v > 0 ? '+' : '') + '$' + v.toFixed(d); };
+  const PCTF = (v, d) => (AD.fmt ? AD.fmt.pct(v, d == null ? 2 : d) : (v * 100).toFixed(2) + '%');
+  const LOTF = v => (AD.lotTxt ? AD.lotTxt(v) : nf(v, 4));
+  function posSheet() {
+    if (posDlg) return posDlg;
+    posDlg = document.createElement('dialog');
+    posDlg.className = 'sheet pos-sheet'; posDlg.id = 'pos-sheet'; posDlg.setAttribute('aria-labelledby', 'pos-title');
+    const fld = (k, key, extra) => '<label class="pos-l"><span>' + esc(T(key)) + '</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-p="' + k + '"' + (extra || '') + '></label>';
+    posDlg.innerHTML = '<form class="sheet-in" novalidate>' +
+      '<div class="sheet-head"><h3 id="pos-title">' + esc(T('pos.title')) + '</h3><button type="button" class="sheet-close" aria-label="' + esc(T('c.close')) + '">×</button></div>' +
+      '<p class="pos-side"></p>' +
+      '<div class="pos-px">' + fld('e', 'pos.entry') + fld('sl', 'dt.sl') + fld('tp', 'dt.tp') + '</div>' +
+      fld('a', 'pos.acc') +
+      '<div class="seg pos-mode" role="group" aria-label="' + esc(T('pos.mode')) + '"><button type="button" data-m="r">' + esc(T('pos.mR')) + '</button><button type="button" data-m="q">' + esc(T('pos.mQ')) + '</button></div>' +
+      '<div class="pos-row" data-show="r">' + fld('r', 'pos.risk') + '<div class="seg pos-unit" role="group" aria-label="' + esc(T('pos.unit')) + '"><button type="button" data-u="$">$</button><button type="button" data-u="%">%</button></div></div>' +
+      '<div class="pos-row" data-show="q">' + fld('q', 'pos.lot') + '</div>' +
+      '<label class="pos-l pos-cs"><span class="pos-csl"></span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-p="cs"></label>' +
+      '<div class="pos-out" aria-live="polite"></div>' +
+      '<p class="pos-err small" role="alert"></p>' +
+      '<p class="small dim pos-note">' + esc(T('pos.note')) + '</p>' +
+      '<div class="pos-demo" hidden><b class="pos-dt">' + esc(T('pt.title')) + '</b>' +
+        '<div class="seg pos-ex" role="group" aria-label="' + esc(T('pt.exec')) + '"><button type="button" data-x="m">' + esc(T('pt.exM')) + '</button><button type="button" data-x="p">' + esc(T('pt.exP')) + '</button></div>' +
+        '<p class="small dim pos-exn"></p>' +
+        '<button type="button" class="btn btn-sm pos-go" data-pos="trade"></button></div>' +
+      '<div class="st-foot"><button type="button" class="btn btn-glass btn-sm" data-pos="no">' + esc(T('pay.cancel')) + '</button><span class="grow"></span>' +
+      '<button type="submit" class="btn btn-sm" data-pos="ok">' + esc(T('tp.save')) + '</button></div></form>';
+    document.body.appendChild(posDlg);
+    const close = () => { posCur = null; if (posDlg.open) posDlg.close(); };
+    posDlg.querySelector('.sheet-close').addEventListener('click', close);
+    posDlg.querySelector('[data-pos="no"]').addEventListener('click', close);
+    posDlg.addEventListener('click', e => {
+      if (e.target === posDlg) { close(); return; }
+      const m = e.target.closest('[data-m]'); if (m && posCur) { posCur.m = m.dataset.m; posRender(true); return; }
+      const u = e.target.closest('[data-u]'); if (u && posCur) { posCur.u = u.dataset.u; posRender(true); return; }
+      const x = e.target.closest('[data-x]'); if (x && posCur) { posCur.ex = x.dataset.x; posRender(false); return; }
+      if (e.target.closest('[data-pos="trade"]')) posTrade();
+    });
+    posDlg.addEventListener('input', () => posRender(false));
+    posDlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    posDlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (posSave()) close(); });
+    return posDlg;
+  }
+  const pIn = k => posDlg.querySelector('[data-p="' + k + '"]');
+  // fiyat kutusu açıldığındaki gibi duruyorsa çizimdeki tam fiyat kullanılır (yazıdaki yuvarlama fiyatı değiştirmesin)
+  const pNum = k => { const el = pIn(k), o = posCur && posCur.orig && posCur.orig[k]; if (o && el.value === o.t) return o.v; const v = AD.parseNum(el.value); return isFinite(v) ? v : NaN; };
+  /* Penceredeki değerler: fiyatlar, hesap ayarı, sonuç ve (varsa) hata */
+  function posRead() {
+    const c = posCur, e = pNum('e'), sl = pNum('sl'), tp = pNum('tp'), a = pNum('a'), r = pNum('r'), q = pNum('q'), cs = pNum('cs');
+    const z = { m: c.m, u: c.u, a: a > 0 ? a : 0, r: r > 0 ? r : 0, q: q > 0 ? q : 0, cs: cs > 0 ? cs : 1 };
+    let err = '';
+    if (!(e > 0 && sl > 0 && tp > 0)) err = T('pos.errNum');
+    else if (!((tp - e) * (e - sl) > 0)) err = T('pos.errSide');
+    else if (c.m === 'r' && c.u === '%' && !(z.a > 0)) err = T('pos.errAcc');
+    else if (c.m === 'r' && c.u === '%' && z.r > 100) err = T('pos.errPct');
+    const s = tp > e ? 1 : -1, pc = err ? null : AD.posCalc(s, e, tp, sl, z);
+    return { e, sl, tp, s, z, pc, err };
+  }
+  function posRender(focus) {
+    const c = posCur; if (!c || !posDlg) return;
+    posDlg.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === c.m)));
+    posDlg.querySelectorAll('[data-u]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.u === c.u)));
+    posDlg.querySelectorAll('[data-x]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.x === c.ex)));
+    posDlg.querySelectorAll('[data-show]').forEach(el => { el.hidden = el.dataset.show !== c.m; });
+    pIn('r').placeholder = c.u === '%' ? '1' : '100';
+    const v = posRead(), out = posDlg.querySelector('.pos-out'), errEl = posDlg.querySelector('.pos-err');
+    posDlg.querySelector('.pos-side').innerHTML = '<span class="' + (v.s > 0 ? 'up' : 'down') + '">' + (v.s > 0 ? '▲ ' : '▼ ') + esc(T(v.s > 0 ? 'dt.long' : 'dt.short')) + '</span>' + (c.pair ? ' · <b>' + esc(c.pair) + '</b>' : '');
+    errEl.textContent = v.err; errEl.hidden = !v.err;
+    const pc = v.pc, ok = !!(pc && isFinite(pc.units)), u = c.unit || T('pos.units');
+    const row = (k, val, cls) => '<div class="pos-r"><span>' + esc(T(k)) + '</span><b class="num ' + (cls || '') + '">' + val + '</b></div>';
+    if (!ok) out.innerHTML = v.err ? '' : '<p class="small dim">' + esc(T('pos.hint')) + '</p>';
+    else {
+      const acc = v.z.a > 0;
+      out.innerHTML = row('pos.lot', esc(LOTF(pc.lots)) + ' <small class="dim">(' + esc(LOTF(pc.units)) + ' ' + esc(u) + ')</small>', 'gold-t') +
+        row('pos.value', esc(USD(pc.notional)) + (acc ? ' <small class="dim">· ' + esc(T('pos.lev', { x: nf(pc.lev, 2, 2) })) + '</small>' : '')) +
+        row('pos.loss', esc(USD(-pc.risk, true)) + (acc ? ' <small class="dim">(' + esc(PCTF(-pc.rpct)) + ')</small>' : ''), 'down') +
+        row('pos.gain', esc(USD(pc.gain, true)) + (acc ? ' <small class="dim">(' + esc(PCTF(pc.gpct)) + ')</small>' : ''), 'up') +
+        row('dt.rr', isFinite(pc.rr) ? esc(nf(pc.rr, 2, 2)) : '—');
+    }
+    // demo hesap (sahip modu): şimdi piyasa fiyatından ya da fiyat girişe gelince
+    const dm = posDlg.querySelector('.pos-demo');
+    dm.hidden = !c.onTrade;
+    if (c.onTrade) {
+      const px = c.px(), go = posDlg.querySelector('.pos-go');
+      go.className = 'btn btn-sm pos-go ' + (v.s > 0 ? 'btn-up' : 'btn-down');
+      go.textContent = T(v.s > 0 ? 'pt.buyN' : 'pt.sellN', { n: ok ? LOTF(pc.lots) : '—' });
+      go.disabled = !ok;
+      let note = '', bad = false;
+      if (isFinite(px) && px > 0) {
+        if (c.ex === 'm') {
+          // piyasa fiyatından: şimdiki fiyat stop ile hedefin arasında olmalı (yoksa işlem hemen kapanırdı)
+          bad = !v.err && !(v.s > 0 ? v.sl < px && px < v.tp : v.sl > px && px > v.tp);
+          note = T(bad ? 'pt.errMkt' : 'pt.exMn', { p: PX(px) });
+        } else { const lim = v.s > 0 ? v.e < px : v.e > px; note = T(lim ? 'pt.exLim' : 'pt.exStp', { p: isFinite(v.e) ? PX(v.e) : '—' }); }
+      }
+      const ne = posDlg.querySelector('.pos-exn');
+      ne.textContent = note; ne.classList.toggle('pos-bad', bad);
+      if (bad) go.disabled = true;
+    }
+    if (focus) { const f = pIn(c.m === 'q' ? 'q' : 'r'); setTimeout(() => { try { f.focus(); f.select(); } catch (e) { /* yok */ } }, 30); }
+  }
+  // grafikteki çizime yaz; ayar sonraki pozisyonların varsayılanı olur
+  function posSave() {
+    const c = posCur; if (!c) return false;
+    const v = posRead();
+    if (v.err) { const el = posDlg.querySelector('.pos-err'); el.textContent = v.err; el.hidden = false; return false; }
+    const j = c.chart.drawings.indexOf(c.d); if (j < 0) return true;      // çizim bu arada silindi
+    if (!c.chart.setPos(j, { e: v.e, tp: v.tp, sl: v.sl }, v.z)) { c.chart.draw(); }
+    const def = { m: v.z.m, u: v.z.u }; ['a', 'r', 'q'].forEach(k => { if (v.z[k] > 0) def[k] = v.z[k]; });
+    sset(POS_KEY, def);
+    if (c.unit) { const m = sget(CS_KEY, {}) || {}; if (v.z.cs === 1) delete m[c.unit]; else m[c.unit] = v.z.cs; sset(CS_KEY, m); }
+    return true;
+  }
+  function posTrade() {
+    const c = posCur; if (!c || !c.onTrade) return;
+    const v = posRead();
+    if (v.err || !v.pc || !isFinite(v.pc.units)) return;
+    if (!posSave()) return;
+    const res = c.onTrade({ side: v.s, e: v.e, sl: v.sl, tp: v.tp, z: v.z, exec: c.ex });
+    if (res && res.ok) {
+      const j = c.chart.drawings.indexOf(c.d);
+      if (j >= 0) { c.chart.select(j); c.chart.deleteSel(); }             // işlem açıldı: grafikte artık işlemin kendi çizgileri var
+      posCur = null; posDlg.close();
+    } else if (res && res.err) { const el = posDlg.querySelector('.pos-err'); el.textContent = res.err; el.hidden = false; }
+  }
+  /* chart: grafik, i: pozisyon çiziminin sırası; o: { unit(), onPosTrade(info), livePx() } */
+  function posOpen(chart, i, o) {
+    const d = chart.drawings[i]; if (!d || (d.type !== 'long' && d.type !== 'short')) return;
+    const dlg = posSheet();
+    const unit = o.unit ? o.unit() : '', csMap = sget(CS_KEY, {}) || {};
+    const z = AD.posNorm(d.z) || AD.posNorm(sget(POS_KEY, null)) || { m: 'r', u: '$' };
+    const px = () => { const v = o.livePx ? o.livePx() : null; return isFinite(v) && v > 0 ? v : chart.data.length ? chart.data[chart.data.length - 1].c : NaN; };
+    const e = d.pts[0][1], p0 = px();
+    posCur = { chart, d, unit, pair: unit ? unit + '/USDT' : '', m: z.m || 'r', u: z.u || '$', onTrade: o.onPosTrade || null, px,
+      ex: isFinite(p0) && Math.abs(e - p0) / p0 < 0.001 ? 'm' : 'p' };
+    posCur.orig = { e: { v: e, t: PX(e) }, sl: { v: d.pts[2][1], t: PX(d.pts[2][1]) }, tp: { v: d.pts[1][1], t: PX(d.pts[1][1]) } };
+    pIn('e').value = posCur.orig.e.t; pIn('sl').value = posCur.orig.sl.t; pIn('tp').value = posCur.orig.tp.t;
+    pIn('a').value = z.a ? nf(z.a, 2) : ''; pIn('a').placeholder = '10000';
+    pIn('r').value = z.r ? nf(z.r, 2) : '';
+    pIn('q').value = z.q ? nf(z.q, 6) : ''; pIn('q').placeholder = '1';
+    const cs = d.z && d.z.cs ? d.z.cs : unit && csMap[unit] > 0 ? csMap[unit] : 1;
+    pIn('cs').value = nf(cs, 6);
+    dlg.querySelector('.pos-csl').textContent = T('pos.cs', { u: unit || T('pos.units') });
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    posRender(fine());
+  }
 
   /* ---------------- araç çubuğu + hepsini bağlayan nesne ----------------
      AD.chartTools(chart, { bar, wrap, full, onFull, onDraw, tools, undo, onSnap, storeKey }) */
@@ -591,6 +773,7 @@
       drBar.className = 'dr-bar'; drBar.hidden = true; drBar.setAttribute('role', 'toolbar'); drBar.setAttribute('aria-label', T('ch.selBar'));
       const ib = (k, ic, key, extra) => '<button type="button" data-dr="' + k + '" class="dr-ic' + (k === 'edit' ? ' dr-edit' : '') + '"' + (extra || '') + ' title="' + esc(T(key)) + '" aria-label="' + esc(T(key)) + '">' + svg(ic) + '</button>';
       drBar.innerHTML = (o.onLineAlarm ? ib('alarm', 'bell', 'al.fromLine', ' hidden') : '') +
+        ib('calc', 'calc', 'pos.title', ' hidden aria-haspopup="dialog"') +
         ib('set', 'gear', 'dt.set', ' aria-expanded="false" aria-haspopup="true"') + ib('lock', 'unlock', 'dt.lock', ' aria-pressed="false"') + ib('edit', 'edit', 'ch.txtEdit', ' hidden') +
         '<button type="button" data-dr="del" class="dr-del" title="' + esc(T('ch.delSel')) + '" aria-label="' + esc(T('ch.delSel')) + '">' + svg('clear') + '<span>' + esc(T('ch.del')) + '</span></button>';
       o.wrap.appendChild(drBar);
@@ -598,7 +781,8 @@
         const b = e.target.closest('[data-dr]'); if (!b || chart.sel < 0) return;
         const k = b.dataset.dr, i = chart.sel, d = chart.drawings[i];
         if (k === 'del') { closeSet(); chart.deleteSel(); }
-        else if (k === 'edit') chart.o.onEditText(i);
+        else if (k === 'edit') { closeSet(); chart.o.onEditText(i); }
+        else if (k === 'calc') { closeSet(); openPos(i); }
         else if (k === 'lock' && d) { const on = !d.lk; chart.setLock(i, on); say(T(on ? 'dt.locked' : 'dt.unlocked')); }
         else if (k === 'set') { if (setFor === i) closeSet(); else openSet(i); }
         else if (k === 'alarm' && d && o.onLineAlarm) { closeSet(); o.onLineAlarm(d.pts[0][1]); }   // yatay çizginin fiyatına alarm (sahip modu)
@@ -613,6 +797,7 @@
         if (k === 'c') setSty({ c: v || null }, true);
         else if (k === 'w') setSty({ w: +v });
         else if (k === 'ls') setSty({ ls: v === 's' ? null : v });
+        else if (k === 'ts') setSty({ ts: +v === 2 ? null : +v });
       });
       drSet.addEventListener('input', e => {
         const t = e.target; if (setFor < 0) return;
@@ -645,7 +830,7 @@
     function setSty(patch, rebuild) {
       const i = setFor, d = chart.drawings[i]; if (!d) return;
       chart.setStyle(i, patch, !setUndo); setUndo = true;
-      const st = {}; ['c', 'op', 'w', 'ls'].forEach(k => { if (d[k] != null) st[k] = d[k]; });
+      const st = {}; ['c', 'op', 'w', 'ls', 'ts'].forEach(k => { if (d[k] != null) st[k] = d[k]; });
       if (Object.keys(st).length) defSty[d.type] = st; else delete defSty[d.type];
       try { localStorage.setItem(STY_KEY, JSON.stringify(defSty)); } catch (e) { /* yok */ }
       if (chart.setDefStyle) chart.setDefStyle(defSty);
@@ -662,6 +847,9 @@
       h += '<div class="ds-row ds-op"><span class="ds-l">' + esc(T('dt.alpha')) + ' <b>' + op + '%</b></span><input type="range" min="0" max="90" step="5" value="' + op + '" data-st="op" aria-label="' + esc(T('dt.alpha')) + '"></div>';
       if (mode >= 1) h += '<div class="ds-row"><span class="ds-l">' + esc(T('dt.width')) + '</span><div class="ds-seg">' + [1, 2, 3, 4].map(n => '<button type="button" data-st="w" data-v="' + n + '" aria-label="' + esc(T('dt.width') + ' ' + n) + '"><i style="height:' + n + 'px"></i></button>').join('') + '</div></div>';
       if (mode >= 2) h += '<div class="ds-row"><span class="ds-l">' + esc(T('dt.style')) + '</span><div class="ds-seg">' + [['s', 'dt.solid'], ['d', 'dt.dashed'], ['p', 'dt.dotted']].map(([v, k]) => '<button type="button" data-st="ls" data-v="' + v + '" title="' + esc(T(k)) + '" aria-label="' + esc(T(k)) + '"><i class="ls-' + v + '"></i></button>').join('') + '</div></div>';
+      // yazı boyutu: yazı aracında ve metni olan çizimlerde
+      if (d.type === 'txt' || (d.s && AD.DRAW_LABEL && AD.DRAW_LABEL[d.type])) h += '<div class="ds-row"><span class="ds-l">' + esc(T('dt.tsize')) + '</span><div class="ds-seg ds-ts">' +
+        [[1, 'dt.tsS'], [2, 'dt.tsM'], [3, 'dt.tsL']].map(([v, k]) => '<button type="button" data-st="ts" data-v="' + v + '" title="' + esc(T(k)) + '" aria-label="' + esc(T(k)) + '"><i class="ts-' + v + '">A</i></button>').join('') + '</div></div>';
       drSet.innerHTML = h; markSet();
     }
     function markSet() {
@@ -670,6 +858,7 @@
       drSet.querySelectorAll('[data-st="c"]').forEach(b => { const v = b.dataset.v; b.setAttribute('aria-pressed', String(v ? v.toLowerCase() === col && !!d.c : !d.c)); });
       drSet.querySelectorAll('[data-st="w"]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === d.w)));
       drSet.querySelectorAll('[data-st="ls"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (d.ls || 's'))));
+      drSet.querySelectorAll('[data-st="ts"]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === (d.ts || 2))));
       const cc = drSet.querySelector('[data-st="cc"]'); if (cc && document.activeElement !== cc) cc.value = col;
     }
     // ayar penceresinin yeri: renk değişirken çizim görünsün diye önce çizimi örtmeyen bir yer (sağı, solu, altı, üstü); yer yoksa çubuğun altı
@@ -704,6 +893,9 @@
       setFor = i; setUndo = false; drSet.hidden = false; fillSet(); placeSet();
       drBar.querySelector('[data-dr="set"]').setAttribute('aria-expanded', 'true');
     }
+    // pozisyon hesabı: bir lotun birimi sembole göre saklanır (ör. 1 lot = 100 PAXG)
+    function csFor() { const u = o.unit ? o.unit() : '', m = sget(CS_KEY, {}) || {}; return u && m[u] > 0 ? m[u] : 1; }
+    function openPos(i) { posOpen(chart, i, o); }
     function closeSet() {
       if (!drSet || setFor < 0) return;
       setFor = -1; drSet.hidden = true; drSet.innerHTML = '';
@@ -945,15 +1137,30 @@
     chart.o.onTool = setTool;
     // yazı aracı: metin küçük pencereden sorulur; seçili yazıya yeniden dokununca (ya da "Düzenle") değiştirilir
     chart.o.onAskText = (cur, done) => AD.askChartText(cur, done);
-    chart.o.onEditText = i => { const d = chart.drawings[i]; if (!d || d.type !== 'txt') return; AD.askChartText(d.s, txt => { if (txt != null) chart.setText(i, txt); }); };
+    // yazı aracında yazının kendisi; çizgi ve şekillerde üstündeki metin ("+" düğmesi, metne dokunuş, çift tık ya da çubuktaki T düğmesi)
+    chart.o.onEditText = i => {
+      const d = chart.drawings[i]; if (!d) return;
+      const put = txt => { if (txt == null) return; const j = chart.drawings.indexOf(d); if (j >= 0) chart.setText(j, txt); };
+      if (d.type === 'txt') AD.askChartText(d.s, put);
+      else if (AD.DRAW_LABEL && AD.DRAW_LABEL[d.type]) AD.askChartText(d.s || '', put, { label: true });
+    };
+    chart.o.onPosEdit = i => openPos(i);
+    // yeni pozisyon kutusu son kullanılan risk / lot ayarıyla gelir (bir lotun birimi sembole göre)
+    chart.o.posDefaults = () => { const v = sget(POS_KEY, null); return v && typeof v === 'object' ? Object.assign({}, v, { cs: csFor() }) : null; };
     // çizim seçilince: küçük çubuk (ayarlar, kilit, sil) çizimin üstüne (yer yoksa altına) gelir
     chart.o.onSel = s => {
       if (!drBar) return;
       if (!s) { drBar.hidden = true; closeSet(); selI = -1; barXY = null; selBox = null; return; }
       if (s.i !== selI) { closeSet(); selI = s.i; }
-      const pos = s.type === 'long' || s.type === 'short';               // pozisyon kutusunun ayarı yok
+      const pos = s.type === 'long' || s.type === 'short';               // pozisyon kutusunun görünüş ayarı yok; hesap düğmesi var
       drBar.hidden = false;
-      drBar.querySelector('.dr-edit').hidden = s.type !== 'txt';
+      const eb = drBar.querySelector('.dr-edit'), isT = s.type === 'txt';
+      eb.hidden = !isT && !s.lbl;
+      if (!eb.hidden) {
+        const ek = isT ? 'ch.txtEdit' : s.lbl === 2 ? 'ch.lblEdit' : 'ch.lblAdd', ic = isT ? 'edit' : 'txt';
+        if (eb.dataset.k !== ek) { eb.dataset.k = ek; eb.innerHTML = svg(ic); eb.title = T(ek); eb.setAttribute('aria-label', eb.title); }
+      }
+      drBar.querySelector('[data-dr="calc"]').hidden = !pos;
       drBar.querySelector('[data-dr="set"]').hidden = pos;
       const ab = drBar.querySelector('[data-dr="alarm"]'); if (ab) ab.hidden = !(s.type === 'h' || s.type === 'hray');
       const lb = drBar.querySelector('[data-dr="lock"]'), lk = !!s.lk;

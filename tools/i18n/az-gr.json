@@ -25,7 +25,7 @@
 "gr.hint": "Qrafiki bir barmaqla istənilən tərəfə sürüşdür (şamları kənara itib boş yer aça bilərsən); iki barmaqla və ya siçanın təkəri ilə böyüt. Qiymət şkalasını dəyişmək üçün sağdakı qiymətləri yuxarı-aşağı sürüşdür. “Avto” düyməsi və ya şkalaya iki dəfə toxunmaq avtomatik şkalaya qaytarır. Cizgiyə toxunanda seçilir: sürüşdürərək köçür, uclarından dəyiş. Səhifəni sürüşdürmək üçün qrafikin xaricindən sürüşdür. Telefonu yana çevirəndə qrafik tam ekran olur. Sola sürüşdürdükcə köhnə şamlar yüklənir.",
 "gr.keys": "Klaviatura: ← → sürüşdür, + − böyüt, Ctrl+Z geri al, Esc aləti burax.",
 "gr.note": "Məlumat: Binance spot bazarı; qızıl üçün PAXG göstəricisindən istifadə olunur. Qrafik təhsil məqsədlidir, investisiya tövsiyəsi deyil. Ayarların və cizgilərin yalnız bu cihazda saxlanılır.",
-"gr.soon": "Tezliklə ödənişli versiyada: qiymət xəbərdarlığı (alarm), keçmişi şam-şam təkrar oynatma və eyni anda bir neçə qrafik.",
+"gr.soon": "Tezliklə ödənişli versiyada: qiymət xəbərdarlığı (alarm), keçmişi şam-şam təkrar oynatma, eyni anda bir neçə qrafik və əməliyyat gündəlikli demo hesab.",
 "gr.snapOk": "Şəkil yükləndi.",
 "gr.install": "Tətbiq kimi quraşdır",
 "gr.installD": "Ana ekrana əlavə et; qrafiki tətbiq kimi tam ekranda aç.",
@@ -51,5 +51,5 @@
 "ch.tLine": "Xətt",
 "ch.tArea": "Sahə",
 "ab.vG": "Qrafik səhifəsi: canlı məlumat, zaman intervalları, qrafik növləri, göstəricilər, cizgilər; tətbiq kimi quraşdırma",
-"ab.vP": "Ödənişli versiya: qiymət xəbərdarlığı, keçmişi təkrar oynatma, çoxlu qrafik ekranı"
+"ab.vP": "Ödənişli versiya: qiymət xəbərdarlığı, keçmişi təkrar oynatma, çoxlu qrafik ekranı, demo hesab və əməliyyat gündəliyi"
 }
