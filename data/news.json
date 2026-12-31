@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T02:49:24.673Z",
+ "updated": "2026-12-31T12:26:16.977Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,40 @@
   }
  ],
  "items": [
+  {
+   "title": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
+   "link": "https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T10:25:50.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026",
+   "link": "https://cointelegraph.com/news/bitcoin-etfs-53m-inflows-final-trading-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T08:38:29.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Here’s what happened in crypto today",
+   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T06:00:00.000Z",
+   "tags": []
+  },
+  {
+   "title": "Bitcoin dev stands by Waystone compromise despite NSA warning",
+   "link": "https://cointelegraph.com/news/bitcoin-dev-stands-by-waystone-compromise-despite-nsa-warning?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T05:09:07.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
   {
    "title": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
    "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -18,17 +52,10 @@
    ]
   },
   {
-   "title": "US agencies name cryptographic algorithms at risk from AI advances",
+   "title": "NSA names cryptographic algorithms at risk from AI advances",
    "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-30T23:26:58.000Z",
-   "tags": []
-  },
-  {
-   "title": "Here’s what happened in crypto today",
-   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T22:19:54.000Z",
    "tags": []
   },
   {
@@ -133,7 +160,7 @@
    "tags": []
   },
   {
-   "title": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play",
+   "title": "Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays in play",
    "link": "https://cointelegraph.com/markets/bitcoin-buyers-coinbase-binance-focus-50k-breakout-in-play?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-30T10:25:56.000Z",
@@ -214,31 +241,6 @@
    "source": "Cointelegraph",
    "time": "2026-12-29T21:25:13.000Z",
    "tags": []
-  },
-  {
-   "title": "Ethereum to pause attester slashing amid AI security concerns",
-   "link": "https://cointelegraph.com/news/ethereum-to-pause-attester-slashing-over-ai-security-concerns?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T20:35:54.000Z",
-   "tags": [
-    "ETH"
-   ]
-  },
-  {
-   "title": "Argentina rules out crypto payments for citizenship amid economic recession",
-   "link": "https://cointelegraph.com/news/argentina-rules-out-crypto-payments-citizenship-economic-recession?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T19:07:10.000Z",
-   "tags": []
-  },
-  {
-   "title": "Crypto exchange Brasil Bitcoin halts operations after suspected $6.7M hack",
-   "link": "https://cointelegraph.com/news/crypto-exchange-brasil-bitcoin-halts-operations-after-suspected-67m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T17:41:49.000Z",
-   "tags": [
-    "BTC"
-   ]
   }
  ]
 }
