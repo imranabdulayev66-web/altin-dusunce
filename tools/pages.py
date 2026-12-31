@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "19"
+V = "20"
 # Challenge Lab bayrakları tek yerde: assets/js/config.js → lab: { open, evaluation } (yalnızca true açık sayılır)
 _CFG = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "js" / "config.js").read_text(encoding="utf-8")
 _LAB = re.search(r"\blab\s*:\s*\{([^}]*)\}", _CFG)
@@ -450,7 +450,8 @@ HAKKINDA = f"""<main id="ana" class="wrap ab">
   <section id="simulasyon">{I('h2', 'ab.tSim')}{I('p', 'ab.simD', 'class="muted"')}<ul class="muted" id="ab-conds"></ul></section>
   <section id="kurallar">{I('h2', 'ab.tRules')}{I('p', 'ab.rulesD', 'class="muted"')}<div class="grid g3" id="ab-rules"></div></section>
 {EVAL_SEC}  <section id="risk">{I('h2', 'ab.tRisk')}<div class="note">{I('p', 'ab.r1')}{I('p', 'ab.r2')}{I('p', 'ab.r3')}{I('p', 'ab.r4', 'style="margin:0"')}</div></section>
-  <section id="gizlilik">{I('h2', 'ab.tPriv')}<ul class="muted">{li(['ab.p1', 'ab.p2', 'ab.p3', 'ab.p4'])}</ul></section>
+  <section id="gizlilik">{I('h2', 'ab.tPriv')}<ul class="muted">{li(['ab.p1', 'ab.p2', 'ab.p3', 'ab.p4', 'ab.p5', 'ab.p6'])}<li id="priv-owner" data-i18n="ab.p7">{T('ab.p7')}</li></ul>
+    <p class="priv-act"><button type="button" class="btn btn-sm btn-glass" id="priv-clear" data-i18n="priv.clear">{T('priv.clear')}</button></p></section>
   <section id="yol">{I('h2', 'ab.tRoad')}<div class="road">{''.join(f'<div><b>{v}</b>{I("span", d)}<span class="chip {c}" data-i18n="{s}">{T(s)}</span></div>' for v, d, s, c in ROAD)}</div></section>
 </main>
 """

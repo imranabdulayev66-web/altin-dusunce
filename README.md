@@ -136,6 +136,17 @@ python3 tools/pages.py           # HTML sayfalarını yeniden üretir (sayfa met
 - Geniş ekranda sembol, zaman dilimi, tür ve araçlar tek satırdadır; grafik ekranın kalanını doldurur. Grafik sayfasında kayan fiyat şeridi varsayılan olarak gizlidir (ayarlardan açılır).
 - Aracı kurum bağlantısı (emir gönderme) bu sürümde yoktur: emir iletimi izin gerektiren bir faaliyettir; ancak lisanslı bir kurumun resmi entegrasyonu ve hukuki inceleme ile eklenebilir.
 
+## Gizlilik ve KVKK
+
+Site kişisel veri toplamaz: sunucu, veritabanı, üyelik, form, analiz (ziyaretçi sayma), reklam ve çerez yok. Bu tasarım bilerek korunuyor.
+
+- **Cihazda kalanlar:** dil, ayarlar, çizimler, göstergeler, izleme listesi, Lab geçmişi, (sahipte) alarmlar ve sahip kodu yalnızca tarayıcının `localStorage`'ında, hepsi `ad.` ile başlayan anahtarlarda; hiçbiri bize gönderilmez.
+- **Ziyaretçinin IP adresinin gittiği yerler:** GitHub Pages (barındırma; GitHub güvenlik için ziyaretçi IP'lerini kaydeder), Binance ve Alternative.me (tarayıcı piyasa verisi için doğrudan bağlanır). Haber başlıkları GitHub Actions ile çekilip `data/news.json` olarak sitenin kendi dosyasından gelir (ziyaretçi Cointelegraph'a ancak habere tıklayınca gider). Yazı tipleri sitenin kendi dosyalarındadır.
+- **Gizlilik bölümü** (`hakkinda.html#gizlilik`, 15 dil): yukarıdakiler, site sahibi ve iletişim yolu. `config.js` → `contactEmail` doldurulursa e-posta da görünür. **Bu cihazdaki site verilerini sil** düğmesi onay sorup yalnızca `ad.` anahtarlarını (ve `ad-` önbelleklerini) siler; aynı github.io adresindeki başka sayfaların verisine dokunmaz.
+- **Yeni özellik eklemeden önce:** üyelik, iletişim formu, e-posta listesi, analiz aracı (Google Analytics vb.), yorum ya da ödeme (OxaPay / Cloudflare Worker, şu an kapalı) eklenirse KVKK yükümlülükleri doğar: gizlilik metnini (aydınlatma) güncelle; veri yurt dışındaki bir sunucuya gidiyorsa 2024 değişikliğinden sonra açık rıza kutusu yetmez, standart sözleşme (imzadan sonra 5 iş günü içinde Kurum'a bildirilir) ya da başka bir uygun güvence gerekir; veri güvenliği önlemleri; sızıntıda en geç 72 saat içinde Kurul'a bildirim. Mümkünse veri toplamayan çözümü seç.
+- 2027 KVKK idari para cezası aralıkları (yeniden değerleme %27,83): aydınlatma yükümlülüğü 109.214 – 2.184.870 TL; veri güvenliği 327.701 – 21.849.012 TL; standart sözleşme bildirimi 115.440 – 2.308.836 TL.
+- Deneme: `python3 tools/check_priv.py /tmp/priv`
+
 ## Sahip modu
 
 Site sahibinin kendi cihazında her şey açık ve ücretsizdir: Challenge Lab (herkese "Yakında" olsa da), ayrıntılı değerlendirme ve ileride ücretli olacak bölümler (ödeme istenmez).
@@ -250,6 +261,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.13 | Hacim mumların penceresine biner (yer ayırmaz, yüksekliği ayarlanır); alt pencereler ayırıcıdan sürüklenip büyür / küçülür / katlanır; telefonda araç satırı tek satır, tam ekran düğmesi hep görünür; piyasa penceresinde de çizim araçları | Hazır |
 | V4.14 | Araç ipuçları kalktı, sağ tık aracı bırakır; seçili çizimde ayarlar (renk, ton, saydamlık, kalınlık, çizgi türü), kilit, kutularda kenar ortası noktaları; pozisyon kutusunun yazıları yalnızca seçiliyken | Hazır |
 | V4.15 | Sahip modunda: zamanı geri alma (mum mum oynatma), fiyat alarmı (ses, uyarı, bildirim), çoklu grafik (2 / 4) | Hazır |
+| V4.16 | Gizlilik bölümü yenilendi (GitHub barındırma, Binance / Alternative.me bağlantıları, cihazda kalan veriler, site sahibi); "Bu cihazdaki site verilerini sil" düğmesi | Hazır |
 | V5 | Ücretli bölüm: hak sınava girişte kullanılacak (yapılacak); erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Ödeme yolu, vergi kaydı ve Binance veri izni netleşince |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

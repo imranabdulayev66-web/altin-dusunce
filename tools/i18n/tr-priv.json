@@ -1,0 +1,10 @@
+{
+"ab.p5": "Site GitHub Pages'te barındırılır: GitHub, siteyi ziyaret edenlerin IP adresini güvenlik amacıyla kaydeder (GitHub Gizlilik Bildirimi).",
+"ab.p6": "Haber başlıkları sitenin kendi dosyasından gelir. Bir habere ya da sosyal medya bağlantısına tıklarsan o siteye gidersin; orada o sitenin kuralları geçerlidir.",
+"ab.p7": "Site sahibi: İmran Abdullayev (Altın Düşünce). Soru ve istekler için sayfanın altındaki sosyal medya hesaplarından yazabilirsin.",
+"priv.clear": "Bu cihazdaki site verilerini sil",
+"priv.confirm": "Bu cihazdaki ayarlar, çizimler, göstergeler, izleme listesi ve Lab geçmişi silinecek. Bu geri alınamaz. Devam edilsin mi?",
+"priv.confirmOwn": "Sahip modu da bu cihazda kapanır (yeniden açmak için sahip bağlantın gerekir).",
+"priv.done": "Bu cihazdaki site verileri silindi.",
+"priv.mail": "E-posta"
+}
