@@ -3,7 +3,7 @@
 Alarm: zil düğmesi, pencere (sembol ve şimdiki fiyat hazır), yukarı / aşağı yön, kaydetme, grafikte kesik çizgi, düğmede sayı,
        fiyat gelince çalma (uyarı kutusu, "çalanlar" listesi, çizgi kalkar), silme, fiyat yazımı (106.000,5), yatay çizgiden alarm,
        yenileyince korunma, bildirim izni yazısı; sahip değilken düğme yok.
-Çoklu grafik: menü (1 / 2 / 4), geniş ekranda yan yana ve 2x2, ekranı doldurma, küçük grafikte sembol ve zaman dilimi değişimi,
+Çoklu grafik: menü (8 düzen), geniş ekranda yan yana ve 2x2, ekranı doldurma, küçük grafikte sembol ve zaman dilimi değişimi,
        aynı sembolde çizimlerin ortak olması, yenileyince düzenin korunması, tek grafiğe dönüş, telefonda alt alta, küçük grafikte tam ekran;
        sahip değilken kayıtlı düzen açılmaz.
 Gerçek sahip kodu kullanılmaz. Kullanım: python3 tools/check_sahip.py <cikti-klasoru|"">"""
@@ -151,12 +151,12 @@ with sync_playwright() as pw:
     # ---------------- çoklu grafik (geniş ekran) ----------------
     ctx = new_ctx(br, {"width": 1366, "height": 800}); page = ctx.new_page(); errs(page, 'çoklu'); load(page)
     page.click("#gr-tools [data-act='x-mc']"); page.wait_for_timeout(120)
-    if page.locator("#mc-menu button").count() != 3: note("çoklu: menüde 3 seçenek yok")
+    if page.locator("#mc-menu [data-mcl]").count() != 8: note("çoklu: menüde 8 düzen yok")
     shot(page, "mc-0-menu.png")
-    page.click("#mc-menu [data-mcn='2']"); page.wait_for_timeout(1500)
+    page.click("#mc-menu [data-mcl='2']"); page.wait_for_timeout(1500)
     cards = page.locator(".mc-card:not([hidden])")
     if cards.count() != 1: note(f"çoklu: 2 grafikte 1 küçük grafik yok ({cards.count()})")
-    if not page.evaluate("document.querySelector('.term-row').classList.contains('mc-2')"): note("çoklu: düzen sınıfı yok")
+    if not page.evaluate("document.querySelector('.term-row').classList.contains('mcl-2')"): note("çoklu: düzen sınıfı yok")
     n2 = page.evaluate("__pick('mc-chart-2') ? __pick('mc-chart-2').data.length : -1")
     if n2 <= 0: note("çoklu: küçük grafik veri yüklemedi")
     if page.input_value(".mc-card[data-mc='2'] .mc-iv") != '4h' or page.input_value(".mc-card[data-mc='2'] .mc-sym") != 'BTCUSDT': note("çoklu: küçük grafik varsayılanı (aynı sembol, 4 saat) değil")
@@ -168,7 +168,7 @@ with sync_playwright() as pw:
     if cvh < 250: note(f"çoklu: ana grafiğin tuvali çok küçük ({cvh})")
     shot(page, "mc-1-iki.png")
     # 4 grafik: 2x2
-    page.click("#gr-tools [data-act='x-mc']"); page.wait_for_timeout(100); page.click("#mc-menu [data-mcn='4']"); page.wait_for_timeout(1700)
+    page.click("#gr-tools [data-act='x-mc']"); page.wait_for_timeout(100); page.click("#mc-menu [data-mcl='4']"); page.wait_for_timeout(1700)
     if page.locator(".mc-card:not([hidden])").count() != 3: note("çoklu: 4 grafikte 3 küçük grafik yok")
     bx = [page.locator(sel).bounding_box() for sel in ("#gr-card", ".mc-card[data-mc='2']", ".mc-card[data-mc='3']", ".mc-card[data-mc='4']")]
     if not (abs(bx[0]['y'] - bx[1]['y']) < 2 and abs(bx[2]['y'] - bx[3]['y']) < 2 and bx[2]['y'] > bx[0]['y'] + bx[0]['height'] - 2): note(f"çoklu: 4 grafik 2x2 değil {bx}")
@@ -200,7 +200,7 @@ with sync_playwright() as pw:
     page.reload(); page.wait_for_timeout(2200); page.evaluate(HELP)
     if page.locator(".mc-card:not([hidden])").count() != 3 or page.input_value(".mc-card[data-mc='3'] .mc-sym") != 'ETHUSDT': note("çoklu: yenileyince düzen geri gelmedi")
     # tek grafiğe dönüş
-    page.click("#gr-tools [data-act='x-mc']"); page.wait_for_timeout(100); page.click("#mc-menu [data-mcn='1']"); page.wait_for_timeout(400)
+    page.click("#gr-tools [data-act='x-mc']"); page.wait_for_timeout(100); page.click("#mc-menu [data-mcl='1']"); page.wait_for_timeout(400)
     if page.locator(".mc-card:not([hidden])").count(): note("çoklu: tek grafiğe dönünce küçük grafikler kalktı değil")
     h1 = page.evaluate("document.getElementById('gr-cv').getBoundingClientRect().height")
     if h1 < 500: note(f"çoklu: tek grafiğe dönünce ana grafik ekranı doldurmuyor ({h1})")

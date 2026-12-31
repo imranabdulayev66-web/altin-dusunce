@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 biểu đồ · cạnh nhau",
+ "mc.l2h": "2 biểu đồ · chồng lên nhau",
+ "mc.l3": "3 biểu đồ · lớn bên trái",
+ "mc.l3v": "3 biểu đồ · cạnh nhau",
+ "mc.l6": "6 biểu đồ",
+ "mc.l8": "8 biểu đồ",
+ "mc.lay": "Bố cục",
+ "mc.opt": "Tùy chọn",
+ "mc.ls": "Đồng bộ mã",
+ "mc.lsD": "Đổi mã trên một biểu đồ thì mọi biểu đồ chuyển sang mã đó.",
+ "mc.lx": "Đồng bộ con trỏ",
+ "mc.lxD": "Di chuột trên một biểu đồ, các biểu đồ khác hiện cùng thời điểm bằng đường nét đứt.",
+ "mc.eq": "Chia đều kích thước",
+ "mc.max": "Phóng to",
+ "mc.restore": "Thu nhỏ",
+ "mc.tile": "Hiện tất cả",
+ "mc.tabs": "Biểu đồ đang mở",
+ "mc.split": "Kéo: đổi kích thước · nhấp đúp: chia đều",
+ "gr.mouse": "Chuột: con lăn phóng to / thu nhỏ; trên thang giá bên phải, nó kéo giãn / thu hẹp thang giá. Giữ nút giữa và kéo để di chuyển biểu đồ (không bao giờ vẽ)."
+}

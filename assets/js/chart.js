@@ -12,7 +12,7 @@
   const AD = window.AD = window.AD || {};
   const C = {
     up: '#40de9a', down: '#ff6f6f', grid: 'rgba(170,190,235,0.065)', axis: '#8d99af', text: '#c7d0e0',
-    gold: '#eab654', goldHi: '#ffe39b', cross: 'rgba(245,226,162,0.55)', volUp: 'rgba(64,222,154,0.30)', volDown: 'rgba(255,111,111,0.30)',
+    gold: '#eab654', goldHi: '#ffe39b', cross: 'rgba(245,226,162,0.55)', link: 'rgba(143,211,255,0.75)', volUp: 'rgba(64,222,154,0.30)', volDown: 'rgba(255,111,111,0.30)',
     sep: 'rgba(170,190,235,0.13)', hline: '#8fd3ff', tline: '#ffd166', ray: '#c9a7ff', rect: '#8fd3ff', fib: '#eab654', line: '#f3c766', tag: '#1d2536'
   };
   /* Fiyat ölçeği ve eksen yazıları: küçük / orta / büyük (uygulama ayarı, bütün grafiklerde geçerli) */
@@ -116,7 +116,7 @@
   const nfc = {};
   const LOC = () => AD.fmtLocale || AD.locale || 'tr-TR';
   const T = (k, p) => (AD.t ? AD.t(k, p) : k);
-  const NF = d => nfc[LOC() + d] || (nfc[LOC() + d] = new Intl.NumberFormat(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const NF = d => { d = Math.max(0, Math.min(20, d | 0)); return nfc[LOC() + d] || (nfc[LOC() + d] = new Intl.NumberFormat(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d })); };   // çok küçük grafikte bile geçerli basamak
   const IND = () => window.ADInd;
   const META = t => (IND() && IND().CAT[t]) || null;
   const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -233,7 +233,7 @@
       this.ctx = canvas.getContext('2d');
       this.o = Object.assign({ volume: true, interactive: true, axisW: 'auto', timeH: 22, minSpace: 1, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
         wheelZoom: false, touchAll: false, countdown: false, type: 'candle',
-        onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null, onSel: null, onPanes: null, onCut: null }, opt || {});
+        onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null, onSel: null, onPanes: null, onCut: null, onHover: null }, opt || {});
       this.type = TYPES.indexOf(this.o.type) >= 0 ? this.o.type : 'candle';
       this.data = []; this.ver = 0; this.visible = null;
       this.offset = 0;                     // sağ kenardan geriye kaç mum kaydırıldı (kesirli olabilir)
@@ -260,6 +260,8 @@
       this.cutPick = false;                // zamanı geri alma: başlangıç mumu seçiliyor (dokunuş / tık mumu seçer, çizimler tutulmaz)
       this._ovDrag = null;                 // sürüklenen yatay çizgi (demo işlemin stop / hedefi): { id, price }
       this._sepOn = -1; this._sepHover = -1; this._sepTap = null;
+      this.link = null;                    // başka grafikteki imleç { t, p }: aynı ana kesik çizgi (aynı sembolse fiyata da)
+      this._hT = null; this._hP = null;   // son bildirilen imleç (onHover)
       this.coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       ALL.add(this);
       this.active = this.o.wheelZoom === true;
@@ -317,6 +319,13 @@
     /* Başlangıç mumu seçme kipi (zamanı geri alma) */
     setCutPick(on) { this.cutPick = !!on; if (on) { this.setTool(null); this.select(-1); } this.hover = -1; this.cv.style.cursor = ''; this.req(); }
     setVisible(n) { this.visible = n; this.draw(); }
+    /* Çoklu grafikte öbür grafiğin imleci: zamanı (ve aynı sembolse fiyatı) burada kesik çizgiyle gösterilir; null kaldırır */
+    setLink(v) {
+      const n = v && isFinite(v.t) ? { t: +v.t, p: v.p != null && isFinite(v.p) ? +v.p : null } : null, a = this.link;
+      if (!a && !n) return;
+      if (a && n && a.t === n.t && a.p === n.p) return;
+      this.link = n; this.req();
+    }
     setOverlays(ov) { this.ov = Object.assign({ lines: [], markers: [], vlines: [] }, ov || {}); this.req(); }
     /* Sürüklenebilen yatay çizgi (drag + id) ekrandaki noktanın yakınında mı */
     _ovHit(x, y, touch) {
@@ -894,6 +903,7 @@
       const cancelHold = () => { if (this.hold) { clearTimeout(this.hold); this.hold = 0; } };
       const endFx = () => { if (this._holdFx) { this._holdFx = null; this.req(); } };
       cv.addEventListener('contextmenu', e => e.preventDefault());
+      cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // orta tuş: tarayıcının otomatik kaydırması açılmasın
       cv.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button === 2) {
           // farenin sağ tuşu: seçili aracı bırak (yarım kalan çizim de gider); araç yoksa seçili çizimi bırak
@@ -903,6 +913,8 @@
           return;
         }
         const p = local(e), touch = e.pointerType !== 'mouse', all = this._all();
+        const nav = e.pointerType === 'mouse' && e.button === 1;             // orta tuşla sürükleme: yalnızca kaydırır / ölçekler
+        if (nav) e.preventDefault();
         this.active = true; this.lastTouch = touch;
         this.stopMotion();
         // yeni bir dokunuşun ilk parmağı: önceki dokunuşlardan kalmış (kalkışı kaçmış) kayıtlar silinir; yoksa tek parmak "iki parmak" sanılıp grafik fırlar
@@ -911,7 +923,7 @@
         this.lpFired = false;
         cancelLp(); cancelHold();
         const L = this.L;
-        let sj = this.ptr.size === 1 && L ? this._sepAt(p.x, p.y, touch) : -1;
+        let sj = this.ptr.size === 1 && L && !nav ? this._sepAt(p.x, p.y, touch) : -1;
         // mum penceresinin dibinde bir çizimin ucu / gövdesi varsa önce o tutulur (ayırıcı onun altında kalır)
         if (sj >= 0 && p.y <= L.mainH && !this.tool && this._hitDraw(p.x, p.y, touch)) sj = -1;
         if (sj >= 0 && !(this.tool && p.x <= L.pw && p.y <= L.mainH)) {
@@ -921,22 +933,22 @@
           this._sepOn = sj; this.req();
         } else if (this.ptr.size === 1) {
           const onAxis = !!(L && p.x > L.pw && p.y < L.mainH), onTime = !!(L && p.y > L.ph);
-          if (this.tool && L && p.x <= L.pw && p.y <= L.mainH) {
+          if (!nav && this.tool && L && p.x <= L.pw && p.y <= L.mainH) {
             // çizim aracı: basılan yer ilk nokta; parmak (fare) kaldırılmadan sürüklenince ikinci nokta onu izler, bırakınca çizim biter
             this.hover = -1;
             this.drag = { x: p.x, y: p.y, moved: false, mode: 'draw', touch, all, held: false, block: true, axis: null, scrub: false, hist: [] };
             this._drawAt(p, true); this.req();
           } else {
-            const hit = L && !this.tool && !this.cutPick ? this._hitDraw(p.x, p.y, touch) : null;
+            const hit = L && !nav && !this.tool && !this.cutPick ? this._hitDraw(p.x, p.y, touch) : null;
             let mode = 'pan';
             // fare, tam ekran ya da bütün dokunuşları grafiğe veren sayfa: eksenden sürükleyince hemen ölçekler.
             // Ana sayfadaki küçük grafikte parmakla önce basılı tutmak gerekir, yoksa sayfayı kaydırmak isteyen başparmak fiyat ölçeğini bozar.
-            if (L && !this.tool && (!touch || all)) { if (onAxis) mode = 'yaxis'; else if (onTime) mode = 'xaxis'; }
+            if (L && (nav || !this.tool) && (!touch || all)) { if (onAxis) mode = 'yaxis'; else if (onTime) mode = 'xaxis'; }
             const mine = !!(hit && (!touch || hit.i === this.sel));            // seçili çizim (fareyle her çizim) hemen tutulur
             // demo işlemin stop / hedef çizgisi gibi sürüklenebilen yatay çizgi: fareyle hemen, parmakla basılı tutunca tutulur
-            const ovl = !hit && L && mode === 'pan' && !this.tool && !this.cutPick && p.x <= L.pw && p.y <= L.mainH ? this._ovHit(p.x, p.y, touch) : null;
+            const ovl = !hit && !nav && L && mode === 'pan' && !this.tool && !this.cutPick && p.x <= L.pw && p.y <= L.mainH ? this._ovHit(p.x, p.y, touch) : null;
             const scrub = mode === 'pan' && touch && this.hover >= 0 && !this.tool && !onAxis && !mine;
-            this.drag = { x: p.x, y: p.y, off: this.offset, s: this.space, yz: this.yZoom, ys: this.yShift, moved: false, mode, touch, all,
+            this.drag = { x: p.x, y: p.y, off: this.offset, s: this.space, yz: this.yZoom, ys: this.yShift, moved: false, mode, touch, all, nav,
               held: false, block: scrub || mode === 'yaxis', axis: onAxis ? 'y' : onTime ? 'x' : null, scrub, hit, hist: [{ t: now(), off: this.offset }] };
             if (mine) {
               this.drag.wasSel = hit.i === this.sel;
@@ -1133,7 +1145,7 @@
           else { this.guide = null; if (d.moved) { this._drawChanged(); this.req(); } else this._tap(p, e.pointerType, d.hit, d.wasSel); }
           return;
         }
-        const wasTap = d && !d.moved && !(d.held && d.axis) && this.ptr.size === 1 && !this.lpFired;
+        const wasTap = d && !d.nav && !d.moved && !(d.held && d.axis) && this.ptr.size === 1 && !this.lpFired;
         cancelLp(); cancelHold();
         const hadPinch = !!this.pinch;
         this.ptr.delete(e.pointerId);
@@ -1180,6 +1192,13 @@
         this.stopMotion();
         const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
         const dx = e.deltaX * k, dy = e.deltaY * k;
+        const L0 = this.L, p0 = local(e);
+        if (L0 && p0.x > L0.pw && p0.y < L0.mainH && !e.shiftKey) {
+          // fiyat ölçeğinin üstünde: fiyat ölçeği uzar / kısalır (sürüklemekle aynı; aşağı tekerlek uzaklaştırır)
+          const v = Math.abs(dy) >= Math.abs(dx) ? dy : 0; if (!v) return;
+          if (this.autoY) this._fixNow(null);
+          this._vt = true; this.yZoom = clampN(this.yZoom * Math.exp(v * (e.ctrlKey ? 0.012 : 0.0016)), YZ_MIN, YZ_MAX); this.req(); return;
+        }
         if (e.shiftKey) { this.offset += (dy || dx) / this.space; this.req(); return; }                 // Shift + tekerlek: kaydır
         if (!e.ctrlKey && Math.abs(dx) > Math.abs(dy)) { this.offset -= dx / this.space; this.req(); return; }   // dokunmatik yüzeyde yana kaydırma
         const p = local(e);
@@ -2184,6 +2203,31 @@
         ctx.fillStyle = C.tag; ctx.fillRect(tx, ph + 2, tw, th - 4);
         ctx.fillStyle = C.goldHi; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(tt, tx + 6, ph + th / 2); ctx.textBaseline = 'alphabetic';
+      }
+
+      // çoklu grafikte öbür grafiğin imleci: aynı ana kesik çizgi ve alttaki zaman; aynı sembolse fiyata da yatay çizgi
+      const LK = this.link;
+      if (hv < 0 && LK && n) {
+        const li = this._find(LK.t);
+        if (li >= start && li <= end) {
+          const x = Math.round(xOf(li)) + 0.5;
+          ctx.save(); ctx.strokeStyle = C.link; ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ph); ctx.stroke();
+          const ly = LK.p != null ? Math.round(yOf(LK.p)) + 0.5 : null;
+          if (ly != null && ly > top && ly < top + priceH) { ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(pw, ly); ctx.stroke(); }
+          ctx.restore();
+          const lt = iv >= DAY ? tLabel(this.data[li].t)
+            : AD.fixDate(new Date(this.data[li].t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz }));
+          const lw = ctx.measureText(lt).width + 12, lx2 = Math.max(2, Math.min(pw - lw - 2, x - lw / 2));
+          ctx.fillStyle = C.tag; ctx.fillRect(lx2, ph + 2, lw, th - 4);
+          ctx.fillStyle = C.link; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(lt, lx2 + 6, ph + th / 2); ctx.textBaseline = 'alphabetic';
+        }
+      }
+      // imleç değişti: çoklu grafikteki öbür grafiklere bildir (zaman ve fiyat ölçeğindeyse fiyat)
+      if (this.o.onHover) {
+        const ht = hv >= 0 ? this.data[hv].t : null, hyy = this.hy;
+        const hp = ht != null && hyy != null && hyy > top && hyy < top + priceH ? pOf(hyy) : null;
+        if (ht !== this._hT || hp !== this._hP) { this._hT = ht; this._hP = hp; this.o.onHover(ht == null ? null : { t: ht, p: hp }); }
       }
 
       // çizilen ya da taşınan nokta: yardımcı çizgiler, eksenlerde fiyat ve zaman (parmak noktayı örtse de yeri görünsün)

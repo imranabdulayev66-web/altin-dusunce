@@ -1180,12 +1180,19 @@ dialog.wl.inline .sheet-close { width: 36px; height: 36px; font-size: 20px; }
 @keyframes alIn { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes alRing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
 @media (prefers-reduced-motion: reduce) { .al-pop, .al-pi svg { animation: none; } }
-/* çoklu grafik: geniş ekranda iki sütun (4 grafikte iki sıra), telefonda alt alta */
-.term-row.mc-2, .term-row.mc-4 { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
-@media (min-width: 900px) { .term-row.mc-2, .term-row.mc-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.term-row.mc-2 > .chart-card:not(.is-full), .term-row.mc-4 > .chart-card:not(.is-full) { height: var(--mc-h, 520px); display: flex; flex-direction: column; min-width: 0; margin: 0; }
-.term-row.mc-2 > .chart-card:not(.is-full) > .cv-wrap, .term-row.mc-4 > .chart-card:not(.is-full) > .cv-wrap { flex: 1 1 auto; height: auto; min-height: 0; }
-.term-row.mc-2 > .chart-card:not(.is-full) > .term-foot, .term-row.mc-4 > .chart-card:not(.is-full) > .term-foot { min-height: 0; margin: 2px 0 0; }
+/* çoklu grafik (MetaTrader'daki pencereler gibi): geniş ekranda düzen ızgarası ekranı doldurur, aradaki çizgiler sürüklenir; telefonda alt alta */
+.term-row.mc { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: stretch; position: relative; }
+.term-row.mc > .chart-card:not(.is-full) { height: var(--mc-h, 520px); display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0; }
+@media (min-width: 900px) {
+  .term-row.mc { height: var(--mc-H, 640px); grid-template-columns: var(--mc-c, repeat(2, minmax(0, 1fr))); grid-template-rows: var(--mc-r, minmax(0, 1fr)); }
+  .term-row.mc > .chart-card:not(.is-full) { height: auto; }
+  .term-row.mcl-3 > #gr-card { grid-column: 1; grid-row: 1 / span 2; }
+  .term-row.mc.mc-max { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .term-row.mc.mc-max > .chart-card, .term-row.mc.mc-max > #gr-card { grid-column: 1 / -1; grid-row: 1 / -1; }
+}
+.term-row.mc > .chart-card:not(.is-full) > .cv-wrap { flex: 1 1 auto; height: auto; min-height: 0; }
+.term-row.mc > .chart-card:not(.is-full) > .term-foot { min-height: 0; margin: 2px 0 0; }
+.term-row.mc > .chart-card.mc-off { display: none !important; }
 .mc-card[hidden] { display: none !important; }
 .mc-card { padding: 6px 8px 4px; }
 .mc-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
@@ -1196,20 +1203,95 @@ dialog.wl.inline .sheet-close { width: 36px; height: 36px; font-size: 20px; }
 .mc-tools { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; gap: 3px; }
 .mc-card .ch-tools .tb { height: 32px; min-width: 32px; padding: 0 7px; border-radius: 8px; }
 .mc-card .ch-tools .tb .tl, .mc-card .ch-tools .dt-bl, .mc-card .ch-tools .tb[data-act="ind"] > span { display: none; }
-.mc-menu { position: fixed; z-index: 150; display: grid; gap: 4px; padding: 6px; min-width: 170px; border-radius: 14px; border: 1px solid var(--line);
+/* etkin grafik (klavye onu yönetir) */
+body.mc-on .term-row.mc > .chart-card.mc-act { border-color: rgba(234, 182, 84, .5); }
+/* büyüt / küçült: her grafiğin başında, yalnızca çoklu grafikte */
+.mc-mx { display: none; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; border: 1px solid var(--line2); background: rgba(170, 190, 235, .06); color: var(--ink2); cursor: pointer; }
+body.mc-on .mc-mx { display: inline-flex; }
+.mc-top .mc-mx { order: 1; margin-inline-start: auto; }   /* pencerenin sağ üst köşesi: büyüt */
+.mc-top .mc-tools { order: 2; flex: 1 1 100%; }
+.term-head .mc-mx { order: 3; }
+.mc-mx svg { width: 17px; height: 17px; }
+.mc-mx:hover, .mc-mx:focus-visible { color: var(--gold-hi); border-color: rgba(234, 182, 84, .55); }
+.mc-mx[aria-pressed="true"] { color: var(--gold-hi); border-color: rgba(234, 182, 84, .6); background: rgba(234, 182, 84, .14); }
+/* grafiklerin arasındaki sürüklenen çizgiler (boyut) */
+.mc-split { position: absolute; z-index: 4; touch-action: none; outline: none; }
+.mc-split.v { width: 14px; margin-left: -7px; cursor: col-resize; }
+.mc-split.h { height: 14px; margin-top: -7px; cursor: row-resize; }
+.mc-split::after { content: ""; position: absolute; border-radius: 3px; background: transparent; transition: background .15s; }
+.mc-split.v::after { left: 6px; top: 8px; bottom: 8px; width: 2px; }
+.mc-split.h::after { top: 6px; left: 8px; right: 8px; height: 2px; }
+.mc-split:hover::after, .mc-split.on::after, .mc-split:focus-visible::after { background: var(--gold); box-shadow: 0 0 10px rgba(234, 182, 84, .45); }
+.term-row.mc-max > .mc-split { display: none; }
+@media (max-width: 899px) { .mc-split { display: none; } }
+body.mc-drag, body.mc-drag * { user-select: none; -webkit-user-select: none; }
+/* büyütülmüşken alttaki sekmeler */
+.mc-tabs { display: none; }
+.mc-tabs.on { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.mc-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(170, 190, 235, .05); color: var(--ink2); font: 600 12.5px/1 var(--font); cursor: pointer; }
+.mc-tab b { color: var(--ink); font-weight: 800; }
+.mc-tab span { color: var(--ink3); }
+.mc-tab:hover, .mc-tab:focus-visible { border-color: rgba(234, 182, 84, .5); }
+.mc-tab[aria-selected="true"] { border-color: rgba(234, 182, 84, .7); background: rgba(234, 182, 84, .14); }
+.mc-tab[aria-selected="true"] b { color: var(--gold-hi); }
+.mc-tab.mc-tile { margin-inline-start: auto; color: var(--gold-hi); }
+.mc-tab.mc-tile span { color: var(--gold-hi); }
+.mc-tab svg { width: 18px; height: 18px; flex: none; }
+[dir=rtl] .mc-tab svg, [dir=rtl] .mc-menu .mc-ls svg { transform: scaleX(-1); }   /* düzen resimleri sağdan sola */
+/* çoklu grafik menüsü: düzenler ve seçenekler */
+.mc-menu { position: fixed; z-index: 150; display: grid; gap: 4px; padding: 8px; width: 250px; max-height: calc(100vh - 12px); overflow: auto; border-radius: 14px; border: 1px solid var(--line);
   background: linear-gradient(180deg, #182032, #0f1520); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .9); }
-.mc-menu button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 700 13.5px/1 var(--font); cursor: pointer; text-align: start; }
-.mc-menu button svg { width: 20px; height: 20px; flex: none; }
+.mc-menu .mc-mh { margin: 4px 6px 2px; font: 800 11px/1.2 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.mc-menu .mc-ls { display: grid; gap: 3px; }
+.mc-menu button { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 700 13px/1.15 var(--font); cursor: pointer; text-align: start; }
+.mc-menu button svg { width: 22px; height: 22px; flex: none; }
 .mc-menu button:hover, .mc-menu button:focus-visible { background: rgba(234, 182, 84, .1); }
-.mc-menu button[aria-checked="true"] { border-color: rgba(234, 182, 84, .6); background: rgba(234, 182, 84, .14); color: var(--gold-hi); }
+.mc-menu button[role="menuitemradio"][aria-checked="true"] { border-color: rgba(234, 182, 84, .6); background: rgba(234, 182, 84, .14); color: var(--gold-hi); }
+.mc-menu .mc-chk { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line2); }
+.mc-menu .mc-chk svg { width: 14px; height: 14px; opacity: 0; }
+.mc-menu .mc-opt[aria-checked="true"] .mc-chk { background: var(--gold); border-color: var(--gold); color: #1b1206; }
+.mc-menu .mc-opt[aria-checked="true"] .mc-chk svg { opacity: 1; }
+.mc-menu [data-mco="eq"] .mc-chk { border: 0; }
+/* dar hücre: ana grafiğin üst çubuğu iki satır (sembol, fiyat, büyüt / zaman dilimi, tür, araçlar); yüzen favori çubukları gizli */
+.gr-iv-sel { display: none; }
+@media (min-width: 900px) {
+  .term-row.mc > #gr-card.mc-tight .term-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+  .term-row.mc > #gr-card.mc-tight .term-top > .term-head, .term-row.mc > #gr-card.mc-tight .term-top > .term-bar { display: contents; }
+  .term-row.mc > #gr-card.mc-tight #gr-iv, .term-row.mc > #gr-card.mc-tight .wl-btn, .term-row.mc > #gr-card.mc-tight #gr-chg, .term-row.mc > #gr-card.mc-tight #gr-name { display: none; }
+  .term-row.mc > #gr-card.mc-tight .sym-btn { order: 1; min-height: 32px; padding: 2px 8px; gap: 5px; border-radius: 8px; }
+  .term-row.mc > #gr-card.mc-tight .term-px { order: 2; flex-wrap: nowrap; white-space: nowrap; }
+  .term-row.mc > #gr-card.mc-tight .term-px b { font-size: 14.5px; }
+  .term-row.mc > #gr-card.mc-tight .term-state { order: 3; margin-inline-start: 0; padding: 7px; }
+  .term-row.mc > #gr-card.mc-tight .term-state > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .term-row.mc > #gr-card.mc-tight .mc-mx { order: 4; margin-inline-start: auto; }
+  .term-row.mc > #gr-card.mc-tight .term-top::after { content: ""; order: 5; flex: 1 0 100%; height: 0; margin-bottom: -5px; }
+  .term-row.mc > #gr-card.mc-tight .gr-iv-sel { display: inline-block; order: 6; }
+  .term-row.mc > #gr-card.mc-tight .type-sel { order: 7; min-height: 32px; height: 32px; padding: 2px 6px; font-size: 12.5px; border-radius: 8px; }
+  .term-row.mc > #gr-card.mc-tight #gr-tools { order: 8; flex: 1 1 0; min-width: 0; margin: 0; padding: 0; gap: 3px; }
+  .term-row.mc > #gr-card.mc-tight .ch-tools .tb { height: 32px; min-width: 32px; padding: 0 7px; border-radius: 8px; }
+  .term-row.mc > #gr-card.mc-tight .ch-tools .tb .tl { display: none; }
+}
+@media (min-width: 900px) { .term-row.mc > .chart-card.mc-tight .dt-fav.float { display: none; } }   /* telefonda yüzen favori çubuğu kalır */
+/* dar küçük grafik: üst satırda sembol, fiyat, zaman dilimi; alt satırda araçlar ve büyüt */
+.mc-card.mc-tight .mc-top { gap: 4px; }
+.mc-card.mc-tight .mc-sym { flex: 0 1 104px; min-width: 0; padding: 2px 5px; font-size: 12.5px; }
+.mc-card.mc-tight .mc-iv { flex: 0 1 80px; min-width: 0; padding: 2px 5px; font-size: 12.5px; }
+.mc-card.mc-tight .mc-px b { font-size: 13.5px; }
+.mc-card.mc-tight .mc-top .mc-tools { flex: 1 1 calc(100% - 44px); }
+.mc-card.mc-tight .mc-top .mc-mx { order: 3; margin-inline-start: 0; }
+/* çok dar ana grafik: araç düğmeleri seçme kutularının yanından başlayıp alt satıra akar (hepsine erişilir) */
+@media (min-width: 900px) {
+  .term-row.mc > #gr-card.mc-tiny #gr-tools { display: contents; }
+  .term-row.mc > #gr-card.mc-tiny #gr-tools > * { order: 8; }
+  .term-row.mc > #gr-card.mc-tiny #gr-tools > .grow, .term-row.mc > #gr-card.mc-tiny .dt-fav { display: none !important; }
+}
 /* çoklu grafikte ana grafiğin üst çubuğu da sıkışık: yazılar yerine simgeler */
-.term-row.mc-2 #gr-card .ch-tools .dt-bl, .term-row.mc-4 #gr-card .ch-tools .dt-bl,
-.term-row.mc-2 #gr-card .ch-tools .tb[data-act="ind"] > span, .term-row.mc-4 #gr-card .ch-tools .tb[data-act="ind"] > span,
-.term-row.mc-2 #gr-card .ch-tools .tb .tl, .term-row.mc-4 #gr-card .ch-tools .tb .tl, .term-row.mc-2 #gr-name, .term-row.mc-4 #gr-name, .term-row.mc-2 .wl-bl, .term-row.mc-4 .wl-bl { display: none; }
+.term-row.mc #gr-card .ch-tools .dt-bl, .term-row.mc #gr-card .ch-tools .tb[data-act="ind"] > span,
+.term-row.mc #gr-card .ch-tools .tb .tl, .term-row.mc #gr-name, .term-row.mc .wl-bl { display: none; }
 @media (min-width: 1000px) {
-  .term-row.mc-2 .term-top .iv-row button, .term-row.mc-4 .term-top .iv-row button { padding: 0 5px; }
-  .term-row.mc-2 .term-top .term-px #gr-chg, .term-row.mc-4 .term-top .term-px #gr-chg { display: none; }
-  .term-row.mc-2 .term-top .wl-btn, .term-row.mc-4 .term-top .wl-btn { order: 2; }
+  .term-row.mc .term-top .iv-row button { padding: 0 5px; }
+  .term-row.mc .term-top .term-px #gr-chg { display: none; }
+  .term-row.mc .term-top .wl-btn { order: 2; }
 }
 
 /* çizimin üstüne metin: pencerede "metni kaldır"; ayarlarda yazı boyutu */

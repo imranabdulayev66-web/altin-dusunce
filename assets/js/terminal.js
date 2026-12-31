@@ -90,7 +90,7 @@
     stopLive();
     noMore = false; loadingMore = false;
     lastTicker = null;
-    head(); wlRender();
+    head(); wlRender(); mcTabs();
     if (ptOn() && AD.paper.isOpen()) AD.paper.refresh();
     setMode(AD.demoMode ? 'demo' : 'conn', '');
     $('#gr-err').innerHTML = '';
@@ -223,6 +223,7 @@
     if (s === st.sym && chart.data.length) return;
     chart.setTool(null);
     st.sym = s; load();                                            // yalnızca veri gelirse kaydedilir (geri alma kapanır)
+    mcSyncSym(s, -1);                                              // çoklu grafikte "sembolleri eşitle" açıksa hepsi bu sembole geçer
   }
 
   /* ---------------- izleme listesi: favori semboller, canlı fiyat; geniş ekranda grafiğin yanında açık kalır ---------------- */
@@ -516,20 +517,67 @@
   const lineDrag = (id, p) => { if (ptOn()) AD.paper.drag(id, p); alertLines(); };
   const lineTap = id => { if (ptOn() && /^pt:/.test(id || '')) AD.paper.open('open', String(id).split(':')[1]); };
 
-  /* ---------------- çoklu grafik (yalnızca sahip modunda): ana grafiğin yanında 1 ya da 3 grafik daha ----------------
+  /* ---------------- çoklu grafik (yalnızca sahip modunda): MetaTrader'daki pencereler gibi ----------------
+     Düzen seçilir (1–8 grafik); geniş ekranda grafiklerin arasındaki çizgiler sürüklenince boyutlar değişir (çift tık: eşit),
+     bir grafik büyütülür (öbürleri alttaki sekmelerde kalır, canlı akışları sürer), semboller ve imleç istenirse eşitlenir.
      Her küçük grafiğin kendi sembolü, zaman dilimi, göstergeleri ve canlı akışı var; çizimler sembolle ortak saklanır. */
-  const MC_KEY = 'ad.mc', MC_DEF_IV = ['4h', '15m', '1d'];
-  const mc = (() => { const v = AD.store.get(MC_KEY, null) || {}; return { n: [1, 2, 4].indexOf(v.n) >= 0 ? v.n : 1, c: Array.isArray(v.c) ? v.c.slice(0, 3) : [] }; })();
-  const minis = [null, null, null];
-  let pf0 = {};
-  const allCharts = () => [{ c: chart, s: st.sym }].concat(minis.filter(m => m && !m.card.hidden).map(m => ({ c: m.chart, s: m.s }))).filter(x => x.c);
-  const mcSave = () => AD.store.set(MC_KEY, { n: mc.n, c: [0, 1, 2].map(i => minis[i] ? { s: minis[i].s, iv: minis[i].iv } : (mc.c[i] || null)) });
-  const MC_T = { 1: 'mc.n1', 2: 'mc.n2', 4: 'mc.n4' };
-  const MC_IC = {
-    1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/></svg>',
-    2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4.5" width="8" height="15" rx="1.6"/><rect x="13" y="4.5" width="8" height="15" rx="1.6"/></svg>',
-    4: AD.chartIcon ? AD.chartIcon('grid') : ''
+  const MC_KEY = 'ad.mc', MC_MAX = 8, MC_DEF_IV = ['4h', '15m', '1d', '5m', '1w', '1m', '1h'];
+  const MC_L = {                                                     // c: sütun, r: satır, big: ana grafik solda iki satır boyu
+    1: { n: 1, c: 1, r: 1 }, 2: { n: 2, c: 2, r: 1 }, '2h': { n: 2, c: 1, r: 2 }, 3: { n: 3, c: 2, r: 2, big: true },
+    '3v': { n: 3, c: 3, r: 1 }, 4: { n: 4, c: 2, r: 2 }, 6: { n: 6, c: 3, r: 2 }, 8: { n: 8, c: 4, r: 2 }
   };
+  const MC_ORDER = ['1', '2', '2h', '3', '3v', '4', '6', '8'];
+  const MC_T = { 1: 'mc.n1', 2: 'mc.l2', '2h': 'mc.l2h', 3: 'mc.l3', '3v': 'mc.l3v', 4: 'mc.n4', 6: 'mc.l6', 8: 'mc.l8' };
+  const clampV = (v, a, b) => Math.max(a, Math.min(b, v));
+  // kayıtlı oranlar: k tane pozitif sayı (toplamı 1 olacak şekilde)
+  const okFr = (f, k) => { if (!Array.isArray(f) || f.length !== k || !f.every(x => isFinite(x) && x > 0.02)) return null; const t0 = f.reduce((q, x) => q + x, 0); return f.map(x => +(x / t0).toFixed(4)); };
+  const mc = (() => {
+    const v = AD.store.get(MC_KEY, null) || {};
+    const l = typeof v.l === 'string' && MC_L[v.l] ? v.l : v.n === 2 ? '2' : v.n === 4 ? '4' : '1';     // eski kayıt: n = 1 / 2 / 4
+    const z = {};
+    if (v.z && typeof v.z === 'object') Object.keys(v.z).forEach(k => { if (!MC_L[k]) return; const q = v.z[k] || {}, c = okFr(q.c, MC_L[k].c), r = okFr(q.r, MC_L[k].r); if (c || r) z[k] = { c, r }; });
+    const n = MC_L[l].n;
+    return { l, n, c: Array.isArray(v.c) ? v.c.slice(0, MC_MAX - 1) : [], z, mx: Number.isInteger(v.mx) && v.mx >= 0 && v.mx < n ? v.mx : -1, ls: !!v.ls, lx: !!v.lx };
+  })();
+  const minis = new Array(MC_MAX - 1).fill(null);
+  let pf0 = {}, actC = null;
+  const allCharts = () => [{ c: chart, s: st.sym }].concat(minis.filter(m => m && !m.card.hidden).map(m => ({ c: m.chart, s: m.s }))).filter(x => x.c);
+  const mcSave = () => AD.store.set(MC_KEY, { l: mc.l, n: mc.n, c: minis.map((m, i) => (m ? { s: m.s, iv: m.iv } : (mc.c[i] || null))), z: mc.z, mx: mc.mx, ls: mc.ls ? 1 : 0, lx: mc.lx ? 1 : 0 });
+  const ivTxt = v => { const x = IVS.find(q => q[0] === v); return x ? t(x[1]) : v; };
+  function mcIcon(l) {                                                // düzenin küçük resmi (menüde)
+    const L = MC_L[l], g = 1.7, X = 3, Y = 4.5, W = 18, H = 15, f = v => +v.toFixed(2);
+    const cw = (W - g * (L.c - 1)) / L.c, rh = (H - g * (L.r - 1)) / L.r;
+    let r = '';
+    const rect = (x, y, w, h) => { r += '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" rx="1.2"/>'; };
+    for (let ci = 0; ci < L.c; ci++) for (let ri = 0; ri < L.r; ri++) {
+      if (L.big && ci === 0) { if (ri === 0) rect(X, Y, cw, H); continue; }
+      rect(X + ci * (cw + g), Y + ri * (rh + g), cw, rh);
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + r + '</svg>';
+  }
+  const IC_MAX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+  const IC_RES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6"/></svg>';
+  const IC_CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // büyüt / küçült düğmesi (her grafiğin başında; yalnızca çoklu grafikte görünür)
+  function mcMaxBtn(k) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mc-mx'; b.dataset.k = String(k); b.setAttribute('aria-pressed', 'false');
+    b.title = t('mc.max'); b.setAttribute('aria-label', t('mc.max')); b.innerHTML = IC_MAX;
+    b.addEventListener('click', () => mcMax(+b.dataset.k));
+    return b;
+  }
+  // son dokunulan grafik "etkin" olur (klavye onu yönetir; çoklu grafikte çerçevesi belli olur)
+  function mcAct(c) {
+    actC = c;
+    document.querySelectorAll('.chart-card.mc-act').forEach(el => el.classList.remove('mc-act'));
+    if (mc.n > 1 && c) { const card = c.cv.closest('.chart-card'); if (card) card.classList.add('mc-act'); }
+  }
+  // imleç eşitleme: bir grafikte gezinince öbürlerinde aynı an (aynı sembolse fiyat da) kesik çizgiyle görünür
+  function mcHover(src, v) {
+    if (!mc.lx || mc.n <= 1) return;
+    const sm = src === chart ? st.sym : ((minis.find(m => m && m.chart === src) || {}).s);
+    allCharts().forEach(x => { if (x.c !== src) x.c.setLink(v ? { t: v.t, p: x.s === sm ? v.p : null } : null); });
+  }
   function miniMake(i) {
     const cfg = mc.c[i] || {};
     const m = { i, s: validSym(cfg.s) ? cfg.s : st.sym, iv: validIv(cfg.iv) ? cfg.iv : MC_DEF_IV[i], card: null, chart: null, tools: null,
@@ -545,15 +593,17 @@
       '<div class="cv-wrap term-cv mc-cv"><canvas id="mc-chart-' + n + '" aria-label="' + AD.esc(t('mc.chart', { n })) + '"></canvas></div>';
     const prev = i === 0 ? $('#gr-card') : (minis[i - 1] && minis[i - 1].card) || $('#gr-card');
     prev.insertAdjacentElement('afterend', card);
+    card.querySelector('.mc-top').appendChild(mcMaxBtn(i + 1));
     m.card = card;
     m.chart = new AD.Chart(card.querySelector('canvas'), { space: 7, rightPad: PAD[pf0.space] != null ? PAD[pf0.space] : PAD.m, utc: !!pf0.utc, wheelZoom: true, touchAll: true, countdown: true, type: 'candle',
-      onNeedMore: () => miniMore(m), onLineDrag: lineDrag, onLineTap: lineTap });
+      onNeedMore: () => miniMore(m), onLineDrag: lineDrag, onLineTap: lineTap, onHover: v => mcHover(m.chart, v) });
+    m.chart.cv.addEventListener('pointerdown', () => mcAct(m.chart));
     m.tools = AD.chartTools(m.chart, { bar: card.querySelector('.mc-tools'), wrap: card.querySelector('.mc-cv'), full: card, panel: true, undo: true, storeKey: 'ad.mc.ind.' + n,
       onDraw: list => saveDrawFor(m.s, list, m.chart), onLineAlarm: alertOn() ? p => AD.alerts.open(m.s, miniPx(m), p) : null, onFull: () => fitSoon(),
       unit: () => base(m.s), livePx: () => miniPx(m), onPosTrade: ptOn() ? v => AD.paper.fromPos(m.s, v, miniPx(m)) : null });
     const sel = card.querySelector('.mc-sym'), ivs = card.querySelector('.mc-iv');
     miniSymOpts(m); ivs.value = m.iv;
-    sel.addEventListener('change', () => { if (!validSym(sel.value)) return; m.s = sel.value; mcSave(); miniLoad(m); });
+    sel.addEventListener('change', () => { if (!validSym(sel.value)) return; m.s = sel.value; mcSave(); miniLoad(m); mcSyncSym(m.s, i); });
     ivs.addEventListener('change', () => { if (!validIv(ivs.value)) return; m.iv = ivs.value; mcSave(); miniLoad(m); });
     return m;
   }
@@ -574,6 +624,7 @@
     miniStop(m); m.noMore = false; m.more = false; m.loaded = true;
     m.chart.setTool(null); m.chart.setDrawings([]); m.chart.setData([]); miniHead(m); miniState(m, 'conn');
     m.chart.setOverlays(ovFor(m.s));
+    mcTabs();
     try {
       const r = await AD.data.klines(m.s, m.iv, { limit: PAGE });
       if (my !== m.req) return;
@@ -643,17 +694,21 @@
     if (m.ws) { m.ws.onclose = null; m.ws.onmessage = null; try { m.ws.close(); } catch (e) { /* kapalı */ } m.ws = null; }
     clearTimeout(m.wsT); clearTimeout(m.pollT); m.wsT = m.pollT = 0;
   }
-  function mcSet(n) {
-    if (!AD.owner || [1, 2, 4].indexOf(n) < 0) n = 1;
+  function mcSet(l, keep) {
+    l = String(l);
+    if (!AD.owner || !MC_L[l]) l = '1';
+    const n = MC_L[l].n;
     if (n > 1 && tools && tools.isFull()) tools.setFull(false);
-    mc.n = n;
-    for (let i = 0; i < 3; i++) {
+    if (!keep && l !== mc.l) mc.mx = -1;
+    mc.l = l; mc.n = n;
+    if (mc.mx >= n) mc.mx = -1;
+    for (let i = 0; i < MC_MAX - 1; i++) {
       const on = i < n - 1;
       if (on && !minis[i]) minis[i] = miniMake(i);
       const m = minis[i]; if (!m) continue;
       if (!on && m.tools && m.tools.isFull()) m.tools.setFull(false);
       m.card.hidden = !on;
-      if (!on) miniStop(m);
+      if (!on) { miniStop(m); m.chart.setLink(null); }
       else if (!m.loaded) miniLoad(m);
       else {
         if (m.chart.data.length) m.chart.setDrawings(loadDraw(m.s));   // gizliyken öbür grafikte değişen çizimler
@@ -661,42 +716,209 @@
       }
     }
     const row = $('.term-row');
-    if (row) { row.classList.toggle('mc-2', n === 2); row.classList.toggle('mc-4', n === 4); }
+    if (row) {
+      MC_ORDER.forEach(k => row.classList.remove('mcl-' + k));
+      row.classList.toggle('mc', n > 1);
+      if (n > 1) row.classList.add('mcl-' + l);
+    }
     document.body.classList.toggle('mc-on', n > 1);
     if (n > 1 && wlIsOpen() && wlInline) wlDlg().close();
     const b = document.querySelector('#gr-tools [data-act="x-mc"]');
     if (b) { b.setAttribute('aria-pressed', String(n > 1)); b.dataset.n = n > 1 ? String(n) : ''; }
+    if (n <= 1) { chart.setLink(null); mcAct(null); mcDense(); }
+    mcGrid(); mcMaxApply();
     mcSave(); alertLines();
     if (ptOn()) AD.paper.redock();                                   // demo hesap penceresi yeni düzene göre yerleşir
-    if (n <= 1) { const r2 = $('.term-row'); if (r2) r2.style.removeProperty('--mc-h'); }
+    if (n <= 1) { const r2 = $('.term-row'); if (r2) { r2.style.removeProperty('--mc-h'); r2.style.removeProperty('--mc-H'); } }
     fit();
     setTimeout(fit, 80);
   }
-  // çoklu grafikte hücre yüksekliği: geniş ekranda ekranı doldurur (4 grafikte iki sıra), telefonda alt alta
+  const mcCards = () => [$('#gr-card')].concat(minis.slice(0, mc.n - 1).map(m => m && m.card)).filter(Boolean);
+  /* ızgara: sütun / satır oranları (sürüklenen çizgilerle değişir) ve aradaki tutamaklar */
+  const mcTr = (f, k) => (f && f.length === k ? f : new Array(k).fill(1 / k)).map(x => 'minmax(0, ' + (+x).toFixed(4) + 'fr)').join(' ');
+  function mcGrid() {
+    const row = $('.term-row'); if (!row) return;
+    row.querySelectorAll(':scope > .mc-split').forEach(el => el.remove());
+    if (mc.n <= 1) { row.style.removeProperty('--mc-c'); row.style.removeProperty('--mc-r'); return; }
+    const L = MC_L[mc.l], z = mc.z[mc.l] || {};
+    row.style.setProperty('--mc-c', mcTr(z.c, L.c)); row.style.setProperty('--mc-r', mcTr(z.r, L.r));
+    for (let i = 0; i < L.c - 1; i++) row.appendChild(mcSplitEl('v', i));
+    for (let j = 0; j < L.r - 1; j++) row.appendChild(mcSplitEl('h', j));
+    requestAnimationFrame(mcSplitPos);
+  }
+  function mcTracks() {
+    const row = $('.term-row'); if (!row) return null;
+    const cs = getComputedStyle(row), px = v => String(v).split(' ').map(parseFloat).filter(x => isFinite(x) && x > 0);
+    const L = MC_L[mc.l], c = px(cs.gridTemplateColumns), r = px(cs.gridTemplateRows);
+    return c.length === L.c && r.length === L.r ? { c, r, gc: parseFloat(cs.columnGap) || 10, gr: parseFloat(cs.rowGap) || 10 } : null;
+  }
+  function mcSplitPos() {
+    const row = $('.term-row'); if (!row || mc.n <= 1) return;
+    const T = mcTracks(), L = MC_L[mc.l], W = row.clientWidth, rtl = mcRtl();
+    row.querySelectorAll(':scope > .mc-split').forEach(el => {
+      if (!T) { el.hidden = true; return; }
+      el.hidden = false;
+      const k = +el.dataset.k;
+      if (el.dataset.o === 'v') {                                    // sütunlar başlangıç kenarından (Arapçada sağdan) dizilir
+        let x = 0; for (let i = 0; i <= k; i++) x += T.c[i] + (i < k ? T.gc : 0);
+        x += T.gc / 2;
+        el.style.left = Math.round(rtl ? W - x : x) + 'px'; el.style.top = '0px'; el.style.height = row.clientHeight + 'px';
+      } else {
+        let y = 0; for (let j = 0; j <= k; j++) y += T.r[j] + (j < k ? T.gr : 0);
+        const x0 = L.big ? T.c[0] + T.gc : 0;                         // büyük grafiğin yanında: yatay çizgi yalnızca öbür sütunda
+        el.style.top = Math.round(y + T.gr / 2) + 'px'; el.style.left = Math.round(rtl ? 0 : x0) + 'px'; el.style.width = Math.max(0, W - x0) + 'px';
+      }
+    });
+  }
+  const mcRtl = () => { const row = $('.term-row'); return !!row && getComputedStyle(row).direction === 'rtl'; };
+  function mcSplitEl(o, k) {
+    const el = document.createElement('div');
+    el.className = 'mc-split ' + o; el.dataset.o = o; el.dataset.k = String(k);
+    el.setAttribute('role', 'separator'); el.setAttribute('aria-orientation', o === 'v' ? 'vertical' : 'horizontal'); el.tabIndex = 0;
+    el.title = t('mc.split'); el.setAttribute('aria-label', t('mc.split'));
+    let dg = null;
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      const T = mcTracks(); if (!T) return;
+      e.preventDefault();
+      dg = { id: e.pointerId, p0: o === 'v' ? e.clientX : e.clientY, a: (o === 'v' ? T.c : T.r).slice(), rtl: mcRtl() };
+      try { el.setPointerCapture(e.pointerId); } catch (er) { /* yok */ }
+      el.classList.add('on'); document.body.classList.add('mc-drag');
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dg || e.pointerId !== dg.id) return;
+      const d = (o === 'v' ? e.clientX : e.clientY) - dg.p0;
+      mcResize(o, k, dg.a, o === 'v' && dg.rtl ? -d : d);             // Arapçada sütunlar sağdan başlar
+    });
+    const up = e => { if (!dg || e.pointerId !== dg.id) return; dg = null; el.classList.remove('on'); document.body.classList.remove('mc-drag'); mcSave(); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('dblclick', e => { e.preventDefault(); mcEqual(); });
+    el.addEventListener('keydown', e => {
+      const d = o === 'v' ? (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0) * (mcRtl() ? -1 : 1) : (e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0);
+      if (d) { e.preventDefault(); e.stopPropagation(); const T = mcTracks(); if (T) { mcResize(o, k, (o === 'v' ? T.c : T.r).slice(), d * 24); mcSave(); } }
+      else if (e.key === 'Home' || e.key === 'Enter') { e.preventDefault(); mcEqual(); const n2 = $('.term-row > .mc-split[data-o="' + o + '"][data-k="' + k + '"]'); if (n2) n2.focus(); }
+    });
+    return el;
+  }
+  // iki komşu sütunun (satırın) toplamı aynı kalır; biri en az 220 px genişlik (150 px yükseklik)
+  function mcResize(o, k, a, d) {
+    const MIN = o === 'v' ? 220 : 150, pair = a[k] + a[k + 1];
+    if (pair < MIN * 2) return;
+    const b = a.slice(); b[k] = clampV(a[k] + d, MIN, pair - MIN); b[k + 1] = pair - b[k];
+    const sum = b.reduce((q, v) => q + v, 0), f = b.map(v => +(v / sum).toFixed(4));
+    const z = mc.z[mc.l] || (mc.z[mc.l] = { c: null, r: null });
+    z[o === 'v' ? 'c' : 'r'] = f;
+    const row = $('.term-row'); row.style.setProperty(o === 'v' ? '--mc-c' : '--mc-r', mcTr(f, f.length));
+    mcSplitPos(); mcDense();
+  }
+  function mcEqual() { delete mc.z[mc.l]; mcSave(); mcGrid(); requestAnimationFrame(mcDense); }
+  // dar hücre: ana grafiğin üst çubuğu iki satıra iner (zaman dilimi düğmeleri yerine seçme kutusu), yüzen favori çubukları gizlenir
+  function mcDense() {
+    const on = mc.n > 1;
+    [$('#gr-card')].concat(minis.map(m => m && m.card)).forEach(c => {
+      if (!c) return;
+      const w = on && !c.hidden ? c.getBoundingClientRect().width : 0;
+      c.classList.toggle('mc-tight', w > 0 && w < (c.id === 'gr-card' ? 760 : 560));
+      c.classList.toggle('mc-tiny', w > 0 && w < 480);                  // çok dar: ana grafiğin araçları alt satıra da geçer
+    });
+  }
+  /* büyüt: bir grafik bütün alanı kaplar, öbürleri alttaki sekmelerde (canlı akışları sürer) */
+  function mcMax(k) {
+    if (mc.n <= 1) return;
+    mc.mx = mc.mx === k ? -1 : clampV(k, 0, mc.n - 1);
+    mcMaxApply(); mcSave(); fit(); setTimeout(fit, 60);
+    const c = mc.mx >= 0 ? (mc.mx === 0 ? chart : minis[mc.mx - 1] && minis[mc.mx - 1].chart) : null;
+    if (c) mcAct(c);
+  }
+  function mcMaxApply() {
+    const row = $('.term-row'); if (!row) return;
+    const on = mc.n > 1 && mc.mx >= 0;
+    row.classList.toggle('mc-max', on);
+    mcCards().forEach((c, k) => c.classList.toggle('mc-off', on && k !== mc.mx));
+    minis.forEach(m => { if (m && m.card.hidden) m.card.classList.remove('mc-off'); });
+    document.querySelectorAll('.mc-mx[data-k]').forEach(b => {
+      const me = on && +b.dataset.k === mc.mx;
+      b.setAttribute('aria-pressed', String(me)); b.innerHTML = me ? IC_RES : IC_MAX;
+      b.title = t(me ? 'mc.restore' : 'mc.max'); b.setAttribute('aria-label', b.title);
+    });
+    mcTabs();
+  }
+  // büyütülmüşken alttaki sekmeler: hangi grafik açık, dokununca o büyür; "Hepsini göster" döşer
+  function mcTabs() {
+    const row = $('.term-row'); if (!row || !AD.owner) return;
+    let el = $('#mc-tabs');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'mc-tabs'; el.className = 'mc-tabs'; el.setAttribute('role', 'tablist');
+      row.insertAdjacentElement('afterend', el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.tile) { mcMax(mc.mx); return; }
+        const k = +b.dataset.k; if (k !== mc.mx) mcMax(k);
+      });
+    }
+    el.setAttribute('aria-label', t('mc.tabs'));
+    const on = mc.n > 1 && mc.mx >= 0;
+    el.classList.toggle('on', on);
+    if (!on) { if (el.innerHTML) el.innerHTML = ''; return; }
+    const items = [{ s: st.sym, iv: st.iv }].concat(minis.slice(0, mc.n - 1).map(m => ({ s: m ? m.s : st.sym, iv: m ? m.iv : '' })));
+    el.innerHTML = items.map((x, k) => '<button type="button" role="tab" class="mc-tab" data-k="' + k + '" aria-selected="' + (k === mc.mx) + '">' +
+      '<b>' + AD.esc(pairLabel(x.s)) + '</b><span>' + AD.esc(ivTxt(x.iv)) + '</span></button>').join('') +
+      '<button type="button" class="mc-tab mc-tile" data-tile="1">' + mcIcon(mc.l) + '<span>' + AD.esc(t('mc.tile')) + '</span></button>';
+  }
+  // sembolleri eşitle: bir grafikte sembol değişince hepsi aynı sembole geçer (zaman dilimleri kendi hâlinde kalır)
+  function mcSyncSym(s, from) {
+    if (!mc.ls || mc.n <= 1 || !validSym(s)) return;
+    minis.forEach((m, i) => { if (!m || i >= mc.n - 1 || i === from || m.s === s) return; m.s = s; miniSymOpts(m); miniLoad(m); });
+    mcSave();
+    if (from !== -1 && st.sym !== s) pickSym(s);
+  }
+  // çoklu grafikte hücre yüksekliği: geniş ekranda ızgara ekranı doldurur, telefonda grafikler alt alta
   function mcFit() {
     const row = $('.term-row'); if (!row) return;
     const wide = window.innerWidth >= 900;
     const top = row.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
-    const avail = window.innerHeight - top - 12, rows = wide && mc.n === 4 ? 2 : 1;
-    const h = wide ? Math.max(300, Math.floor((avail - (rows - 1) * 10) / rows)) : Math.max(380, Math.round(window.innerHeight * 0.7));
-    if (row.style.getPropertyValue('--mc-h') !== h + 'px') row.style.setProperty('--mc-h', h + 'px');
+    const tabs = $('#mc-tabs'), tabH = tabs && tabs.classList.contains('on') ? tabs.offsetHeight + 8 : 0;
+    const L = MC_L[mc.l], rows = mc.mx >= 0 ? 1 : L.r;
+    const avail = window.innerHeight - top - 12 - tabH;
+    if (wide) {
+      const H = Math.max(rows * (rows > 1 ? 230 : 380) + (rows - 1) * 10, Math.floor(avail));
+      if (row.style.getPropertyValue('--mc-H') !== H + 'px') row.style.setProperty('--mc-H', H + 'px');
+    } else {
+      const h = Math.max(380, Math.round(window.innerHeight * 0.7));
+      if (row.style.getPropertyValue('--mc-h') !== h + 'px') row.style.setProperty('--mc-h', h + 'px');
+    }
     const w = $('#gr-cv'); if (w && w.style.height) w.style.height = '';
+    requestAnimationFrame(() => { mcDense(); mcSplitPos(); });
   }
   function mcMenu(btn) {
     let m = document.getElementById('mc-menu');
     if (m) { m.remove(); return; }
     m = document.createElement('div'); m.id = 'mc-menu'; m.className = 'mc-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', t('mc.btn'));
-    m.innerHTML = [1, 2, 4].map(n => '<button type="button" role="menuitemradio" aria-checked="' + (mc.n === n) + '" data-mcn="' + n + '">' + MC_IC[n] + '<span>' + AD.esc(t(MC_T[n])) + '</span></button>').join('');
+    const chk = (k, on, lab, tip) => '<button type="button" role="menuitemcheckbox" class="mc-opt" aria-checked="' + on + '" data-mco="' + k + '" title="' + AD.esc(t(tip)) + '"><span class="mc-chk">' + IC_CHK + '</span><span>' + AD.esc(t(lab)) + '</span></button>';
+    m.innerHTML = '<p class="mc-mh">' + AD.esc(t('mc.lay')) + '</p><div class="mc-ls">' +
+      MC_ORDER.map(l => '<button type="button" role="menuitemradio" aria-checked="' + (mc.l === l) + '" data-mcl="' + l + '">' + mcIcon(l) + '<span>' + AD.esc(t(MC_T[l])) + '</span></button>').join('') +
+      '</div><p class="mc-mh">' + AD.esc(t('mc.opt')) + '</p>' +
+      chk('ls', mc.ls, 'mc.ls', 'mc.lsD') + chk('lx', mc.lx, 'mc.lx', 'mc.lxD') +
+      (mc.n > 1 && mc.z[mc.l] ? '<button type="button" role="menuitem" class="mc-opt" data-mco="eq"><span class="mc-chk"></span><span>' + AD.esc(t('mc.eq')) + '</span></button>' : '');
     document.body.appendChild(m);
-    const r = btn.getBoundingClientRect(), w = m.offsetWidth || 180, h = m.offsetHeight || 150;
+    const r = btn.getBoundingClientRect(), w = m.offsetWidth || 240, h = m.offsetHeight || 300;
     m.style.left = Math.round(Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2))) + 'px';
     m.style.top = Math.round(r.bottom + 6 + h > window.innerHeight ? Math.max(6, r.top - h - 6) : r.bottom + 6) + 'px';
     const close = () => { m.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', esc, true); };
     const off = e => { if (!m.contains(e.target) && !btn.contains(e.target)) close(); };
     const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); btn.focus(); } };
-    m.addEventListener('click', e => { const b = e.target.closest('[data-mcn]'); if (b) { close(); mcSet(+b.dataset.mcn); } });
+    m.addEventListener('click', e => {
+      const b = e.target.closest('[data-mcl]');
+      if (b) { close(); mcSet(b.dataset.mcl); return; }
+      const o = e.target.closest('[data-mco]'); if (!o) return;
+      const k = o.dataset.mco;
+      if (k === 'eq') { close(); mcEqual(); return; }
+      mc[k] = !mc[k]; o.setAttribute('aria-checked', String(mc[k])); mcSave();
+      if (k === 'ls' && mc.ls) mcSyncSym(st.sym, -1);
+      if (k === 'lx' && !mc.lx) allCharts().forEach(x => x.c.setLink(null));
+    });
     setTimeout(() => { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', esc, true); }, 0);
-    const first = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (first) first.focus();
+    const first = m.querySelector('[data-mcl][aria-checked="true"]') || m.querySelector('button'); if (first) first.focus();
   }
 
   /* ---------------- ekran görüntüsü ---------------- */
@@ -779,9 +1001,11 @@
     // dokunmatikte grafiğin üstündeki bütün dokunuşlar grafiğindir: tek parmakla her yöne kaydırma, fiyat ölçeğini doğrudan sürükleme, çizim.
     // Sayfa, grafiğin dışından (üstteki düğmeler, alttaki yazılar) kaydırılır.
     chart = new AD.Chart($('#gr-chart'), { space: 8, rightPad: PAD[pf.space] != null ? PAD[pf.space] : PAD.m, utc: !!pf.utc, wheelZoom: true, touchAll: true, countdown: true, type: st.type, onNeedMore: loadMore,
-      onCut: i => { if (rp.on && rp.pick) rpCutAt(i); }, onLineDrag: lineDrag, onLineTap: lineTap });
+      onCut: i => { if (rp.on && rp.pick) rpCutAt(i); }, onLineDrag: lineDrag, onLineTap: lineTap, onHover: v => mcHover(chart, v) });
+    chart.cv.addEventListener('pointerdown', () => mcAct(chart));
     // sahip modunda: zamanı geri alma (ücretli sürümün özellikleri sahibe açık)
     const own = AD.owner === true;
+    if (!own) { mc.l = '1'; mc.n = 1; mc.mx = -1; }                  // sahip değilken kayıtlı çoklu düzen açılmaz
     pf0 = pf;
     const extra = own ? [{ act: 'rp', icon: 'history', title: t('rp.btn') }, { act: 'al', icon: 'bell', title: t('al.btn') }, { act: 'mc', icon: 'grid', title: t('mc.btn') }]
       .concat(AD.paper ? [{ act: 'pt', icon: 'wallet', title: t('pt.title') }] : []) : null;
@@ -793,7 +1017,15 @@
       onLineAlarm: own && AD.alerts ? p => AD.alerts.open(st.sym, livePx(), p) : null,
       unit: () => base(st.sym), livePx: () => livePx(), onPosTrade: own && AD.paper ? v => AD.paper.fromPos(st.sym, v, livePx()) : null,
       onSettings: AD.appSettings ? () => AD.appSettings.open() : null, onFull: on => { if (!on) autoFull = false; wlOnFull(on); fit(); } });
-    if (own) { const a = $('#gr-soon'), b = $('#gr-own'); if (a) a.hidden = true; if (b) b.hidden = false; }
+    if (own) {
+      const a = $('#gr-soon'), b = $('#gr-own'); if (a) a.hidden = true; if (b) b.hidden = false;
+      const hd = $('#gr-card .term-head'); if (hd) hd.appendChild(mcMaxBtn(0));   // çoklu grafikte ana grafiği büyüt / küçült
+      const ty = $('#gr-type'), iv = document.createElement('select');            // dar hücrede zaman dilimi düğmeleri yerine
+      iv.id = 'gr-iv-sel'; iv.className = 'mc-iv gr-iv-sel'; iv.setAttribute('aria-label', t('gr.iv'));
+      iv.innerHTML = IVS.map(([v, k]) => '<option value="' + v + '">' + AD.esc(t(k)) + '</option>').join(''); iv.value = st.iv;
+      if (ty) ty.parentElement.insertBefore(iv, ty);
+      iv.addEventListener('change', () => { const b = $('#gr-iv [data-iv="' + iv.value + '"]'); if (b) b.click(); });
+    }
     if (alertOn()) AD.alerts.init({ onChange: alertLines });
     if (ptOn()) AD.paper.init({ onChange: alertLines, sym: () => st.sym, px: () => livePx(), onPick: s => pickSym(s) });
     landscape();
@@ -807,6 +1039,7 @@
       const b = e.target.closest('[data-iv]'); if (!b || b.dataset.iv === st.iv) return;
       const resume = rpCut() ? rp.now : 0;                          // geri alırken: yeni zaman diliminde aynı andan sürer
       st.iv = b.dataset.iv; save();
+      const ivs = $('#gr-iv-sel'); if (ivs) ivs.value = st.iv;
       $('#gr-iv').querySelectorAll('[data-iv]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iv === st.iv)));
       load(resume);
     });
@@ -836,17 +1069,19 @@
     installUI();
     // klavye: oklar kaydırır, + − yakınlaştırır, Ctrl+Z geri alır
     document.addEventListener('keydown', e => {
-      if (e.target.closest && e.target.closest('input, textarea, select, dialog[open]')) return;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); chart.stopMotion(); chart.offset += (e.key === 'ArrowLeft' ? 1 : -1) * Math.max(1, Math.round(40 / chart.space)); chart.req(); }
-      else if (e.key === '+' || e.key === '=') chart.zoom(1.2);
-      else if (e.key === '-' || e.key === '_') chart.zoom(1 / 1.2);
-      else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); chart.undo(); }
+      if (e.target.closest && e.target.closest('input, textarea, select, dialog[open], .mc-split')) return;
+      // çoklu grafikte klavye son dokunulan (etkin) grafiği yönetir
+      const c = mc.n > 1 && actC && actC.cv.offsetParent ? actC : chart;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); c.stopMotion(); c.offset += (e.key === 'ArrowLeft' ? 1 : -1) * Math.max(1, Math.round(40 / c.space)); c.req(); }
+      else if (e.key === '+' || e.key === '=') c.zoom(1.2);
+      else if (e.key === '-' || e.key === '_') c.zoom(1 / 1.2);
+      else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); c.undo(); }
     });
     // mumun kapanmasına kalan süre her saniye güncellensin
     cdT = setInterval(() => { if (chart && !document.hidden && chart.data.length && st.iv !== '1w') chart.req(); }, 1000);
     tickT = setInterval(() => { if (!document.hidden && !AD.demoMode) ticker(); }, 60000);
     document.addEventListener('ad:demo', () => { if (chart) { load(); minis.forEach(m => { if (m && !m.card.hidden) miniLoad(m); }); } });
     load();
-    if (own && mc.n > 1) mcSet(mc.n);
+    if (own && mc.n > 1) mcSet(mc.l, true);
   });
 })();

@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 grafik · berdampingan",
+ "mc.l2h": "2 grafik · atas-bawah",
+ "mc.l3": "3 grafik · besar di kiri",
+ "mc.l3v": "3 grafik · berdampingan",
+ "mc.l6": "6 grafik",
+ "mc.l8": "8 grafik",
+ "mc.lay": "Tata letak",
+ "mc.opt": "Opsi",
+ "mc.ls": "Samakan simbol",
+ "mc.lsD": "Mengganti simbol di satu grafik membuat semua grafik pindah ke simbol itu.",
+ "mc.lx": "Samakan kursor",
+ "mc.lxD": "Saat menelusuri satu grafik, grafik lain menampilkan waktu yang sama dengan garis putus-putus.",
+ "mc.eq": "Samakan ukuran",
+ "mc.max": "Perbesar",
+ "mc.restore": "Kecilkan",
+ "mc.tile": "Tampilkan semua",
+ "mc.tabs": "Grafik terbuka",
+ "mc.split": "Seret: ubah ukuran · klik dua kali: samakan",
+ "gr.mouse": "Mouse: roda memperbesar / memperkecil; di atas skala harga di kanan, roda meregangkan / memampatkan skala harga. Menahan tombol tengah sambil menyeret menggeser grafik (tidak pernah menggambar)."
+}

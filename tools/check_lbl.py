@@ -125,7 +125,7 @@ with sync_playwright() as pw:
     pick_tool(page, '#gr-tools', 't')
     a = plot_pt(page, 0.1, 0.8); b2 = plot_pt(page, 0.28, 0.6)
     page.mouse.move(*a); page.mouse.down(); page.mouse.move(*b2, steps=8); page.mouse.up(); page.wait_for_timeout(150)
-    page.mouse.click(10, 10); page.wait_for_timeout(50); page.evaluate("__pick('gr-chart').select(-1)")
+    page.evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur()"); page.wait_for_timeout(50); page.evaluate("__pick('gr-chart').select(-1)")
     mx, my = (a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2
     page.mouse.dblclick(mx, my); page.wait_for_timeout(250)
     if not tx_open(page): note("metin: çizgiye çift tıklayınca pencere açılmadı")

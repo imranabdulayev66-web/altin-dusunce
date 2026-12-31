@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 charts · side by side",
+ "mc.l2h": "2 charts · stacked",
+ "mc.l3": "3 charts · large on the left",
+ "mc.l3v": "3 charts · side by side",
+ "mc.l6": "6 charts",
+ "mc.l8": "8 charts",
+ "mc.lay": "Layout",
+ "mc.opt": "Options",
+ "mc.ls": "Sync symbols",
+ "mc.lsD": "Changing the symbol on one chart switches all charts to it.",
+ "mc.lx": "Sync crosshair",
+ "mc.lxD": "Hovering over one chart shows the same moment on the others with a dashed line.",
+ "mc.eq": "Make sizes equal",
+ "mc.max": "Maximize",
+ "mc.restore": "Restore",
+ "mc.tile": "Show all",
+ "mc.tabs": "Open charts",
+ "mc.split": "Drag: resize · double-click: make equal",
+ "gr.mouse": "Mouse: the wheel zooms; over the price scale on the right it stretches / squeezes the price scale. Holding the middle button and dragging scrolls the chart (it never draws)."
+}

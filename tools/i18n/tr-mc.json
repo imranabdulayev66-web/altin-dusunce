@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 grafik · yan yana",
+ "mc.l2h": "2 grafik · üst üste",
+ "mc.l3": "3 grafik · solda büyük",
+ "mc.l3v": "3 grafik · yan yana",
+ "mc.l6": "6 grafik",
+ "mc.l8": "8 grafik",
+ "mc.lay": "Düzen",
+ "mc.opt": "Seçenekler",
+ "mc.ls": "Sembolleri eşitle",
+ "mc.lsD": "Bir grafikte sembolü değiştirince hepsi o sembole geçer.",
+ "mc.lx": "İmleci eşitle",
+ "mc.lxD": "Bir grafikte gezinince öbürlerinde aynı an kesik çizgiyle görünür.",
+ "mc.eq": "Boyutları eşitle",
+ "mc.max": "Büyüt",
+ "mc.restore": "Küçült",
+ "mc.tile": "Hepsini göster",
+ "mc.tabs": "Açık grafikler",
+ "mc.split": "Sürükle: boyutu değiştir · çift tık: eşitle",
+ "gr.mouse": "Fare: tekerlek yakınlaştırır; sağdaki fiyat ölçeğinin üstünde fiyat ölçeğini uzatır / kısaltır. Orta tuşa basılı tutup sürüklemek grafiği kaydırır (çizim yapmaz)."
+}

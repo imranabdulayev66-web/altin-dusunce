@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 gráficos · uno al lado del otro",
+ "mc.l2h": "2 gráficos · uno encima del otro",
+ "mc.l3": "3 gráficos · grande a la izquierda",
+ "mc.l3v": "3 gráficos · uno al lado del otro",
+ "mc.l6": "6 gráficos",
+ "mc.l8": "8 gráficos",
+ "mc.lay": "Disposición",
+ "mc.opt": "Opciones",
+ "mc.ls": "Sincronizar símbolos",
+ "mc.lsD": "Al cambiar el símbolo en un gráfico, todos los gráficos pasan a ese símbolo.",
+ "mc.lx": "Sincronizar el cursor",
+ "mc.lxD": "Al pasar por un gráfico, los demás muestran el mismo momento con una línea discontinua.",
+ "mc.eq": "Igualar tamaños",
+ "mc.max": "Maximizar",
+ "mc.restore": "Restaurar",
+ "mc.tile": "Mostrar todos",
+ "mc.tabs": "Gráficos abiertos",
+ "mc.split": "Arrastra: cambiar tamaño · doble clic: igualar",
+ "gr.mouse": "Ratón: la rueda hace zoom; sobre la escala de precios de la derecha la estira / la comprime. Mantener pulsado el botón central y arrastrar desplaza el gráfico (nunca dibuja)."
+}

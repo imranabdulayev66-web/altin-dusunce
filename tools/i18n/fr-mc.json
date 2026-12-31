@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 graphiques · côte à côte",
+ "mc.l2h": "2 graphiques · l’un sur l’autre",
+ "mc.l3": "3 graphiques · grand à gauche",
+ "mc.l3v": "3 graphiques · côte à côte",
+ "mc.l6": "6 graphiques",
+ "mc.l8": "8 graphiques",
+ "mc.lay": "Disposition",
+ "mc.opt": "Options",
+ "mc.ls": "Synchroniser les symboles",
+ "mc.lsD": "Changer le symbole d’un graphique fait passer tous les graphiques à ce symbole.",
+ "mc.lx": "Synchroniser le réticule",
+ "mc.lxD": "Survoler un graphique montre le même instant sur les autres par une ligne pointillée.",
+ "mc.eq": "Égaliser les tailles",
+ "mc.max": "Agrandir",
+ "mc.restore": "Réduire",
+ "mc.tile": "Tout afficher",
+ "mc.tabs": "Graphiques ouverts",
+ "mc.split": "Glisser : redimensionner · double-clic : égaliser",
+ "gr.mouse": "Souris : la molette zoome ; au-dessus de l’échelle des prix à droite, elle étire / resserre l’échelle des prix. Maintenir le bouton du milieu et glisser fait défiler le graphique (sans jamais dessiner)."
+}

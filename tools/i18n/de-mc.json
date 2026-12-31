@@ -1,0 +1,21 @@
+{
+ "mc.l2": "2 Charts · nebeneinander",
+ "mc.l2h": "2 Charts · übereinander",
+ "mc.l3": "3 Charts · groß links",
+ "mc.l3v": "3 Charts · nebeneinander",
+ "mc.l6": "6 Charts",
+ "mc.l8": "8 Charts",
+ "mc.lay": "Anordnung",
+ "mc.opt": "Optionen",
+ "mc.ls": "Symbole synchronisieren",
+ "mc.lsD": "Wechselst du das Symbol in einem Chart, wechseln alle Charts dazu.",
+ "mc.lx": "Fadenkreuz synchronisieren",
+ "mc.lxD": "Fährst du über einen Chart, zeigen die anderen denselben Zeitpunkt als gestrichelte Linie.",
+ "mc.eq": "Größen angleichen",
+ "mc.max": "Maximieren",
+ "mc.restore": "Verkleinern",
+ "mc.tile": "Alle zeigen",
+ "mc.tabs": "Offene Charts",
+ "mc.split": "Ziehen: Größe ändern · Doppelklick: angleichen",
+ "gr.mouse": "Maus: Das Rad zoomt; über der Preisskala rechts streckt / staucht es die Preisskala. Mit gedrückter mittlerer Taste ziehen verschiebt den Chart (es wird nie gezeichnet)."
+}
