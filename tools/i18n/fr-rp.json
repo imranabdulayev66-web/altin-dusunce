@@ -1,0 +1,14 @@
+{
+"rp.btn": "Remonter le temps",
+"rp.title": "Relecture",
+"rp.pick": "Choisir la bougie de départ",
+"rp.pickNow": "Choisis une bougie",
+"rp.back": "1 bougie en arrière (Maj+←)",
+"rp.play": "Lecture (Espace)",
+"rp.pause": "Pause (Espace)",
+"rp.fwd": "1 bougie en avant (Maj+→)",
+"rp.speed": "Vitesse (bougies par seconde)",
+"rp.exit": "Retour au direct",
+"rp.end": "Dernière bougie atteinte",
+"own.feat": "Mode propriétaire : la relecture (horloge), les alertes de prix (cloche) et plusieurs graphiques (quatre carrés) sont ouverts pour toi."
+}

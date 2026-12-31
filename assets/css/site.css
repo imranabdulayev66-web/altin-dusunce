@@ -1110,8 +1110,104 @@ dialog.wl.inline .sheet-close { width: 36px; height: 36px; font-size: 20px; }
 /* seçili aracı bırakma düğmesi (dokunmatik): yakınlaştırma düğmelerinin yanında, aracın simgesi ve × */
 .ch-zoom > .ch-hint.ch-chip, .chart-card.is-full .ch-zoom > .ch-hint.ch-chip { position: static; transform: none; z-index: auto; display: flex; align-items: center; gap: 2px; margin: 0;
   padding: 0 0 0 7px; max-width: none; border: 0; border-inline-start: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; pointer-events: auto; }
-.ch-zoom > .ch-hint.ch-chip[hidden] { display: none; }
+.ch-zoom > .ch-hint.ch-chip[hidden], .chart-card.is-full .ch-zoom > .ch-hint.ch-chip[hidden] { display: none; }
 .ch-zoom > .ch-hint.ch-chip .hi { display: grid; place-items: center; color: var(--gold-hi); }
 .ch-zoom > .ch-hint.ch-chip .hi svg { width: 17px; height: 17px; }
 .ch-zoom > .ch-hint.ch-chip .hx { margin: 0; color: var(--gold-hi); }
 [dir=rtl] .ch-zoom > .ch-hint.ch-chip { padding: 0 7px 0 0; }
+/* zamanı geri alma (sahip modu): grafiğin üstünde kendi satırı; grafiği örtmez */
+.rp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 8px; margin: 2px 0 6px; border: 1px solid rgba(234, 182, 84, .38); border-radius: 12px;
+  background: linear-gradient(180deg, rgba(234, 182, 84, .11), rgba(234, 182, 84, .04)); }
+.rp-bar[hidden] { display: none; }
+.rp-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-hi); font: 700 12.5px/1 var(--font); white-space: nowrap; }
+.rp-tag svg { width: 18px; height: 18px; flex: none; }
+.rp-ctl { display: inline-flex; align-items: center; gap: 4px; }
+.rp-b { height: 34px; min-width: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px;
+  background: rgba(255, 255, 255, .04); color: var(--ink); font: 700 12.5px/1 var(--font); cursor: pointer; }
+.rp-b svg { width: 18px; height: 18px; flex: none; }
+.rp-b:hover:not(:disabled), .rp-b:focus-visible { border-color: rgba(234, 182, 84, .65); }
+.rp-b[aria-pressed="true"] { background: rgba(234, 182, 84, .2); border-color: var(--gold); color: var(--gold-hi); }
+.rp-b:disabled { opacity: .35; cursor: default; }
+.rp-b.rp-play { min-width: 46px; background: linear-gradient(180deg, #f3c86b, #d79a2b); border-color: transparent; color: #1a1205; }
+.rp-b.rp-play[aria-pressed="true"] { background: linear-gradient(180deg, #f6d68c, #e0aa45); color: #1a1205; }
+.rp-b.rp-spd { min-width: 48px; font-variant-numeric: tabular-nums; }
+.rp-t { font: 600 12.5px/1.25 var(--font); color: var(--ink2); padding: 0 2px; min-width: 0; }
+.rp-bar.picking .rp-t { color: var(--gold-hi); }
+.rp-b.rp-exit { margin-inline-start: auto; }
+@media (max-width: 520px) { .rp-tag b, .rp-b.rp-exit span { display: none; } .rp-b { height: 36px; min-width: 36px; } .rp-t { flex: 1 1 100%; order: 9; text-align: center; } }
+.live-dot.rp { background: var(--gold); animation: none; box-shadow: 0 0 0 3px rgba(234, 182, 84, .25); }
+.term-state.is-replay { color: var(--gold-hi); }
+.chart-card.is-full .rp-bar { margin: 0 0 4px; padding: 4px 6px; }
+@media (max-height: 520px) { .chart-card.is-full .rp-bar { flex-wrap: nowrap; overflow-x: auto; } .chart-card.is-full .rp-tag b { display: none; } .chart-card.is-full .rp-t { flex: 0 1 auto; order: 0; } .chart-card.is-full .rp-b { height: 30px; min-width: 30px; } }
+/* sahip düğmeleri: kurulu alarm sayısı, çoklu grafik düzeni küçük rozetle */
+.ch-tools .tb.tb-x { position: relative; }
+.ch-tools .tb.tb-x[aria-pressed="true"] { background: rgba(234, 182, 84, .2); border-color: rgba(234, 182, 84, .65); color: var(--gold-hi); }
+.ch-tools .tb.tb-x.has::after, .ch-tools .tb.tb-x[data-act="x-mc"][aria-pressed="true"]::after { content: attr(data-n); position: absolute; top: -5px; inset-inline-end: -5px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: var(--gold); color: #1a1205; font: 800 10px/16px var(--font); text-align: center; pointer-events: none; }
+/* fiyat alarmı penceresi */
+.al-sheet .sheet-in { display: grid; gap: 12px; }
+.al-sheet .sheet-head h3 { margin: 4px 0 0; }
+.al-form { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(234, 182, 84, .05); }
+.al-cur { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.al-cur b { font-size: 16px; }
+.al-l { display: grid; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.al-l input { min-height: 42px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0b1019; color: var(--ink); font: 700 16px/1.2 var(--font); }
+.al-l input:focus { outline: 2px solid rgba(234, 182, 84, .55); outline-offset: 1px; }
+.al-p { font-variant-numeric: tabular-nums; }
+.al-dir { margin: -4px 0 0; min-height: 1.2em; font-weight: 700; }
+.al-go { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.al-go svg { width: 18px; height: 18px; }
+.al-perm p { margin: 0; }
+.al-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; font-size: 14px; }
+.al-h .btn { margin-inline-start: auto; min-height: 30px; padding: 0 12px; font-size: 12.5px; }
+.al-rows { display: grid; gap: 6px; }
+.al-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 12px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(170, 190, 235, .03); }
+.al-row.hit { opacity: .7; }
+.al-ri { font-size: 12px; flex: none; }
+.al-rt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.al-rn { flex-basis: 100%; }
+.al-x { flex: none; width: 34px; height: 34px; font-size: 20px; line-height: 1; }
+.al-foot { margin: 0; }
+/* çalan alarm: kapatılana kadar sağ üstte durur (tam ekran grafiğin de üstünde) */
+.al-pops { position: fixed; top: max(12px, env(safe-area-inset-top)); inset-inline-end: 12px; z-index: 140; display: grid; gap: 8px; width: min(360px, calc(100vw - 24px)); pointer-events: none; }
+.al-pop { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-radius: 14px; border: 1px solid rgba(234, 182, 84, .7);
+  background: linear-gradient(180deg, #2a2210, #171108); color: var(--ink); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .9); pointer-events: auto; animation: alIn .25s ease-out; }
+.al-pi { color: var(--gold-hi); flex: none; display: grid; place-items: center; }
+.al-pi svg { width: 22px; height: 22px; animation: alRing 1s ease-in-out 3; transform-origin: 50% 10%; }
+.al-pt { flex: 1; font-weight: 700; font-size: 14px; line-height: 1.35; }
+.al-px { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+@keyframes alIn { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes alRing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .al-pop, .al-pi svg { animation: none; } }
+/* çoklu grafik: geniş ekranda iki sütun (4 grafikte iki sıra), telefonda alt alta */
+.term-row.mc-2, .term-row.mc-4 { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 900px) { .term-row.mc-2, .term-row.mc-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.term-row.mc-2 > .chart-card:not(.is-full), .term-row.mc-4 > .chart-card:not(.is-full) { height: var(--mc-h, 520px); display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.term-row.mc-2 > .chart-card:not(.is-full) > .cv-wrap, .term-row.mc-4 > .chart-card:not(.is-full) > .cv-wrap { flex: 1 1 auto; height: auto; min-height: 0; }
+.term-row.mc-2 > .chart-card:not(.is-full) > .term-foot, .term-row.mc-4 > .chart-card:not(.is-full) > .term-foot { min-height: 0; margin: 2px 0 0; }
+.mc-card[hidden] { display: none !important; }
+.mc-card { padding: 6px 8px 4px; }
+.mc-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mc-sym, .mc-iv { width: auto; flex: none; min-height: 32px; height: 32px; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--line); background: #0f1520; color: var(--ink); font: 700 13px/1 var(--font); }
+.mc-sym { max-width: 150px; }
+.mc-px b { font-size: 14.5px; }
+.mc-st { flex: none; }
+.mc-tools { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; gap: 3px; }
+.mc-card .ch-tools .tb { height: 32px; min-width: 32px; padding: 0 7px; border-radius: 8px; }
+.mc-card .ch-tools .tb .tl, .mc-card .ch-tools .dt-bl, .mc-card .ch-tools .tb[data-act="ind"] > span { display: none; }
+.mc-menu { position: fixed; z-index: 150; display: grid; gap: 4px; padding: 6px; min-width: 170px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, #182032, #0f1520); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .9); }
+.mc-menu button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); font: 700 13.5px/1 var(--font); cursor: pointer; text-align: start; }
+.mc-menu button svg { width: 20px; height: 20px; flex: none; }
+.mc-menu button:hover, .mc-menu button:focus-visible { background: rgba(234, 182, 84, .1); }
+.mc-menu button[aria-checked="true"] { border-color: rgba(234, 182, 84, .6); background: rgba(234, 182, 84, .14); color: var(--gold-hi); }
+/* çoklu grafikte ana grafiğin üst çubuğu da sıkışık: yazılar yerine simgeler */
+.term-row.mc-2 #gr-card .ch-tools .dt-bl, .term-row.mc-4 #gr-card .ch-tools .dt-bl,
+.term-row.mc-2 #gr-card .ch-tools .tb[data-act="ind"] > span, .term-row.mc-4 #gr-card .ch-tools .tb[data-act="ind"] > span,
+.term-row.mc-2 #gr-card .ch-tools .tb .tl, .term-row.mc-4 #gr-card .ch-tools .tb .tl, .term-row.mc-2 #gr-name, .term-row.mc-4 #gr-name, .term-row.mc-2 .wl-bl, .term-row.mc-4 .wl-bl { display: none; }
+@media (min-width: 1000px) {
+  .term-row.mc-2 .term-top .iv-row button, .term-row.mc-4 .term-top .iv-row button { padding: 0 5px; }
+  .term-row.mc-2 .term-top .term-px #gr-chg, .term-row.mc-4 .term-top .term-px #gr-chg { display: none; }
+  .term-row.mc-2 .term-top .wl-btn, .term-row.mc-4 .term-top .wl-btn { order: 2; }
+}
+

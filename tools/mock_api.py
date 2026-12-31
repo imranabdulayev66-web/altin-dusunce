@@ -43,7 +43,7 @@ def klines(sym, iv, limit, start=None, end=None):
     return out
 
 def ticker(sym):
-    k = klines(sym, "1h", 24)
+    k = klines(sym, "1h", 1000)[-24:]                     # grafik sayfasının ilk isteğiyle aynı seri: anlık fiyat = son mumun kapanışı
     o = float(k[0][1]); c = float(k[-1][4]); h = max(float(x[2]) for x in k); l = min(float(x[3]) for x in k)
     return {"symbol": sym, "priceChange": f"{c-o:.8f}", "priceChangePercent": f"{(c/o-1)*100:.3f}", "weightedAvgPrice": f"{c:.8f}",
             "openPrice": f"{o:.8f}", "highPrice": f"{h:.8f}", "lowPrice": f"{l:.8f}", "lastPrice": f"{c:.8f}",

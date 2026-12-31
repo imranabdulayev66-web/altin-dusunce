@@ -1,0 +1,14 @@
+{
+"rp.btn": "Putar balik waktu",
+"rp.title": "Putar ulang",
+"rp.pick": "Pilih candle awal",
+"rp.pickNow": "Pilih sebuah candle",
+"rp.back": "Mundur 1 candle (Shift+←)",
+"rp.play": "Putar (Spasi)",
+"rp.pause": "Jeda (Spasi)",
+"rp.fwd": "Maju 1 candle (Shift+→)",
+"rp.speed": "Kecepatan (candle per detik)",
+"rp.exit": "Kembali ke langsung",
+"rp.end": "Sudah sampai candle terakhir",
+"own.feat": "Mode pemilik: putar ulang (tombol jam), peringatan harga (lonceng), dan beberapa grafik (empat kotak) terbuka untukmu."
+}

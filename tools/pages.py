@@ -9,7 +9,7 @@ I18N = pathlib.Path(__file__).parent / "i18n"
 TR = {}
 for f in sorted(I18N.glob("tr-*.json")):
     TR.update(json.loads(f.read_text(encoding="utf-8")))
-V = "18"
+V = "19"
 # Challenge Lab bayrakları tek yerde: assets/js/config.js → lab: { open, evaluation } (yalnızca true açık sayılır)
 _CFG = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "js" / "config.js").read_text(encoding="utf-8")
 _LAB = re.search(r"\blab\s*:\s*\{([^}]*)\}", _CFG)
@@ -274,6 +274,7 @@ GRAFIK = f"""<main id="ana" class="wrap term">
     </div>
     <div id="gr-tools"></div>
     </div>
+    <div class="rp-bar" id="gr-rp" hidden></div>
     <div id="gr-err"></div>
     <div class="cv-wrap term-cv" id="gr-cv"><canvas id="gr-chart" data-i18n-attr="aria-label:gr.h1" aria-label="{T('gr.h1')}"></canvas></div>
     <p class="small dim term-foot" id="gr-status" role="status"></p>
@@ -293,7 +294,8 @@ GRAFIK = f"""<main id="ana" class="wrap term">
     {I('p', 'gr.panes', 'class="small dim"')}
     {I('p', 'gr.keys', 'class="small dim keys-p"')}
     {I('p', 'gr.note', 'class="small dim"')}
-    {I('p', 'gr.soon', 'class="small gold-t"')}
+    {I('p', 'gr.soon', 'class="small gold-t" id="gr-soon"')}
+    {I('p', 'own.feat', 'class="small gold-t" id="gr-own" hidden')}
   </div>
   <div class="card install-card" id="gr-install" hidden>
     {I('h3', 'gr.install', 'style="margin:0 0 4px"')}{I('p', 'gr.installD', 'class="small muted" style="margin:0 0 10px"')}
@@ -516,7 +518,7 @@ page("saatler.html", "saatler", "hx.title", "hx.desc",
      SAATLER, ["sessions", "hours"])
 page("grafik.html", "grafik", "gr.title", "gr.desc",
      "Altın Düşünce grafik sayfası: canlı kripto ve altın göstergesi grafiği. Sembol arama, 1 dakikadan 1 haftaya zaman dilimleri, mum, Heikin Ashi, çubuk, çizgi ve alan grafik türleri; EMA, SMA, Bollinger, VWAP, RSI, MACD göstergeleri; yatay çizgi, trend çizgisi, ışın, dikdörtgen ve Fibonacci çizimleri; yakınlaştırma, tam ekran ve ekran görüntüsü. Uygulama olarak yüklenebilir. Online chart, canlı grafik.",
-     GRAFIK, ["indicators", "chart", "chart-ui", "glossary", "sessions", "terminal"])
+     GRAFIK, ["indicators", "chart", "chart-ui", "glossary", "sessions", "alerts", "terminal"])
 page("lab.html", "lab", "lab.title", "lab.desc",
      "Trader Challenge Lab: seçilen geçmiş bir günde gelecek mumlar gizliyken mum mum ilerleyip long veya short işlem açma pratiği. Stop-loss, take-profit, pozisyon büyüklüğü ve gerekçe girilir; sonunda rapor ve prop-firm tarzı kural uyumu gösterilir. Bar replay, backtest simülatörü.",
      LAB, ["indicators", "chart", "chart-ui", "glossary", "sessions", "sim", "rules", "evaluate", "pay", "lab"])
@@ -575,7 +577,7 @@ SW = """/* Altın Düşünce — servis çalışanı: sayfa kabuğu çevrimdış
 const V = 'ad-""" + V + """';
 const SHELL = ['./', 'index.html', 'grafik.html', 'piyasa.html', 'saatler.html', 'lab.html', 'ogren.html', 'hakkinda.html', 'manifest.webmanifest',
   'assets/css/site.css?v=""" + V + """', 'assets/js/config.js?v=""" + V + """', 'assets/js/i18n.js?v=""" + V + """', 'assets/js/core.js?v=""" + V + """',
-  'assets/js/indicators.js?v=""" + V + """', 'assets/js/chart.js?v=""" + V + """', 'assets/js/chart-ui.js?v=""" + V + """', 'assets/js/glossary.js?v=""" + V + """', 'assets/js/terminal.js?v=""" + V + """',
+  'assets/js/indicators.js?v=""" + V + """', 'assets/js/chart.js?v=""" + V + """', 'assets/js/chart-ui.js?v=""" + V + """', 'assets/js/glossary.js?v=""" + V + """', 'assets/js/alerts.js?v=""" + V + """', 'assets/js/terminal.js?v=""" + V + """',
   'assets/js/sessions.js?v=""" + V + """', 'assets/js/hours.js?v=""" + V + """',
   'assets/img/logo-shield.png', 'assets/img/wordmark-main.png', 'assets/img/favicon-64.png', 'assets/fonts/montserrat-latin.woff'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });

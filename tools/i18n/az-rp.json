@@ -1,0 +1,14 @@
+{
+"rp.btn": "Zamanı geri al",
+"rp.title": "Geriyə sarma",
+"rp.pick": "Başlanğıc şamını seç",
+"rp.pickNow": "Bir şam seç",
+"rp.back": "1 şam geri (Shift+←)",
+"rp.play": "Oynat (Boşluq)",
+"rp.pause": "Dayandır (Boşluq)",
+"rp.fwd": "1 şam irəli (Shift+→)",
+"rp.speed": "Sürət (saniyədə neçə şam)",
+"rp.exit": "Canlıya qayıt",
+"rp.end": "Son şama çatıldı",
+"own.feat": "Sahib rejimi: zamanı geri almaq (saat düyməsi), qiymət alarmı (zəng) və çoxlu qrafik (dörd kvadrat) sənin üçün açıqdır."
+}

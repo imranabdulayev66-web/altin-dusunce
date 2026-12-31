@@ -145,6 +145,10 @@ Site sahibinin kendi cihazında her şey açık ve ücretsizdir: Challenge Lab (
 - Sayfanın en altında "Sahip modu" yazısı ve **Çık** düğmesi görünür.
 - Yeni kod (eskisi her cihazda geçersiz olur): `node tools/owner.mjs` → çıkan özeti `owner.hash` alanına yaz, sayfaları üret ve yükle; bağlantıyı yalnızca sahibe ver.
 - Yeni ücretli bölümler `AD.owner` doğruysa kilitsiz açılmalı.
+- **Grafik sayfasında sahibe açık olanlar** (herkese "ücretli sürümde yakında" notu görünür; sahipte bu not yerine sahip notu çıkar). Araç satırında üç düğme:
+  - **Zamanı geri al** (saat): düğmeye basınca seçme kipi açılır (durum "Geri sarma"); fareyle gezerken imlecin sağı kararır, tıklanan / dokunulan mumda grafik kesilir (sonrası gizlenir). Grafiğin üstünde kendi satırı: mum seç (makas), 1 mum geri, oynat / duraklat, 1 mum ileri, hız (½×, 1×, 2×, 4×, 10× = saniyede mum; `ad.rp.spd`), mumun tarihi, **Canlıya dön**. Klavye: Boşluk oynat / duraklat, Shift+→ ileri, Shift+← geri, Esc mum seçimini bırakır. Göstergeler yalnızca görünen mumlarla hesaplanır; mum geri sayımı kapanır, 24 saatlik değişim gizlenir. Canlı veri arkada tam listeye yazılmaya devam eder. Zaman dilimi değişince aynı andan sürer (o ana kadar kapanmış son mum; geri dönünce aynı mum); sola kaydırınca eski mumlar yüklenir; sembol değişince geri alma kapanır. Yalnızca ana grafikte çalışır.
+  - **Fiyat alarmı** (zil, `assets/js/alerts.js`): pencerede sembol ve şimdiki fiyat hazır gelir; fiyat yazılır (106.000,5 / 106000 / 106,000.5 okunur), yön kendiliğinden (üstüne çıkınca / altına inince), isteğe bağlı not. Alarmlar cihazda saklanır (`ad.alerts`, en çok 50); grafikte kesik altın çizgi ("Alarm"), düğmede kurulu alarm sayısı. Seçili yatay çizginin çubuğunda zil: o fiyata alarm. Denetim: alarmı olan semboller için Binance canlı akışı (`<sembol>@miniTicker`, sekme arka plandayken de sürer), olmazsa 10 saniyede bir fiyat; grafiğin canlı mumu da denetlenir (geri alırken de canlı fiyatla). Çalınca: üç kısa ses, titreşim, sağ üstte kapatılana kadar duran uyarı, izin verildiyse tarayıcı bildirimi (servis çalışanıyla); çalan alarm "Çalan alarmlar"a geçer (son 30). Örnek (demo) veride çalmaz. Sınır: yalnızca grafik sayfası açıkken çalışır; telefon kilitliyken ya da tarayıcı arka plandayken çalmayabilir (sunucu yok).
+  - **Çoklu grafik** (dört kare): menüden 1, 2 ya da 4 grafik. Küçük grafiklerin kendi sembolü (liste), zaman dilimi, göstergeleri (`ad.mc.ind.<n>`), çizim araçları, tam ekranı ve canlı akışı var; başta ana grafiğin sembolü 4 saat / 15 dakika / 1 gün. Aynı sembolü gösteren grafiklerde çizimler ortaktır; her grafikte kendi sembolünün alarm çizgileri görünür. Geniş ekranda iki sütun (4 grafikte iki sıra) ekranı doldurur, telefonda alt alta; izleme listesi yan sütun yerine açılır pencere olur. Düzen saklanır (`ad.mc`); sahip değilken kayıtlı düzen açılmaz.
 - Sınır: site sunucusuz olduğu için kilitler tarayıcıda çalışır; teknik bilgisi olan biri kilidi tarayıcıda atlatabilir. Sahip kodu tahmin edilemez (24 karakter), ama paylaşılırsa başkası da açar: bağlantıyı videoda gösterme, kimseye verme.
 - Deneme: `python3 tools/check_owner.py /tmp/own` (gerçek kod kullanılmaz; test kendi kodunu üretir).
 
@@ -212,6 +216,8 @@ python3 tools/check_nav.py                          # üst menü 15 dilde 861–
 python3 tools/check.py . /tmp/check preview         # bağlantısız (demo veri) sayfalar ve Lab akışı
 python3 tools/check_langs.py . /tmp/langs           # 15 dilde sayfalar ve Lab akışı
 python3 tools/check_owner.py /tmp/own               # sahip modu: bağlantıyla açma, Lab ve değerlendirme açık, çıkış, geçersiz/eski kod
+python3 tools/check_replay.py /tmp/rp               # sahip: zamanı geri alma (seçme, kesme, ileri / geri, oynat, hız, klavye, zaman dilimi, canlıya dönüş, telefon)
+python3 tools/check_sahip.py /tmp/sahip             # sahip: fiyat alarmı (kurma, yön, çizgi, çalma, silme, yatay çizgiden) ve çoklu grafik (1 / 2 / 4, yerleşim, ortak çizim)
 python3 tools/check_soon.py /tmp/soon               # Lab kapalıyken "Yakında" penceresi, değerlendirmesiz rapor, Hakkında (15 dil)
 python3 tools/check_pay.py /tmp/pay tr              # ödeme kodu ekranı
 python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (taklit sunucuyla)
@@ -243,6 +249,7 @@ python3 tools/check_autopay.py /tmp/autopay tr,ar   # otomatik USDT ödemesi (ta
 | V4.12 | Soldan açılan çizim araçları penceresi: 29 araç (kanal, Fibonacci uzatma / zaman, Gann, Elliott, XABCD, elips, üçgen, fırça, işaretler, ölçüm, uzun / kısa pozisyon); mıknatıs, gizle / göster; sürüklenebilir favori çubuğu | Hazır |
 | V4.13 | Hacim mumların penceresine biner (yer ayırmaz, yüksekliği ayarlanır); alt pencereler ayırıcıdan sürüklenip büyür / küçülür / katlanır; telefonda araç satırı tek satır, tam ekran düğmesi hep görünür; piyasa penceresinde de çizim araçları | Hazır |
 | V4.14 | Araç ipuçları kalktı, sağ tık aracı bırakır; seçili çizimde ayarlar (renk, ton, saydamlık, kalınlık, çizgi türü), kilit, kutularda kenar ortası noktaları; pozisyon kutusunun yazıları yalnızca seçiliyken | Hazır |
+| V4.15 | Sahip modunda: zamanı geri alma (mum mum oynatma), fiyat alarmı (ses, uyarı, bildirim), çoklu grafik (2 / 4) | Hazır |
 | V5 | Ücretli bölüm: hak sınava girişte kullanılacak (yapılacak); erişim kodları + otomatik USDT ödemesi (OxaPay + Cloudflare Worker) hazır, kapalı | Ödeme yolu, vergi kaydı ve Binance veri izni netleşince |
 | V6 | Ücretli grafik sürümü: fiyat alarmı, geçmişi geri oynatma, çoklu grafik ekranı | Sırada |
 

@@ -166,7 +166,7 @@
       this.ctx = canvas.getContext('2d');
       this.o = Object.assign({ volume: true, interactive: true, axisW: 'auto', timeH: 22, minSpace: 1, maxSpace: 40, space: 9, rightPad: 3, utc: false, legend: true, dec: null,
         wheelZoom: false, touchAll: false, countdown: false, type: 'candle',
-        onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null, onSel: null, onPanes: null }, opt || {});
+        onDraw: null, onTool: null, onView: null, onNeedMore: null, onWheelHint: null, onFrame: null, onStudyPick: null, onSel: null, onPanes: null, onCut: null }, opt || {});
       this.type = TYPES.indexOf(this.o.type) >= 0 ? this.o.type : 'candle';
       this.data = []; this.ver = 0; this.visible = null;
       this.offset = 0;                     // sağ kenardan geriye kaç mum kaydırıldı (kesirli olabilir)
@@ -190,6 +190,7 @@
       this._aw = 0; this._dec = null; this._hl = null; this._subW = 0; this._lblW = 0;
       this.paneF = {};                     // alt pencerelerin kullanıcının ayarladığı yüksekliği (grafik yüksekliğine oranla), gösterge kimliğiyle
       this.dstyle = {};                    // araç başına varsayılan görünüş (yeni çizimler bununla başlar)
+      this.cutPick = false;                // zamanı geri alma: başlangıç mumu seçiliyor (dokunuş / tık mumu seçer, çizimler tutulmaz)
       this._sepOn = -1; this._sepHover = -1; this._sepTap = null;
       this.coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       ALL.add(this);
@@ -237,6 +238,16 @@
       if (pushed && this.offset > 0.5) this.offset += pushed;
       this.ver++; this.req();
     }
+    /* Son mumu kaldırır (zamanı geri alırken bir mum geri); geçmişe kaydırılmışsa görünüm yerinde kalır */
+    popLast() {
+      if (this.data.length < 2) return;
+      this.data.pop(); this.ver++;
+      if (this.offset > 0.5) this.offset = Math.max(0, this.offset - 1);
+      if (this.hover >= this.data.length) this.hover = -1;
+      this.req();
+    }
+    /* Başlangıç mumu seçme kipi (zamanı geri alma) */
+    setCutPick(on) { this.cutPick = !!on; if (on) { this.setTool(null); this.select(-1); } this.hover = -1; this.cv.style.cursor = ''; this.req(); }
     setVisible(n) { this.visible = n; this.draw(); }
     setOverlays(ov) { this.ov = Object.assign({ lines: [], markers: [], vlines: [] }, ov || {}); this.draw(); }
     setType(tp) { if (TYPES.indexOf(tp) >= 0 && tp !== this.type) { this.type = tp; this.draw(); } }
@@ -761,7 +772,7 @@
             this.drag = { x: p.x, y: p.y, moved: false, mode: 'draw', touch, all, held: false, block: true, axis: null, scrub: false, hist: [] };
             this._drawAt(p, true); this.req();
           } else {
-            const hit = L && !this.tool ? this._hitDraw(p.x, p.y, touch) : null;
+            const hit = L && !this.tool && !this.cutPick ? this._hitDraw(p.x, p.y, touch) : null;
             let mode = 'pan';
             // fare, tam ekran ya da bütün dokunuşları grafiğe veren sayfa: eksenden sürükleyince hemen ölçekler.
             // Ana sayfadaki küçük grafikte parmakla önce basılı tutmak gerekir, yoksa sayfayı kaydırmak isteyen başparmak fiyat ölçeğini bozar.
@@ -911,8 +922,11 @@
           } else {
             this.pp = null; this.guide = null;
             this.hover = this._idxAt(p.x);
-            const h = inPlot ? this._hitDraw(p.x, p.y, false) : null, hl = h && this.drawings[h.i] && this.drawings[h.i].lk;
-            cv.style.cursor = h ? (hl ? 'pointer' : h.part === 'body' ? 'move' : 'grab') : '';
+            if (this.cutPick) cv.style.cursor = inPlot ? 'crosshair' : '';
+            else {
+              const h = inPlot ? this._hitDraw(p.x, p.y, false) : null, hl = h && this.drawings[h.i] && this.drawings[h.i].lk;
+              cv.style.cursor = h ? (hl ? 'pointer' : h.part === 'body' ? 'move' : 'grab') : '';
+            }
           }
           this.req();
         }
@@ -1019,6 +1033,11 @@
     _tap(p, type, hit, wasSel) {
       const A = this._autoR;                                       // "Oto" düğmesi: elle ölçekten otomatiğe dön
       if (A && !this.autoY && p.x >= A.x - 6 && p.x <= A.x + A.w + 6 && p.y >= A.y - 6 && p.y <= A.y + A.h + 6) { this.autoScale(); this.lastTap = null; return; }
+      if (this.cutPick) {                                          // zamanı geri alma: dokunulan mum başlangıç olur
+        const L0 = this.L;
+        if (L0 && this.o.onCut && p.x <= L0.pw && p.y <= L0.ph) { const i = this._idxAt(p.x); if (i >= 0 && i < this.data.length) { this.hover = -1; this.lastTap = null; this.o.onCut(i); } }
+        return;
+      }
       if (this.tool) return;                                       // araçla dokunuşu çizim kısmı karşılar
       // çizime dokunuş: seçilir (tutma noktaları çıkar). Seçiliyken boş yere dokunuş seçimi bırakır.
       if (hit) {
@@ -1899,6 +1918,12 @@
         pn.fmt = fmtS;
       }
 
+      // zamanı geri alma: başlangıç seçilirken imlecin sağı (gizlenecek mumlar) karartılır
+      if (this.cutPick && hv >= 0) {
+        const x = Math.round(xOf(hv) + this.space / 2) + 0.5;
+        ctx.save(); ctx.fillStyle = 'rgba(6,9,15,0.62)'; ctx.fillRect(x, top, Math.max(0, pw - x), ph - top);
+        ctx.strokeStyle = C.goldHi; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, ph); ctx.stroke(); ctx.restore();
+      }
       // artı imleç
       if (hv >= 0) {
         const x = Math.round(xOf(hv)) + 0.5;

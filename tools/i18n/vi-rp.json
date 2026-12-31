@@ -1,0 +1,14 @@
+{
+"rp.btn": "Tua lại thời gian",
+"rp.title": "Phát lại",
+"rp.pick": "Chọn nến bắt đầu",
+"rp.pickNow": "Chọn một cây nến",
+"rp.back": "Lùi 1 nến (Shift+←)",
+"rp.play": "Phát (Phím cách)",
+"rp.pause": "Tạm dừng (Phím cách)",
+"rp.fwd": "Tiến 1 nến (Shift+→)",
+"rp.speed": "Tốc độ (số nến mỗi giây)",
+"rp.exit": "Về trực tiếp",
+"rp.end": "Đã đến cây nến cuối cùng",
+"own.feat": "Chế độ chủ sở hữu: phát lại (nút đồng hồ), cảnh báo giá (chuông) và nhiều biểu đồ (bốn ô vuông) đã mở cho bạn."
+}

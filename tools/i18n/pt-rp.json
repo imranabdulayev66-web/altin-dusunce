@@ -1,0 +1,14 @@
+{
+"rp.btn": "Voltar no tempo",
+"rp.title": "Replay",
+"rp.pick": "Escolher o candle inicial",
+"rp.pickNow": "Escolha um candle",
+"rp.back": "1 candle para trás (Shift+←)",
+"rp.play": "Reproduzir (Espaço)",
+"rp.pause": "Pausar (Espaço)",
+"rp.fwd": "1 candle para frente (Shift+→)",
+"rp.speed": "Velocidade (candles por segundo)",
+"rp.exit": "Voltar ao vivo",
+"rp.end": "Chegou ao último candle",
+"own.feat": "Modo proprietário: replay (relógio), alertas de preço (sino) e vários gráficos (quatro quadrados) estão liberados para você."
+}

@@ -1,0 +1,14 @@
+{
+"rp.btn": "Zeit zurückspulen",
+"rp.title": "Wiedergabe",
+"rp.pick": "Startkerze wählen",
+"rp.pickNow": "Wähle eine Kerze",
+"rp.back": "1 Kerze zurück (Umschalt+←)",
+"rp.play": "Abspielen (Leertaste)",
+"rp.pause": "Pause (Leertaste)",
+"rp.fwd": "1 Kerze vor (Umschalt+→)",
+"rp.speed": "Tempo (Kerzen pro Sekunde)",
+"rp.exit": "Zurück zu live",
+"rp.end": "Letzte Kerze erreicht",
+"own.feat": "Inhabermodus: Wiedergabe (Uhr), Preisalarme (Glocke) und mehrere Charts (vier Quadrate) sind für dich freigeschaltet."
+}

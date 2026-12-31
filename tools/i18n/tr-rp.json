@@ -1,0 +1,14 @@
+{
+"rp.btn": "Zamanı geri al",
+"rp.title": "Geri sarma",
+"rp.pick": "Başlangıç mumunu seç",
+"rp.pickNow": "Bir mum seç",
+"rp.back": "1 mum geri (Shift+←)",
+"rp.play": "Oynat (Boşluk)",
+"rp.pause": "Duraklat (Boşluk)",
+"rp.fwd": "1 mum ileri (Shift+→)",
+"rp.speed": "Hız (saniyede kaç mum)",
+"rp.exit": "Canlıya dön",
+"rp.end": "Son muma gelindi",
+"own.feat": "Sahip modu: zamanı geri alma (saat düğmesi), fiyat alarmı (zil) ve çoklu grafik (dört kare) senin için açık."
+}

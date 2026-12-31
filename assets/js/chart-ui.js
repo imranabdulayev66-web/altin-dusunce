@@ -63,7 +63,17 @@
     magnet: '<path d="M5 4h4.5v7a2.5 2.5 0 0 0 5 0V4H19v7a7 7 0 0 1-14 0z"/><path d="M5 8h4.5M14.5 8H19"/>',
     pin: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5V21"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/>',
-    unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.6"/>'
+    unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.6"/>',
+    // sahip modu: zamanı geri alma, fiyat alarmı, çoklu grafik
+    history: '<path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.2 3.8v4.6h4.6"/><path d="M12 7.6V12l3 2"/>',
+    bell: '<path d="M6.2 16.2V11a5.8 5.8 0 0 1 11.6 0v5.2l1.6 2.1H4.6z"/><path d="M10 20.4a2.1 2.1 0 0 0 4 0"/>',
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.3"/>',
+    play: '<path d="M8 5.6v12.8l10.2-6.4z" fill="currentColor"/>',
+    pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3"/>',
+    stepf: '<path d="M5.5 5.8v12.4l8.6-6.2z" fill="currentColor"/><path d="M18.2 5.6v12.8" stroke-width="2.4"/>',
+    stepb: '<path d="M18.5 5.8v12.4l-8.6-6.2z" fill="currentColor"/><path d="M5.8 5.6v12.8" stroke-width="2.4"/>',
+    cut: '<circle cx="6.2" cy="6.8" r="2.6"/><circle cx="6.2" cy="17.2" r="2.6"/><path d="M8.4 8.3L20 17.6M8.4 15.7L20 6.4"/>',
+    live: '<path d="M4.5 12h11.5"/><path d="M11.5 6.5L17 12l-5.5 5.5"/><path d="M20 5v14"/>'
   };
   ICON.set = ICON.gear;
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
@@ -536,6 +546,7 @@
         : tools.map(k => tb(k, TOOL_KEY[k], k === 'h' || k === 't', ' aria-pressed="false"')).join('')) +
       (o.undo ? tb('undo', 'ch.undo') : '') +
       tb('clear', 'ch.clear') +
+      (o.extra || []).map(x => '<button type="button" class="tb tb-x" data-act="x-' + esc(x.act) + '" aria-pressed="false" title="' + esc(x.title) + '" aria-label="' + esc(x.title) + '">' + svg(x.icon) + '</button>').join('') +
       '<span class="grow"></span>' +
       (o.onSnap ? tb('snap', 'ch.snap') : '') +
       (o.onSettings ? tb('set', 'as.btn', false, ' aria-haspopup="dialog"') : '') +
@@ -579,7 +590,8 @@
       drBar = document.createElement('div');
       drBar.className = 'dr-bar'; drBar.hidden = true; drBar.setAttribute('role', 'toolbar'); drBar.setAttribute('aria-label', T('ch.selBar'));
       const ib = (k, ic, key, extra) => '<button type="button" data-dr="' + k + '" class="dr-ic' + (k === 'edit' ? ' dr-edit' : '') + '"' + (extra || '') + ' title="' + esc(T(key)) + '" aria-label="' + esc(T(key)) + '">' + svg(ic) + '</button>';
-      drBar.innerHTML = ib('set', 'gear', 'dt.set', ' aria-expanded="false" aria-haspopup="true"') + ib('lock', 'unlock', 'dt.lock', ' aria-pressed="false"') + ib('edit', 'edit', 'ch.txtEdit', ' hidden') +
+      drBar.innerHTML = (o.onLineAlarm ? ib('alarm', 'bell', 'al.fromLine', ' hidden') : '') +
+        ib('set', 'gear', 'dt.set', ' aria-expanded="false" aria-haspopup="true"') + ib('lock', 'unlock', 'dt.lock', ' aria-pressed="false"') + ib('edit', 'edit', 'ch.txtEdit', ' hidden') +
         '<button type="button" data-dr="del" class="dr-del" title="' + esc(T('ch.delSel')) + '" aria-label="' + esc(T('ch.delSel')) + '">' + svg('clear') + '<span>' + esc(T('ch.del')) + '</span></button>';
       o.wrap.appendChild(drBar);
       drBar.addEventListener('click', e => {
@@ -589,6 +601,7 @@
         else if (k === 'edit') chart.o.onEditText(i);
         else if (k === 'lock' && d) { const on = !d.lk; chart.setLock(i, on); say(T(on ? 'dt.locked' : 'dt.unlocked')); }
         else if (k === 'set') { if (setFor === i) closeSet(); else openSet(i); }
+        else if (k === 'alarm' && d && o.onLineAlarm) { closeSet(); o.onLineAlarm(d.pts[0][1]); }   // yatay çizginin fiyatına alarm (sahip modu)
       });
       // çizim ayarları penceresi
       drSet = document.createElement('div');
@@ -942,6 +955,7 @@
       drBar.hidden = false;
       drBar.querySelector('.dr-edit').hidden = s.type !== 'txt';
       drBar.querySelector('[data-dr="set"]').hidden = pos;
+      const ab = drBar.querySelector('[data-dr="alarm"]'); if (ab) ab.hidden = !(s.type === 'h' || s.type === 'hray');
       const lb = drBar.querySelector('[data-dr="lock"]'), lk = !!s.lk;
       if (lb.getAttribute('aria-pressed') !== String(lk)) {
         lb.setAttribute('aria-pressed', String(lk)); lb.innerHTML = svg(lk ? 'lock' : 'unlock');
@@ -1006,6 +1020,7 @@
       else if (a === 'undo') chart.undo();
       else if (a === 'clear') { chart.setTool(null); chart.clearDrawings(); }
       else if (a === 'snap') o.onSnap();
+      else if (a.indexOf('x-') === 0 && o.onExtra) o.onExtra(a.slice(2), b);
       else if (a === 'set') o.onSettings();
       else if (a === 'full') setFull(!isFull);
     });
