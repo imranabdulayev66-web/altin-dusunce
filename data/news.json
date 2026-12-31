@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T22:12:05.815Z",
+ "updated": "2026-12-31T02:49:24.673Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,36 @@
   }
  ],
  "items": [
+  {
+   "title": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
+   "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T02:14:05.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "US agencies name cryptographic algorithms at risk from AI advances",
+   "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T23:26:58.000Z",
+   "tags": []
+  },
+  {
+   "title": "Here’s what happened in crypto today",
+   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T22:19:54.000Z",
+   "tags": []
+  },
+  {
+   "title": "Trump signs law banning war, death bets on US prediction markets: Report",
+   "link": "https://cointelegraph.com/news/trump-signs-law-banning-war-death-bets-on-us-prediction-markets-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-30T22:11:27.000Z",
+   "tags": []
+  },
   {
    "title": "Fed officials float larger rate hikes as inflation progress stalls",
    "link": "https://cointelegraph.com/news/fed-officials-float-larger-rate-hikes-asinflation-progress-stalls?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -68,13 +98,6 @@
    "link": "https://cointelegraph.com/news/zcash-co-founder-quantum-proof-private-transactions-weeks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-30T13:48:57.000Z",
-   "tags": []
-  },
-  {
-   "title": "Here’s what happened in crypto today",
-   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T13:20:30.000Z",
    "tags": []
   },
   {
@@ -213,31 +236,6 @@
    "link": "https://cointelegraph.com/news/crypto-exchange-brasil-bitcoin-halts-operations-after-suspected-67m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-29T17:41:49.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Bitcoin faces $45K downside risk as US Treasury yields climb",
-   "link": "https://cointelegraph.com/markets/bitcoin-faces-45k-downside-risk-us-treasury-yields-climb?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T16:52:31.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Stablecoins are changing Wall Street’s thinking on blockchains: Kraken co-CEO",
-   "link": "https://cointelegraph.com/magazine/stablecoins-wall-streets-thinking-blockchains-kraken-ceo?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T15:00:00.000Z",
-   "tags": []
-  },
-  {
-   "title": "Metaplanet invests in Japanese fintech Nudge, plans Bitcoin rewards card",
-   "link": "https://cointelegraph.com/news/metaplanet-invests-fintech-nudge-bitcoin-rewards-card?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T13:46:45.000Z",
    "tags": [
     "BTC"
    ]
