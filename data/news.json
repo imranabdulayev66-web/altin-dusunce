@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T12:26:16.977Z",
+ "updated": "2026-12-31T20:57:15.238Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,52 @@
   }
  ],
  "items": [
+  {
+   "title": "Crypto’s New Year’s resolutions: What industry leaders want to see in 2027",
+   "link": "https://cointelegraph.com/magazine/cryptos-new-years-resolutions-what-industry-leaders-want-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T18:00:00.000Z",
+   "tags": []
+  },
+  {
+   "title": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
+   "link": "https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T17:32:01.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Ethereum researcher urges privacy protocol withdrawals, warns $500M at risk",
+   "link": "https://cointelegraph.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T16:59:29.000Z",
+   "tags": [
+    "ETH"
+   ]
+  },
+  {
+   "title": "Here’s what happened in crypto today",
+   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T14:10:18.000Z",
+   "tags": []
+  },
+  {
+   "title": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
+   "link": "https://cointelegraph.com/news/bittensor-exploit-points-serial-hacker-19-incidents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T12:40:29.000Z",
+   "tags": []
+  },
+  {
+   "title": "Latvia draws Polish firms seeking crypto licenses amid MiCA deadlock",
+   "link": "https://cointelegraph.com/news/latvia-crypto-license-hub-poland-mica-deadlock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2026-12-31T12:30:00.000Z",
+   "tags": []
+  },
   {
    "title": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
    "link": "https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -25,13 +71,6 @@
    "tags": [
     "BTC"
    ]
-  },
-  {
-   "title": "Here’s what happened in crypto today",
-   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-31T06:00:00.000Z",
-   "tags": []
   },
   {
    "title": "Bitcoin dev stands by Waystone compromise despite NSA warning",
@@ -201,45 +240,6 @@
    "link": "https://cointelegraph.com/news/microsoft-ai-ceo-calls-for-outright-ban-on-self-sustaining-ai-agents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-30T01:54:18.000Z",
-   "tags": []
-  },
-  {
-   "title": "21Shares to shutter 9 US crypto ETFs in January",
-   "link": "https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T23:02:40.000Z",
-   "tags": []
-  },
-  {
-   "title": "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%",
-   "link": "https://cointelegraph.com/news/strategy-bought-2500-bitcoin-but-btc-per-share-fell-5?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T22:12:43.000Z",
-   "tags": [
-    "BTC"
-   ]
-  },
-  {
-   "title": "Polygon’s $1T stablecoin year follows shift toward payments",
-   "link": "https://cointelegraph.com/news/polygons-1-trillion-stablecoin-year-follows-shift-toward-payments?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T22:09:54.000Z",
-   "tags": []
-  },
-  {
-   "title": "Solana lender Save to shut down after exploit, citing AI security risks",
-   "link": "https://cointelegraph.com/news/solana-lender-save-shut-down-exploit-ai-security-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T21:59:45.000Z",
-   "tags": [
-    "SOL"
-   ]
-  },
-  {
-   "title": "BitMart liquidators, founder clash over unauthorized crypto transfers",
-   "link": "https://cointelegraph.com/news/bitmart-linked-assets-moved-after-liquidators-flag-unauthorized-transfers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-29T21:25:13.000Z",
    "tags": []
   }
  ]
