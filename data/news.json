@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T12:54:30.875Z",
+ "updated": "2027-01-01T21:22:26.738Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,38 @@
   }
  ],
  "items": [
+  {
+   "title": "Where crypto’s biggest predictions went wrong in 2026",
+   "link": "https://cointelegraph.com/magazine/where-cryptos-biggest-predictions-went-wrong-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2027-01-01T17:13:39.000Z",
+   "tags": []
+  },
+  {
+   "title": "Bitcoin mining difficulty posts first annual decline as AI reshapes the industry",
+   "link": "https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2027-01-01T16:14:13.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
+   "link": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2027-01-01T13:33:03.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Here’s what happened in crypto today",
+   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2027-01-01T13:31:03.000Z",
+   "tags": []
+  },
   {
    "title": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
    "link": "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -48,13 +80,6 @@
    "tags": [
     "ETH"
    ]
-  },
-  {
-   "title": "Here’s what happened in crypto today",
-   "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-31T14:10:18.000Z",
-   "tags": []
   },
   {
    "title": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
@@ -222,27 +247,6 @@
    "tags": [
     "BTC"
    ]
-  },
-  {
-   "title": "Bittensor stops producing blocks amid suspected crypto exploit",
-   "link": "https://cointelegraph.com/news/bittensor-halts-block-production-suspected-12m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T10:01:06.000Z",
-   "tags": []
-  },
-  {
-   "title": "What EU crypto users need to know about the Jan. 1 tax deadline",
-   "link": "https://cointelegraph.com/news/eu-crypto-user-jan-1-dac8-tax-deadline?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T08:09:35.000Z",
-   "tags": []
-  },
-  {
-   "title": "South Korea blocks Naver Financial’s bid for Upbit operator Dunamu",
-   "link": "https://cointelegraph.com/news/south-koreas-ftc-blocks-naver-acquisition-upbit-dunamu?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T07:44:17.000Z",
-   "tags": []
   }
  ]
 }
