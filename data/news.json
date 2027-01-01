@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T20:57:15.238Z",
+ "updated": "2027-01-01T12:54:30.875Z",
  "sources": [
   {
    "name": "Cointelegraph",
@@ -8,6 +8,22 @@
   }
  ],
  "items": [
+  {
+   "title": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
+   "link": "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2027-01-01T12:20:41.000Z",
+   "tags": [
+    "BTC"
+   ]
+  },
+  {
+   "title": "Relay halts services as 2027 kicks off with suspected $11M exploit",
+   "link": "https://cointelegraph.com/news/relay-protocol-halts-services-zachxbt-11m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "source": "Cointelegraph",
+   "time": "2027-01-01T11:43:13.000Z",
+   "tags": []
+  },
   {
    "title": "Crypto’s New Year’s resolutions: What industry leaders want to see in 2027",
    "link": "https://cointelegraph.com/magazine/cryptos-new-years-resolutions-what-industry-leaders-want-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -226,20 +242,6 @@
    "link": "https://cointelegraph.com/news/south-koreas-ftc-blocks-naver-acquisition-upbit-dunamu?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
    "source": "Cointelegraph",
    "time": "2026-12-30T07:44:17.000Z",
-   "tags": []
-  },
-  {
-   "title": "Coinbase confirms $87.5M loss from Christmas Day exploit",
-   "link": "https://cointelegraph.com/news/coinbase-confirms-875m-loss-from-christmas-day-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T03:58:16.000Z",
-   "tags": []
-  },
-  {
-   "title": "Microsoft AI CEO calls for ‘outright ban’ on self-sustaining AI agents",
-   "link": "https://cointelegraph.com/news/microsoft-ai-ceo-calls-for-outright-ban-on-self-sustaining-ai-agents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-   "source": "Cointelegraph",
-   "time": "2026-12-30T01:54:18.000Z",
    "tags": []
   }
  ]
